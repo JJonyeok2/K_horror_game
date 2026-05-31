@@ -14,6 +14,7 @@ namespace KHorrorGame.Migration
     {
         public const string TalismanTag = "talisman";
         public const float DefaultSealSeconds = 18f;
+        private const string InteractionProxyName = "PaperDoorInteractionProxy";
 
         [SerializeField] private string displayName = "paper door";
         [SerializeField] private PaperDoorState state = PaperDoorState.Intact;
@@ -24,6 +25,7 @@ namespace KHorrorGame.Migration
         private int remainingIntegrity;
         private float sealRemainingSeconds;
         private Collider cachedCollider;
+        private BoxCollider interactionProxyCollider;
 
         public PaperDoorState State => state;
         public bool BlocksLineOfSight => state != PaperDoorState.Torn;
@@ -179,6 +181,7 @@ namespace KHorrorGame.Migration
         private void EnsureInitialized()
         {
             cachedCollider = cachedCollider != null ? cachedCollider : GetComponent<Collider>();
+            EnsureInteractionProxy();
             if (remainingIntegrity <= 0)
             {
                 remainingIntegrity = Mathf.Max(tearIntegrity, 1);
@@ -192,6 +195,38 @@ namespace KHorrorGame.Migration
             {
                 cachedCollider.enabled = state != PaperDoorState.Torn;
             }
+        }
+
+        private void EnsureInteractionProxy()
+        {
+            if (interactionProxyCollider != null)
+            {
+                return;
+            }
+
+            var proxyTransform = transform.Find(InteractionProxyName);
+            if (proxyTransform == null)
+            {
+                proxyTransform = new GameObject(InteractionProxyName).transform;
+                proxyTransform.SetParent(transform, false);
+            }
+
+            interactionProxyCollider = proxyTransform.GetComponent<BoxCollider>();
+            if (interactionProxyCollider == null)
+            {
+                interactionProxyCollider = proxyTransform.gameObject.AddComponent<BoxCollider>();
+            }
+
+            proxyTransform.localPosition = Vector3.zero;
+            proxyTransform.localRotation = Quaternion.identity;
+            proxyTransform.localScale = Vector3.one;
+            interactionProxyCollider.isTrigger = true;
+
+            var scale = transform.localScale;
+            var xIsThinAxis = Mathf.Abs(scale.x) <= Mathf.Abs(scale.z);
+            interactionProxyCollider.size = xIsThinAxis
+                ? new Vector3(8f, 1.18f, 1.18f)
+                : new Vector3(1.18f, 1.18f, 8f);
         }
 
         private void ResolveGameLoop()

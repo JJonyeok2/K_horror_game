@@ -69,6 +69,64 @@ namespace KHorrorGame.Migration.PlayModeTests
             yield return DriveRearCompoundRoute();
         }
 
+        public IEnumerator DriveFromEstateSpawnToTalisman(ArtifactPickup talisman)
+        {
+            Assert.IsNotNull(talisman, "Talisman pickup should exist before driving the folklore route.");
+
+            if (GameLoop.State.CurrentMap == GameMapId.BongoHub)
+            {
+                Assert.IsTrue(HubTerminal.CanInteract(Player), "Hub terminal should be interactable before talisman route travel.");
+                HubTerminal.Interact(Player);
+                GameLoop.State.CompleteBongoTravel();
+                Physics.SyncTransforms();
+                yield return null;
+            }
+
+            Assert.AreEqual(GameMapId.JonggaEstate, GameLoop.State.CurrentMap);
+
+            yield return DriveNamedRoute("forest switchback route", "ForestRouteWaypoint_", 0.08f, 180);
+            yield return DriveTo("front gate prompt", new Vector3(0f, 0f, 51.25f), 0.55f, 80);
+
+            Assert.IsTrue(GatePortal.CanInteract(Player), "Front gate prompt should be reachable before talisman pickup.");
+            LastGatePrompt = GatePortal.InteractionLabel;
+            GatePortal.Interact(Player);
+            yield return null;
+
+            Assert.Greater(Player.transform.position.z, 54f, "Gate interaction should move the player into the estate.");
+            MarkCheckpoint("inside gate landing before talisman");
+
+            yield return DriveNamedRoute("courtyard main route", "CourtyardMainRouteWaypoint_", 0.35f, 130);
+            yield return DriveNamedRoute("main house interior route", "MainHouseInteriorRouteWaypoint_", 0.35f, 160);
+            yield return DriveTo(
+                "kitchen talisman pickup stance",
+                talisman.transform.position + new Vector3(0f, 0f, -1.25f),
+                0.45f,
+                140);
+        }
+
+        public IEnumerator DriveFromTalismanToShrine()
+        {
+            Assert.AreEqual(GameMapId.JonggaEstate, GameLoop.State.CurrentMap);
+            yield return DriveTo("kitchen shed front threshold", new Vector3(-3.4f, 0f, 89.15f), 0.75f, 80);
+            yield return DriveTo("back exit connector after talisman", new Vector3(-6.8f, 0f, 89.15f), 0.85f, 100);
+            yield return DriveTo("rear route west entry after talisman", new Vector3(-8.9f, 0f, 91.2f), 0.9f, 100);
+            yield return DriveRearCompoundRoute();
+        }
+
+        public IEnumerator DriveFromShrineToPaperDoor(PaperDoorInteraction paperDoor)
+        {
+            Assert.IsNotNull(paperDoor, "Paper door should exist before driving the return seal route.");
+
+            yield return DriveTo("shrine route exit", new Vector3(-8f, 0f, 137.2f), 1.2f, 160);
+            yield return DriveRearCompoundRouteReverse();
+            yield return DriveNamedRoute("main house interior route reverse", "MainHouseInteriorRouteWaypoint_", 0.35f, 160, true);
+            yield return DriveTo(
+                "paper door seal stance",
+                paperDoor.transform.position + new Vector3(0f, 0f, -1.25f),
+                0.45f,
+                160);
+        }
+
         public IEnumerator DriveFromShrineToReturnBongo(VanCargoDepositZone depositZone)
         {
             Assert.IsNotNull(depositZone, "Return bongo deposit zone should exist before driving back.");

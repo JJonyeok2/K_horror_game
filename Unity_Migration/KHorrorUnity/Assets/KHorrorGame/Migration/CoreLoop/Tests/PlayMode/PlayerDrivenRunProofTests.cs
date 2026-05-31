@@ -101,6 +101,76 @@ namespace KHorrorGame.Migration.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator PlayerDrivenTalismanSealBlocksGhostAfterShrineTheft()
+        {
+            yield return LoadMainScene();
+
+            var harness = PlayerDrivenRunHarness.CreateFromScene();
+            var player = Require<UnityPlayerController>("Player");
+            var camera = Require<Camera>("MainCamera");
+            var interactor = Require<PlayerInteractor>("MainCamera");
+            var gameLoop = Require<GameLoopController>("Systems");
+            var talisman = Require<ArtifactPickup>("Artifact_KitchenCharm");
+            var shrineToken = Require<ArtifactPickup>("Artifact_ShrineToken");
+            var paperDoor = Require<PaperDoorInteraction>("MainHousePaperDoor_2");
+            var threatSpawner = Require<RuntimeThreatSpawner>("RuntimeThreatSpawner");
+            var damageReceiver = Require<PlayerDamageReceiver>("Player");
+            var cueBus = Object.FindObjectOfType<KoreanHorrorAudioCueBus>(true);
+            Assert.IsNotNull(cueBus, "Scene should have a Korean horror cue bus for paper-door feedback.");
+
+            yield return harness.DriveFromEstateSpawnToTalisman(talisman);
+            AssertPickupThroughInteractor(player, camera, interactor, talisman, "talisman");
+            Assert.AreEqual(1, player.Inventory.Items.Count);
+            Assert.IsTrue(player.Inventory.Items[0].HasTag(PaperDoorInteraction.TalismanTag));
+
+            yield return harness.DriveFromTalismanToShrine();
+            yield return harness.DriveToWorldPoint(
+                "shrine token pickup stance",
+                shrineToken.transform.position + new Vector3(0f, 0f, -1.15f),
+                0.45f,
+                120);
+            AssertPickupThroughInteractor(player, camera, interactor, shrineToken, "shrine token");
+            Assert.AreEqual(2, player.Inventory.Items.Count);
+            Assert.AreEqual(ThreatStageProfile.MaxStage, gameLoop.Resentment.Stage());
+
+            gameLoop.ThreatGate.Tick(ThreatSpawnGate.ShrineThreatGraceSeconds + 0.25f);
+            threatSpawner.EvaluateThreats(true, gameLoop.Resentment.Stage(), gameLoop.State.CurrentMap, TerritoryKind.EstateInterior);
+            yield return null;
+            var ghost = ActiveGhostNamed("RuntimeGhostActor") ?? FirstActiveGhost();
+            Assert.IsNotNull(ghost, "Shrine theft should activate an interior ghost before the seal proof.");
+
+            yield return harness.DriveFromShrineToPaperDoor(paperDoor);
+            AimCameraAt(camera, paperDoor.transform.position);
+            Physics.SyncTransforms();
+            interactor.ManualRefreshTarget();
+            StringAssert.Contains("talisman", interactor.CurrentLabel);
+            Assert.IsTrue(interactor.ManualInteractCurrentTargetForTest(), "E-key proof should seal the paper door with the carried talisman.");
+            yield return null;
+
+            Assert.AreEqual(PaperDoorState.Sealed, paperDoor.State);
+            Assert.AreEqual(1, player.Inventory.Items.Count, "Sealing should consume only the talisman and keep the shrine cargo held.");
+            Assert.IsFalse(player.Inventory.Items[0].HasTag(PaperDoorInteraction.TalismanTag));
+            StringAssert.Contains("ghost blocked", gameLoop.FeedbackMessage);
+            CollectionAssert.Contains(cueBus.CueHistory, KoreanHorrorAudioCueBus.PaperDoorSealed);
+
+            ghost.SetAutomaticTick(false);
+            ghost.transform.position = paperDoor.transform.position + new Vector3(0f, -0.6f, 1.55f);
+            player.Teleport(paperDoor.transform.position + new Vector3(0f, -0.55f, -1.55f), Quaternion.LookRotation(Vector3.forward));
+            Physics.SyncTransforms();
+
+            var healthBefore = damageReceiver.CurrentHealth;
+            for (var i = 0; i < 24; i++)
+            {
+                ghost.ManualTick(0.15f, TerritoryKind.EstateInterior);
+                yield return null;
+            }
+
+            Assert.AreEqual(PaperDoorState.Sealed, paperDoor.State);
+            Assert.Greater(ghost.transform.position.z, paperDoor.transform.position.z + 0.5f, "Sealed paper door should keep the ghost on the far side.");
+            Assert.AreEqual(healthBefore, damageReceiver.CurrentHealth, "Sealed paper door should prevent one pursuit contact window.");
+        }
+
+        [UnityTest]
         public IEnumerator PlayerDrivenThreatCargoAndSettlementLoop()
         {
             yield return LoadMainScene();
@@ -256,6 +326,27 @@ namespace KHorrorGame.Migration.PlayModeTests
             }
 
             Assert.Fail(expectedName + " should exist under the player hand mounts.");
+        }
+
+        private static void AssertPickupThroughInteractor(
+            UnityPlayerController player,
+            Camera camera,
+            PlayerInteractor interactor,
+            ArtifactPickup pickup,
+            string label)
+        {
+            AimCameraAt(camera, pickup.transform.position);
+            Physics.SyncTransforms();
+            interactor.ManualRefreshTarget();
+            Assert.IsTrue(
+                interactor.ManualInteractCurrentTargetForTest(),
+                "E-key proof should pick up " +
+                label +
+                ". Current label: `" +
+                interactor.CurrentLabel +
+                "`, hits: " +
+                DescribeRayHits(camera));
+            Assert.Greater(player.Inventory.Items.Count, 0);
         }
 
         private static EnemyBrain FirstActiveGhost()
