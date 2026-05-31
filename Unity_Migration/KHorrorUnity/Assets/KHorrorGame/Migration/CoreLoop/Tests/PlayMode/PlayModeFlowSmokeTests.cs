@@ -65,6 +65,12 @@ namespace KHorrorGame.Migration.PlayModeTests
             hubTerminal.Interact(player);
             yield return null;
 
+            Assert.AreEqual(0, gameLoop.Quota.RecoveredValue);
+            Assert.AreEqual(1, gameLoop.LoadedCargoCount);
+            StringAssert.Contains("Review cargo", gameLoop.FeedbackMessage);
+            Assert.IsTrue(gameLoop.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo));
+            yield return null;
+
             Assert.GreaterOrEqual(gameLoop.Quota.RecoveredValue, 180);
             Assert.AreEqual(0, gameLoop.LoadedCargoCount);
             StringAssert.Contains("Settled", gameLoop.FeedbackMessage);
@@ -254,6 +260,14 @@ namespace KHorrorGame.Migration.PlayModeTests
             StringAssert.Contains("CARGO VALUE: 760", terminalPanel.TargetBodyText);
 
             hubTerminal.Interact(player);
+            yield return null;
+            terminalPanel.ManualRefresh(true);
+            terminalPanel.ManualTick(20f);
+
+            Assert.AreEqual(0, gameLoop.Quota.RecoveredValue);
+            Assert.AreEqual(1, gameLoop.LoadedCargoCount);
+            StringAssert.Contains("Review cargo", gameLoop.FeedbackMessage);
+            Assert.IsTrue(gameLoop.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo));
             yield return null;
             terminalPanel.ManualRefresh(true);
             terminalPanel.ManualTick(20f);

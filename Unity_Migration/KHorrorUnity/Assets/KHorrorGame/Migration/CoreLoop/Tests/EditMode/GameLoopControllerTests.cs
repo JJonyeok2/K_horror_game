@@ -57,7 +57,7 @@ namespace KHorrorGame.Migration.Tests
             {
                 var controller = fixture.AddComponent<GameLoopController>();
                 var hold = holdObject.AddComponent<VanCargoHold>();
-                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Brass Bowl", 400, 2f, 2), out _));
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Brass Bowl", 400, 2f, 0, null, 2), out _));
 
                 typeof(GameLoopController)
                     .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -209,6 +209,72 @@ namespace KHorrorGame.Migration.Tests
                 Object.DestroyImmediate(fixture);
             }
         }
+
+        [Test]
+        public void SellCargoAtSettlesSelectedCargoAndKeepsRemainingCargoPhysical()
+        {
+            var fixture = new GameObject("SelectiveSaleFixture");
+            var holdObject = new GameObject("SelectiveSaleCargoHold");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                var hold = holdObject.AddComponent<VanCargoHold>();
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out _));
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Brass Bowl", 400, 2f, 2), out _));
+
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+                SetPrivateField(controller, "hubCargoHold", hold);
+
+                Assert.IsTrue(controller.SellCargoAt(0));
+
+                Assert.AreEqual(230, controller.Quota.RecoveredValue);
+                Assert.AreEqual(1, hold.CargoCount);
+                Assert.AreEqual(400, hold.TotalCargoValue);
+                Assert.AreEqual("Brass Bowl", hold.CargoItems[0].Definition.DisplayName);
+                StringAssert.Contains("Sold Ledger +230", controller.FeedbackMessage);
+                StringAssert.Contains("Kept cargo: 400", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(holdObject);
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
+        [Test]
+        public void SellCargoAtInvalidIndexDoesNotChangeQuotaOrCargoHold()
+        {
+            var fixture = new GameObject("InvalidSelectiveSaleFixture");
+            var holdObject = new GameObject("InvalidSelectiveSaleCargoHold");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                var hold = holdObject.AddComponent<VanCargoHold>();
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out _));
+
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+                SetPrivateField(controller, "hubCargoHold", hold);
+
+                Assert.IsFalse(controller.SellCargoAt(9));
+
+                Assert.AreEqual(0, controller.Quota.RecoveredValue);
+                Assert.AreEqual(1, hold.CargoCount);
+                Assert.AreEqual(230, hold.TotalCargoValue);
+                StringAssert.Contains("No selected cargo", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(holdObject);
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
 
         [Test]
         public void BongoMonitorTextIncludesPhysicalCargoValueAndQuota()

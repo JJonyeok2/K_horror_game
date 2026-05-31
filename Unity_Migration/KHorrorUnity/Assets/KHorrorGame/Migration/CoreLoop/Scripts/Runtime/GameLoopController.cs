@@ -155,6 +155,12 @@ namespace KHorrorGame.Migration
                 hasCargo ? "Not in van" : "No loaded cargo",
                 10));
             commands.Add(new VanTerminalCommand(
+                VanTerminalCommandType.SellSelectedCargo,
+                "Sell selected cargo",
+                canUseVanServices && hasCargo,
+                hasCargo ? "Not in van" : "No selected cargo",
+                15));
+            commands.Add(new VanTerminalCommand(
                 VanTerminalCommandType.EndDay,
                 "End day",
                 canEndDay,
@@ -180,6 +186,9 @@ namespace KHorrorGame.Migration
                     break;
                 case VanTerminalCommandType.SellAllCargo:
                     result = SettleLoadedCargo();
+                    break;
+                case VanTerminalCommandType.SellSelectedCargo:
+                    result = SellCargoAt(0);
                     break;
                 case VanTerminalCommandType.EndDay:
                     result = EndContractDay();
@@ -347,8 +356,15 @@ namespace KHorrorGame.Migration
                    string.Format("Failures: {0}\n", Quota.FailedQuotaChecks) +
                    string.Format("Loaded cargo: {0}\n", LoadedCargoValue) +
                    string.Format("Cargo count: {0}\n", LoadedCargoCount) +
+                   CargoManifestSummaryText() +
                    TerminalCommandSummaryText() +
                    State.CurrentMapLabel();
+        }
+
+        public string CargoManifestText()
+        {
+            var cargoHold = ResolveSettlementCargoHold();
+            return cargoHold != null ? cargoHold.CargoManifestText() : "No loaded cargo";
         }
 
         public string ContractRunTimerText()
@@ -453,6 +469,33 @@ namespace KHorrorGame.Migration
             Quota.AddRecoveredValue(settledValue);
             Contract.SyncQuota(Quota);
             ShowSettlementFeedback(settledValue);
+            NotifyStateChanged();
+            return true;
+        }
+
+        public bool SellCargoAt(int cargoIndex)
+        {
+            if (!CanUsePhysicalSettlement())
+            {
+                ShowFeedback("Return to van to sell cargo");
+                return false;
+            }
+
+            var cargoHold = ResolveSettlementCargoHold();
+            if (cargoHold == null || !cargoHold.TryConsumeCargoAt(cargoIndex, out var soldValue, out var cargoName))
+            {
+                ShowFeedback("No selected cargo");
+                return false;
+            }
+
+            Quota.AddRecoveredValue(soldValue);
+            Contract.SyncQuota(Quota);
+            ShowFeedback(string.Format(
+                "Sold {0} +{1} // Kept cargo: {2} // Quota short: {3}",
+                cargoName,
+                soldValue,
+                LoadedCargoValue,
+                Quota.RemainingValue));
             NotifyStateChanged();
             return true;
         }
@@ -669,6 +712,16 @@ namespace KHorrorGame.Migration
             }
 
             return summary;
+        }
+
+        private string CargoManifestSummaryText()
+        {
+            if (LoadedCargoCount <= 0)
+            {
+                return "Cargo manifest:\nNo loaded cargo\n";
+            }
+
+            return "Cargo manifest:\n" + CargoManifestText() + "\n";
         }
 
         private void TickContractRun(float deltaSeconds)

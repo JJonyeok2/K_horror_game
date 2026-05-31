@@ -88,6 +88,31 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
+        public void TerminalPanelShowsCargoManifestEntriesForSelectiveSale()
+        {
+            var fixture = new TerminalFixture();
+
+            try
+            {
+                Assert.IsTrue(fixture.CargoHold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out _));
+                Assert.IsTrue(fixture.CargoHold.TryStore(new ArtifactDefinition("Brass Bowl", 400, 2f, 0, null, 2), out _));
+
+                fixture.Terminal.ManualRefresh(true);
+                fixture.Terminal.ManualTick(30f);
+
+                StringAssert.Contains("CARGO MANIFEST:", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("1. Ledger", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("Value 230", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("2. Brass Bowl", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("Sell selected cargo", fixture.Terminal.VisibleBodyText);
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
         public void TerminalPanelShowsContractDeadlineRunTimerAndShortfall()
         {
             var fixture = new TerminalFixture();
@@ -164,7 +189,7 @@ namespace KHorrorGame.Migration.Tests
                 fixture.Terminal.ManualTick(0.25f);
                 var partialText = fixture.Terminal.VisibleBodyText;
 
-                fixture.Terminal.ManualTick(80f);
+                fixture.Terminal.ManualTick(120f);
 
                 Assert.Less(partialText.Length, fixture.Terminal.TargetBodyText.Length);
                 Assert.AreEqual(fixture.Terminal.TargetBodyText, fixture.Terminal.VisibleBodyText);

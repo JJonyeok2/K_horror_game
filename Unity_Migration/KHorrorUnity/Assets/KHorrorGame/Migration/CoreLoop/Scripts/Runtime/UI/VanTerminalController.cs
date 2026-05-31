@@ -175,6 +175,7 @@ namespace KHorrorGame.Migration
                    "FAILURES: " + gameLoop.Quota.FailedQuotaChecks + "\n" +
                    BuildFailureWarningText() +
                    "REMAINING: " + remaining + "\n" +
+                   BuildCargoManifestText() +
                    "ACTION: " + gameLoop.TerminalActionText() + "\n" +
                    BuildCommandText();
         }
@@ -291,6 +292,16 @@ namespace KHorrorGame.Migration
             }
 
             return text.TrimEnd();
+        }
+
+        private string BuildCargoManifestText()
+        {
+            if (gameLoop == null)
+            {
+                return "CARGO MANIFEST:\nNo loaded cargo\n";
+            }
+
+            return "CARGO MANIFEST:\n" + gameLoop.CargoManifestText() + "\n";
         }
 
         private string BuildFailureWarningText()

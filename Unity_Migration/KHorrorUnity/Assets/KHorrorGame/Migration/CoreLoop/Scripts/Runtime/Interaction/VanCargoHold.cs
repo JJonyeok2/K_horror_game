@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace KHorrorGame.Migration
@@ -125,6 +126,79 @@ namespace KHorrorGame.Migration
             }
 
             return transferredValue;
+        }
+
+        public string CargoManifestText()
+        {
+            RemoveMissingCargoItems();
+            if (cargoItems.Count <= 0)
+            {
+                return "No loaded cargo";
+            }
+
+            var builder = new StringBuilder();
+            for (var i = 0; i < cargoItems.Count; i++)
+            {
+                var cargoItem = cargoItems[i];
+                var definition = cargoItem != null ? cargoItem.Definition : null;
+                if (definition == null)
+                {
+                    continue;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.AppendLine();
+                }
+
+                builder
+                    .Append(i + 1)
+                    .Append(". ")
+                    .Append(definition.DisplayName)
+                    .Append(" | Value ")
+                    .Append(definition.Value)
+                    .Append(" | Weight ")
+                    .Append(definition.Weight.ToString("0.#"))
+                    .Append(" | Hands ")
+                    .Append(definition.HandSlots);
+            }
+
+            return builder.Length > 0 ? builder.ToString() : "No loaded cargo";
+        }
+
+        public bool TryConsumeCargoAt(int index, out int value, out string cargoName)
+        {
+            value = 0;
+            cargoName = string.Empty;
+            RemoveMissingCargoItems();
+
+            if (index < 0 || index >= cargoItems.Count)
+            {
+                return false;
+            }
+
+            return TryConsumeCargo(cargoItems[index], out value, out cargoName);
+        }
+
+        public bool TryConsumeCargo(VanCargoItem cargoItem, out int value)
+        {
+            return TryConsumeCargo(cargoItem, out value, out _);
+        }
+
+        public bool TryConsumeCargo(VanCargoItem cargoItem, out int value, out string cargoName)
+        {
+            value = 0;
+            cargoName = string.Empty;
+            if (cargoItem == null || !cargoItems.Contains(cargoItem) || cargoItem.Definition == null)
+            {
+                return false;
+            }
+
+            value = cargoItem.Value;
+            cargoName = cargoItem.Definition.DisplayName;
+            cargoItems.Remove(cargoItem);
+            DestroyCargoObject(cargoItem.gameObject);
+            return true;
         }
 
         public void RegisterSlot(Transform slot)

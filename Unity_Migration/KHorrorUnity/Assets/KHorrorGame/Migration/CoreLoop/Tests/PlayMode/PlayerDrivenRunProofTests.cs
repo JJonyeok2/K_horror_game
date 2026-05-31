@@ -262,10 +262,19 @@ namespace KHorrorGame.Migration.PlayModeTests
             interactor.ManualRefreshTarget();
             Assert.IsTrue(
                 (bool)manualInteract.Invoke(interactor, null),
-                "Hub terminal E-key proof path should settle loaded cargo. Current label: `" +
+                "Hub terminal E-key proof path should review loaded cargo before selling. Current label: `" +
                 interactor.CurrentLabel +
                 "`, hits: " +
                 DescribeRayHits(camera));
+            yield return null;
+
+            terminalPanel.ManualRefresh(true);
+            terminalPanel.ManualTick(20f);
+            Assert.AreEqual(0, gameLoop.Quota.RecoveredValue);
+            Assert.AreEqual(1, gameLoop.LoadedCargoCount);
+            StringAssert.Contains("Review cargo", gameLoop.FeedbackMessage);
+
+            Assert.IsTrue(gameLoop.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo));
             yield return null;
 
             terminalPanel.ManualRefresh(true);
