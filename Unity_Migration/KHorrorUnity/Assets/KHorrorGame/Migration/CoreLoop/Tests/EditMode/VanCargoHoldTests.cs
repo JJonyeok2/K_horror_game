@@ -261,6 +261,82 @@ namespace KHorrorGame.Migration.Tests
             }
         }
 
+        [Test]
+        public void CargoManifestListsEachLoadedItemWithValueWeightAndHands()
+        {
+            var fixture = new CargoHoldFixture();
+
+            try
+            {
+                Assert.IsTrue(fixture.Hold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out _));
+                Assert.IsTrue(fixture.Hold.TryStore(new ArtifactDefinition("Brass Bowl", 400, 2f, 0, null, 2), out _));
+
+                var manifest = fixture.Hold.CargoManifestText();
+
+                StringAssert.Contains("1. Ledger", manifest);
+                StringAssert.Contains("Value 230", manifest);
+                StringAssert.Contains("Weight 1.5", manifest);
+                StringAssert.Contains("Hands 1", manifest);
+                StringAssert.Contains("2. Brass Bowl", manifest);
+                StringAssert.Contains("Value 400", manifest);
+                StringAssert.Contains("Hands 2", manifest);
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
+        public void ConsumeCargoAtRemovesOnlySelectedCargoAndKeepsTheRest()
+        {
+            var fixture = new CargoHoldFixture();
+            VanCargoItem firstCargo = null;
+            VanCargoItem secondCargo = null;
+
+            try
+            {
+                Assert.IsTrue(fixture.Hold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out firstCargo));
+                Assert.IsTrue(fixture.Hold.TryStore(new ArtifactDefinition("Brass Bowl", 400, 2f, 0, null, 2), out secondCargo));
+
+                Assert.IsTrue(fixture.Hold.TryConsumeCargoAt(0, out var value, out var cargoName));
+
+                Assert.AreEqual(230, value);
+                Assert.AreEqual("Ledger", cargoName);
+                Assert.AreEqual(1, fixture.Hold.CargoCount);
+                Assert.AreEqual(400, fixture.Hold.TotalCargoValue);
+                Assert.IsTrue(firstCargo == null);
+                Assert.IsFalse(secondCargo == null);
+                Assert.AreEqual("Brass Bowl", fixture.Hold.CargoItems[0].Definition.DisplayName);
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
+        public void ConsumeCargoAtInvalidIndexLeavesCargoAndValueUnchanged()
+        {
+            var fixture = new CargoHoldFixture();
+
+            try
+            {
+                Assert.IsTrue(fixture.Hold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out _));
+
+                Assert.IsFalse(fixture.Hold.TryConsumeCargoAt(5, out var value, out var cargoName));
+
+                Assert.AreEqual(0, value);
+                Assert.AreEqual(string.Empty, cargoName);
+                Assert.AreEqual(1, fixture.Hold.CargoCount);
+                Assert.AreEqual(230, fixture.Hold.TotalCargoValue);
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
         private static UnityPlayerController CreateActor(string name)
         {
             var actorObject = new GameObject(name);

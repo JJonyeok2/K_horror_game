@@ -178,20 +178,23 @@
   - Run these checks in batchmode before committing scene generation changes.
   - _Requirements: 2.4, 2.5, 4.6, 9.3_
 
-- [ ] 20. Add PlayMode smoke tests
+- [x] 20. Add PlayMode smoke tests
   - Test player interaction with terminal, gate, pickup, drop, extraction, and settlement.
   - Test enemy territory boundaries for ghost and dokkaebi.
   - Test route collision around the gate and main estate path.
+  - Verified with Task 20 RED/GREEN PlayMode tests and the full PlayMode suite (`2 total / 2 passed / 0 failed`).
   - _Requirements: 1.6, 2.1, 2.2, 3.2, 3.4, 9.1, 9.2_
 
-- [ ] 21. Regenerate and verify the Unity scene
+- [x] 21. Regenerate and verify the Unity scene
   - Run `Tools/K Horror Migration/Create Bootstrap Scene` after builder changes.
   - Run EditMode tests and PlayMode or scene integrity tests.
   - Check `git diff --check` before staging Unity YAML.
+  - Verified with regenerated `KHorror_Main`, full EditMode (`154 total / 154 passed / 0 failed`), full PlayMode (`2 total / 2 passed / 0 failed`), and `git diff --check`.
   - _Requirements: 9.1, 9.3, 9.5_
 
-- [ ] 22. Publish milestone branch updates
+- [x] 22. Publish milestone branch updates
   - Commit logical groups by system: territory and AI, level pass, UI and inventory, visual pass, tests.
   - Push updates to `origin/unity-conversion`.
   - Keep Godot `.gd` and `.tscn` files reference-only unless the user explicitly requests Godot edits.
+  - Verified current branch `codex/unity-migration-phase1` is pushed to `origin/unity-conversion`, with no unpushed commits and no Godot `.gd` or `.tscn` files changed in this milestone slice.
   - _Requirements: 9.5, 10.1, 10.2, 10.4_

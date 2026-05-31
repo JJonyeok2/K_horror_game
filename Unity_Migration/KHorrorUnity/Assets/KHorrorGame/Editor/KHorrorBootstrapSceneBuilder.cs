@@ -188,13 +188,13 @@ namespace KHorrorGame.Editor
         private static VanCargoHold CreateBongoHub(Transform parent, GameLoopController gameLoop)
         {
             CreateCube("BongoInteriorFloor", parent, new Vector3(0f, 0f, -3f), new Vector3(4.2f, 0.2f, 5.8f), Materials.VanFloor);
-            CreateCube("BongoCargoWallLeft", parent, new Vector3(-2.15f, 1.2f, -3f), new Vector3(0.2f, 2.4f, 5.8f), Materials.VanWall);
-            CreateCube("BongoCargoWallRight", parent, new Vector3(2.15f, 1.2f, -3f), new Vector3(0.2f, 2.4f, 5.8f), Materials.VanWall);
-            CreateCube("BongoCargoRoof", parent, new Vector3(0f, 2.45f, -3f), new Vector3(4.5f, 0.18f, 5.8f), Materials.VanRoof);
-            CreateCube("BongoCabBulkhead", parent, new Vector3(0f, 1.25f, -5.8f), new Vector3(4.2f, 2.3f, 0.25f), Materials.VanWall);
+            CreateCube("BongoCargoWallLeft", parent, new Vector3(-2.15f, 1.55f, -3f), new Vector3(0.2f, 3.1f, 5.8f), Materials.VanWall);
+            CreateCube("BongoCargoWallRight", parent, new Vector3(2.15f, 1.55f, -3f), new Vector3(0.2f, 3.1f, 5.8f), Materials.VanWall);
+            CreateCube("BongoCargoRoof", parent, new Vector3(0f, 3.15f, -3f), new Vector3(4.5f, 0.18f, 5.8f), Materials.VanRoof);
+            CreateCube("BongoCabBulkhead", parent, new Vector3(0f, 1.55f, -5.8f), new Vector3(4.2f, 3.0f, 0.25f), Materials.VanWall);
             CreateCube("LowExitRamp", parent, new Vector3(0f, 0.12f, 0.25f), new Vector3(3.4f, 0.18f, 1.1f), Materials.Road);
-            CreateCube("OpenRearDoorLeft", parent, new Vector3(-2.35f, 1.15f, 0f), new Vector3(0.16f, 2f, 1.45f), Materials.VanDoor);
-            CreateCube("OpenRearDoorRight", parent, new Vector3(2.35f, 1.15f, 0f), new Vector3(0.16f, 2f, 1.45f), Materials.VanDoor);
+            CreateCube("OpenRearDoorLeft", parent, new Vector3(-2.35f, 1.45f, 0f), new Vector3(0.16f, 2.6f, 1.45f), Materials.VanDoor);
+            CreateCube("OpenRearDoorRight", parent, new Vector3(2.35f, 1.45f, 0f), new Vector3(0.16f, 2.6f, 1.45f), Materials.VanDoor);
 
             var terminal = CreateCube("BongoTerminalTablet", parent, new Vector3(0f, 1.15f, -0.6f), new Vector3(1.25f, 0.7f, 0.12f), Materials.Terminal);
             var bongoTerminal = terminal.AddComponent<BongoTerminal>();
@@ -228,11 +228,13 @@ namespace KHorrorGame.Editor
             var mainHouseRoot = CreateZoneRoot(parent, "MainHouse");
             var backRouteRoot = CreateZoneRoot(parent, "BackRoute");
             var shrineRoot = CreateZoneRoot(parent, "Shrine");
+            parent.gameObject.AddComponent<RouteThreatGraphProvider>();
 
             CreateTerritoryVolume("ForestApproachTerritoryVolume", forestRoot, TerritoryKind.ForestApproach, new Vector3(0f, 1.5f, 31f), new Vector3(24f, 5f, 46f), 10);
             CreateTerritoryVolume("EstateInteriorTerritoryVolume", parent, TerritoryKind.EstateInterior, new Vector3(0f, 1.5f, 101.5f), new Vector3(24f, 5f, 93f), 0);
             CreateTerritoryVolume("ShrineTerritoryVolume", shrineRoot, TerritoryKind.EstateInterior, new Vector3(ShrineX, 1.5f, ShrineZ), new Vector3(8f, 5f, 14f), 5);
             CreateColliderOnlyBox("FrontGateAIBoundaryBlocker", gateRoot, new Vector3(0f, 1.5f, 54.05f), new Vector3(7.2f, 3f, 0.35f), false);
+            CreateRouteThreatMarkers(parent);
 
             CreateCube("ApproachRoad_MuddyCenter", forestRoot, new Vector3(0f, 0f, 34f), new Vector3(7f, 0.2f, 36f), Materials.Road);
             CreateCube("ApproachRoad_GrassLeft", forestRoot, new Vector3(-5.5f, 0.02f, 34f), new Vector3(4f, 0.16f, 36f), Materials.Grass);
@@ -258,6 +260,159 @@ namespace KHorrorGame.Editor
             return CreateEstateReturnBongo(parent, gameLoop, audioCueBus);
         }
 
+        private static void CreateRouteThreatMarkers(Transform parent)
+        {
+            var root = new GameObject("RouteThreatGraph");
+            root.transform.SetParent(parent);
+            root.transform.localPosition = Vector3.zero;
+            root.transform.localRotation = Quaternion.identity;
+            root.transform.localScale = Vector3.one;
+
+            CreateRouteThreatMarker(
+                root.transform,
+                "bongo_hub",
+                "Bongo hub terminal",
+                TerritoryKind.BongoHub,
+                new Vector3(0f, 0.55f, -3f),
+                RouteThreatTag.Extraction,
+                1,
+                "return_bongo");
+            CreateRouteThreatMarker(
+                root.transform,
+                "return_bongo",
+                "Return bongo cargo bay",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 4.28f),
+                RouteThreatTag.Extraction | RouteThreatTag.MainRoute,
+                1,
+                "estate_spawn");
+            CreateRouteThreatMarker(
+                root.transform,
+                "estate_spawn",
+                "Estate drop-off",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 18f),
+                RouteThreatTag.Forest | RouteThreatTag.MainRoute,
+                1,
+                "forest_approach");
+            CreateRouteThreatMarker(
+                root.transform,
+                "forest_approach",
+                "Muddy forest approach",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 34f),
+                RouteThreatTag.Forest | RouteThreatTag.MainRoute | RouteThreatTag.Lure,
+                1,
+                "front_gate_choke",
+                "forest_jangseung");
+            CreateRouteThreatMarker(
+                root.transform,
+                "forest_jangseung",
+                "Jangseung warning bend",
+                TerritoryKind.ForestApproach,
+                new Vector3(-3.8f, 0.55f, 44f),
+                RouteThreatTag.Forest | RouteThreatTag.SideRoute | RouteThreatTag.Lure,
+                3);
+            CreateRouteThreatMarker(
+                root.transform,
+                "front_gate_choke",
+                "Front gate choke",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 53f),
+                RouteThreatTag.Gate | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                2,
+                "courtyard_main");
+            CreateRouteThreatMarker(
+                root.transform,
+                "courtyard_main",
+                "Outer courtyard",
+                TerritoryKind.EstateInterior,
+                new Vector3(0f, 0.55f, 65f),
+                RouteThreatTag.Courtyard | RouteThreatTag.MainRoute,
+                2,
+                "main_house_entry");
+            CreateRouteThreatMarker(
+                root.transform,
+                "main_house_entry",
+                "Main house entry",
+                TerritoryKind.EstateInterior,
+                new Vector3(0f, 0.8f, 79.2f),
+                RouteThreatTag.MainHouse | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                2,
+                "main_house_paper_door");
+            CreateRouteThreatMarker(
+                root.transform,
+                "main_house_paper_door",
+                "Main house paper door",
+                TerritoryKind.EstateInterior,
+                new Vector3(-1.2f, 0.85f, 84.8f),
+                RouteThreatTag.MainHouse | RouteThreatTag.PaperDoor | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                3,
+                "kitchen_talisman",
+                "rear_hanok_gate_first");
+            CreateRouteThreatMarker(
+                root.transform,
+                "kitchen_talisman",
+                "Kitchen talisman room",
+                TerritoryKind.EstateInterior,
+                new Vector3(-3.4f, 0.72f, 90.4f),
+                RouteThreatTag.MainHouse | RouteThreatTag.SideRoute,
+                2);
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_hanok_gate_first",
+                "Rear hanok gate first",
+                TerritoryKind.EstateInterior,
+                new Vector3(-8.9f, 0.8f, 100.3f),
+                RouteThreatTag.RearRoute | RouteThreatTag.Choke | RouteThreatTag.SightlineBreak | RouteThreatTag.MainRoute,
+                4,
+                "rear_garden_turn");
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_garden_turn",
+                "Rear garden turn",
+                TerritoryKind.EstateInterior,
+                new Vector3(4f, 0.8f, 116f),
+                RouteThreatTag.RearRoute | RouteThreatTag.SightlineBreak | RouteThreatTag.MainRoute,
+                4,
+                "rear_hanok_gate_second");
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_hanok_gate_second",
+                "Rear hanok gate second",
+                TerritoryKind.EstateInterior,
+                new Vector3(4f, 0.8f, 116.6f),
+                RouteThreatTag.RearRoute | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                4,
+                "rear_hanok_gate_third");
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_hanok_gate_third",
+                "Rear hanok gate third",
+                TerritoryKind.EstateInterior,
+                new Vector3(-8f, 0.8f, 133.4f),
+                RouteThreatTag.RearRoute | RouteThreatTag.Choke | RouteThreatTag.SightlineBreak | RouteThreatTag.MainRoute,
+                5,
+                "shrine_threshold");
+            CreateRouteThreatMarker(
+                root.transform,
+                "shrine_threshold",
+                "Shrine threshold",
+                TerritoryKind.EstateInterior,
+                new Vector3(ShrineX, 0.8f, ShrineZ - 3.4f),
+                RouteThreatTag.Shrine | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                5,
+                "shrine_altar");
+            CreateRouteThreatMarker(
+                root.transform,
+                "shrine_altar",
+                "Jongga shrine altar",
+                TerritoryKind.EstateInterior,
+                new Vector3(ShrineX, 0.9f, ShrineZ),
+                RouteThreatTag.Shrine | RouteThreatTag.MainRoute,
+                5);
+        }
+
         private static void CreateEstateArtifacts(Transform parent, GameLoopController gameLoop)
         {
             CreateArtifact("Artifact_BrassBowl", parent, gameLoop, new Vector3(2.2f, 0.5f, 70f), new Vector3(0.45f, 0.3f, 0.45f), Materials.Artifact, "Brass bowl", 260, 2.1f, 1, 2);
@@ -268,7 +423,7 @@ namespace KHorrorGame.Editor
             CreateArtifact("Artifact_RearGardenKnife", parent, gameLoop, new Vector3(4.2f, 0.62f, 112.1f), new Vector3(0.58f, 0.08f, 0.16f), Materials.RustedMetal, "Ritual knife", 280, 0.7f, 2, 1);
             CreateArtifact("Artifact_ShrineBell", parent, gameLoop, new Vector3(ShrineX - 0.65f, 0.88f, ShrineZ - 0.8f), new Vector3(0.28f, 0.32f, 0.28f), Materials.ShrineToken, "Shrine bell", 420, 0.7f, 3, 1, new[] { "shrine_item" });
             CreateArtifact("Artifact_ShrineToken", parent, gameLoop, new Vector3(ShrineX + 0.45f, 0.88f, ShrineZ - 0.75f), new Vector3(0.36f, 0.28f, 0.36f), Materials.ShrineToken, "Shrine token", 500, 1.0f, 4, 1, new[] { "shrine_item" });
-            CreateArtifact("Artifact_JonggaSpiritTablet", parent, gameLoop, new Vector3(ShrineX, 1.48f, ShrineZ + 1.12f), new Vector3(0.64f, 0.92f, 0.18f), Materials.ShrineToken, "Jongga spirit tablet", 760, 1.6f, 5, 2, new[] { "shrine_item", "jongga_relic" });
+            CreateArtifact("Artifact_JonggaSpiritTablet", parent, gameLoop, new Vector3(ShrineX, 1.48f, ShrineZ + 0.58f), new Vector3(0.64f, 0.92f, 0.18f), Materials.ShrineToken, "Jongga spirit tablet", 760, 1.6f, 5, 2, new[] { "shrine_item", "jongga_relic" });
         }
 
         private static void CreateArtifact(
@@ -314,14 +469,16 @@ namespace KHorrorGame.Editor
 
             var ghostAnchors = new[]
             {
-                CreateMarker("GhostSpawnAnchor_ShrineThreshold", new Vector3(-4.9f, 0.95f, 136.2f), Quaternion.Euler(0f, 150f, 0f), root.transform),
+                CreateMarker("GhostSpawnAnchor_ShrineThreshold", new Vector3(-7.2f, 0.95f, 136.2f), Quaternion.Euler(0f, 150f, 0f), root.transform),
                 CreateMarker("GhostSpawnAnchor_AnchaeInterior", new Vector3(-8.15f, 0.95f, 128.8f), Quaternion.Euler(0f, 180f, 0f), root.transform),
                 CreateMarker("GhostSpawnAnchor_BackStorehouse", new Vector3(3.4f, 0.95f, 116.8f), Quaternion.Euler(0f, -165f, 0f), root.transform),
+                CreateMarker("GhostSpawnAnchor_SarangchaeHall", new Vector3(7.2f, 0.95f, 125.6f), Quaternion.Euler(0f, -145f, 0f), root.transform),
             };
             var dokkaebiAnchors = new[]
             {
                 CreateMarker("DokkaebiSpawnAnchor_ForestApproach", new Vector3(4.3f, 0.92f, 36.5f), Quaternion.Euler(0f, -35f, 0f), root.transform),
                 CreateMarker("DokkaebiSpawnAnchor_ForestJangseung", new Vector3(-4.8f, 0.92f, 44.2f), Quaternion.Euler(0f, 40f, 0f), root.transform),
+                CreateMarker("DokkaebiSpawnAnchor_GateFlankBamboo", new Vector3(7.6f, 0.92f, 49.1f), Quaternion.Euler(0f, -75f, 0f), root.transform),
             };
 
             var ghosts = new[]
@@ -329,11 +486,13 @@ namespace KHorrorGame.Editor
                 CreateGhostActor(root.transform, "RuntimeGhostActor", ghostAnchors[0].position, ghostAnchors[0].rotation, player.transform),
                 CreateGhostActor(root.transform, "RuntimeGhostActor_02", ghostAnchors[1].position, ghostAnchors[1].rotation, player.transform),
                 CreateGhostActor(root.transform, "RuntimeGhostActor_03", ghostAnchors[2].position, ghostAnchors[2].rotation, player.transform),
+                CreateGhostActor(root.transform, "RuntimeGhostActor_04", ghostAnchors[3].position, ghostAnchors[3].rotation, player.transform),
             };
             var dokkaebi = new[]
             {
                 CreateDokkaebiActor(root.transform, "RuntimeDokkaebiActor", dokkaebiAnchors[0].position, dokkaebiAnchors[0].rotation, player.transform),
                 CreateDokkaebiActor(root.transform, "RuntimeDokkaebiActor_02", dokkaebiAnchors[1].position, dokkaebiAnchors[1].rotation, player.transform),
+                CreateDokkaebiActor(root.transform, "RuntimeDokkaebiActor_03", dokkaebiAnchors[2].position, dokkaebiAnchors[2].rotation, player.transform),
             };
 
             var cue = CreatePointLight("ThreatSpawnCueLight", root.transform, new Vector3(-4.9f, 2.3f, 136.2f), new Color(1f, 0.2f, 0.1f), 2.4f, 11f);
@@ -553,19 +712,19 @@ namespace KHorrorGame.Editor
             RegisterCargoSlot(root.transform, cargoHold, "ReturnBongoCargoSlot_2", new Vector3(0.82f, 0.62f, 3.25f));
             RegisterFallbackCargoSlot(root.transform, cargoHold, "ReturnBongoCargoFallback", new Vector3(-0.82f, 0.62f, 2.68f));
 
-            CreateCube("ReturnBongoSideWallLeft", root.transform, new Vector3(-2.08f, 1.16f, 0.36f), new Vector3(0.22f, 1.95f, 5.72f), Materials.VanPaint);
-            CreateCube("ReturnBongoSideWallRight", root.transform, new Vector3(2.08f, 1.16f, 0.36f), new Vector3(0.22f, 1.95f, 5.72f), Materials.VanPaint);
-            CreateCube("ReturnBongoFrontBulkhead", root.transform, new Vector3(0f, 1.28f, -2.68f), new Vector3(3.95f, 1.85f, 0.22f), Materials.VanPaint);
-            CreateCube("ReturnBongoRoof", root.transform, new Vector3(0f, 2.28f, 0f), new Vector3(4.35f, 0.32f, 6.35f), Materials.VanRoof);
-            CreateCube("ReturnBongoFrontCab", root.transform, new Vector3(0f, 1.35f, -3.55f), new Vector3(4.05f, 1.8f, 1.15f), Materials.VanPaint);
+            CreateCube("ReturnBongoSideWallLeft", root.transform, new Vector3(-2.08f, 1.45f, 0.36f), new Vector3(0.22f, 2.55f, 5.72f), Materials.VanPaint);
+            CreateCube("ReturnBongoSideWallRight", root.transform, new Vector3(2.08f, 1.45f, 0.36f), new Vector3(0.22f, 2.55f, 5.72f), Materials.VanPaint);
+            CreateCube("ReturnBongoFrontBulkhead", root.transform, new Vector3(0f, 1.55f, -2.68f), new Vector3(3.95f, 2.55f, 0.22f), Materials.VanPaint);
+            CreateCube("ReturnBongoRoof", root.transform, new Vector3(0f, 3.05f, 0f), new Vector3(4.35f, 0.32f, 6.35f), Materials.VanRoof);
+            CreateCube("ReturnBongoFrontCab", root.transform, new Vector3(0f, 1.55f, -3.55f), new Vector3(4.05f, 2.1f, 1.15f), Materials.VanPaint);
             CreateCube("ReturnBongoWindshield", root.transform, new Vector3(0f, 1.72f, -4.14f), new Vector3(2.9f, 0.72f, 0.08f), Materials.VanWindow);
             CreateCube("ReturnBongoSideWindowLeft", root.transform, new Vector3(-2.13f, 1.72f, -2.1f), new Vector3(0.08f, 0.62f, 1.35f), Materials.VanWindow);
             CreateCube("ReturnBongoSideWindowRight", root.transform, new Vector3(2.13f, 1.72f, -2.1f), new Vector3(0.08f, 0.62f, 1.35f), Materials.VanWindow);
             CreateCube("ReturnBongoRearFloor", root.transform, new Vector3(0f, 0.18f, 3.35f), new Vector3(3.55f, 0.16f, 1.75f), Materials.VanFloor);
-            var rearDoorLeft = CreateCube("ReturnBongoRearDoorLeft", root.transform, new Vector3(-2.32f, 1.12f, 3.28f), new Vector3(0.14f, 1.82f, 1.12f), Materials.VanDoor);
+            var rearDoorLeft = CreateCube("ReturnBongoRearDoorLeft", root.transform, new Vector3(-2.32f, 1.45f, 3.28f), new Vector3(0.14f, 2.38f, 1.12f), Materials.VanDoor);
             rearDoorLeft.GetComponent<Collider>().enabled = false;
             rearDoorLeft.transform.rotation = Quaternion.Euler(0f, -22f, 0f);
-            var rearDoorRight = CreateCube("ReturnBongoRearDoorRight", root.transform, new Vector3(2.32f, 1.12f, 3.28f), new Vector3(0.14f, 1.82f, 1.12f), Materials.VanDoor);
+            var rearDoorRight = CreateCube("ReturnBongoRearDoorRight", root.transform, new Vector3(2.32f, 1.45f, 3.28f), new Vector3(0.14f, 2.38f, 1.12f), Materials.VanDoor);
             rearDoorRight.GetComponent<Collider>().enabled = false;
             rearDoorRight.transform.rotation = Quaternion.Euler(0f, 22f, 0f);
             CreateCube("ReturnBongoRearStep", root.transform, new Vector3(0f, 0.18f, 4.28f), new Vector3(3.3f, 0.2f, 0.75f), Materials.Road);
@@ -579,7 +738,7 @@ namespace KHorrorGame.Editor
             SetObject(cargoDeposit, "audioCueBus", audioCueBus);
             CreateCube("ReturnBongoCargoPad_G", root.transform, new Vector3(0f, 0.32f, 3.38f), new Vector3(2.8f, 0.08f, 1.25f), Materials.Extraction).GetComponent<Collider>().enabled = false;
             CreateCube("ReturnBongoFrontBumper", root.transform, new Vector3(0f, 0.55f, -4.2f), new Vector3(3.7f, 0.32f, 0.18f), Materials.RustedMetal);
-            CreateCube("ReturnBongoRearBumper", root.transform, new Vector3(0f, 0.55f, 4.18f), new Vector3(3.7f, 0.32f, 0.18f), Materials.RustedMetal);
+            CreateCube("ReturnBongoRearBumper", root.transform, new Vector3(0f, 0.55f, 4.18f), new Vector3(3.7f, 0.32f, 0.18f), Materials.RustedMetal).GetComponent<Collider>().enabled = false;
 
             CreateCylinder("ReturnBongoWheel_FL", root.transform, new Vector3(-2.15f, 0.52f, -2.35f), new Vector3(0.42f, 0.22f, 0.42f), Materials.Tire, Quaternion.Euler(0f, 0f, 90f));
             CreateCylinder("ReturnBongoWheel_FR", root.transform, new Vector3(2.15f, 0.52f, -2.35f), new Vector3(0.42f, 0.22f, 0.42f), Materials.Tire, Quaternion.Euler(0f, 0f, 90f));
@@ -637,6 +796,7 @@ namespace KHorrorGame.Editor
                 var x = i % 2 == 0 ? -1.2f : 1.35f;
                 var step = CreateCube("BrokenStoneStep_" + i, parent, new Vector3(x, 0.15f, z), new Vector3(1.2f, 0.16f, 0.7f), Materials.Stone);
                 step.transform.rotation = Quaternion.Euler(0f, (i % 5 - 2) * 4f, 0f);
+                DisableCollider(step);
 
                 if (i % 3 == 0)
                 {
@@ -698,7 +858,7 @@ namespace KHorrorGame.Editor
                     "ForestSwitchbackBlocker_" + i.ToString("00"),
                     parent,
                     new Vector3(centerX, 1.15f, z),
-                    new Vector3(15.1f, 2.3f, 0.24f),
+                    new Vector3(15.1f, 2.3f, 0.08f),
                     Materials.DistantHill);
                 blocker.transform.rotation = Quaternion.Euler(0f, openRight ? 1.5f : -1.5f, 0f);
 
@@ -775,6 +935,7 @@ namespace KHorrorGame.Editor
             SetObject(portal, "outsideSpawn", gateOutsideSpawn);
             SetObject(portal, "audioCueBus", audioCueBus);
             SetFloat(portal, "gatePlaneZ", 54f);
+            SetFloat(portal, "cooldownSeconds", 0.08f);
             SetString(portal, "enterLabel", "대문 안으로 들어가기 [E]");
             SetString(portal, "exitLabel", "대문 밖으로 나가기 [E]");
 
@@ -1006,9 +1167,10 @@ namespace KHorrorGame.Editor
                 CreateCube("MainHouseDoorMuntinH_" + i, parent, new Vector3(x, 1.75f, 79.3f), new Vector3(1.28f, 0.08f, 0.08f), Materials.DarkWood);
             }
 
-            CreateCube("MainHouseInteriorLeftRoomWall", parent, new Vector3(-3.1f, 1.85f, 83.2f), new Vector3(0.22f, 2.6f, 5.2f), Materials.Plaster);
-            CreateCube("MainHouseInteriorRightRoomWall", parent, new Vector3(3.1f, 1.85f, 83.2f), new Vector3(0.22f, 2.6f, 5.2f), Materials.Plaster);
-            CreateCube("MainHouseInnerBackRoomScreen", parent, new Vector3(0f, 1.6f, 84.95f), new Vector3(4.4f, 2.0f, 0.18f), Materials.DoorPaper);
+            CreateCube("MainHouseInteriorLeftRoomWall", parent, new Vector3(-3.1f, 1.85f, 82.8f), new Vector3(0.22f, 2.6f, 4.4f), Materials.Plaster);
+            CreateCube("MainHouseInteriorRightRoomWall", parent, new Vector3(3.1f, 1.85f, 82.8f), new Vector3(0.22f, 2.6f, 4.4f), Materials.Plaster);
+            CreateCube("MainHouseInnerBackRoomScreen_LeftReturn", parent, new Vector3(-2.8f, 1.6f, 84.95f), new Vector3(0.7f, 2.0f, 0.18f), Materials.DoorPaper);
+            CreateCube("MainHouseInnerBackRoomScreen_RightReturn", parent, new Vector3(0.8f, 1.6f, 84.95f), new Vector3(2.8f, 2.0f, 0.18f), Materials.DoorPaper);
             CreateCube("MainHouseRearLanding", parent, new Vector3(-5.8f, 0.61f, 86.85f), new Vector3(1.8f, 0.18f, 0.7f), Materials.Wood);
             CreateCube("MainHouseRearMiddleStep", parent, new Vector3(-6.2f, 0.42f, 87.55f), new Vector3(2.3f, 0.18f, 0.9f), Materials.Stone);
             CreateCube("MainHouseRearLowStep", parent, new Vector3(-7.15f, 0.24f, 88.35f), new Vector3(2.6f, 0.18f, 1.15f), Materials.Stone);
@@ -1072,8 +1234,8 @@ namespace KHorrorGame.Editor
             CreateCube("MainHouseInteriorSightlineBlocker_RightRoomScreen", parent, new Vector3(5.6f, 1.55f, 84.05f), new Vector3(1.2f, 2.0f, 0.14f), Materials.DoorPaper);
             CreateCube("MainHouseInteriorSightlineBlocker_CentralPrayerScreen", parent, new Vector3(0f, 1.55f, 84.05f), new Vector3(1.4f, 2.0f, 0.14f), Materials.DoorPaper);
 
-            CreateCube("MainHouseRoomProp_AncestralChest", parent, new Vector3(-6.0f, 0.98f, 85.15f), new Vector3(0.8f, 0.65f, 0.45f), Materials.DarkWood);
-            CreateCube("MainHouseRoomProp_RightShelf", parent, new Vector3(6.15f, 1.1f, 85.2f), new Vector3(0.55f, 1.1f, 0.45f), Materials.DarkWood);
+            DisableCollider(CreateCube("MainHouseRoomProp_AncestralChest", parent, new Vector3(-6.0f, 0.98f, 85.15f), new Vector3(0.8f, 0.65f, 0.45f), Materials.DarkWood));
+            DisableCollider(CreateCube("MainHouseRoomProp_RightShelf", parent, new Vector3(6.15f, 1.1f, 85.2f), new Vector3(0.55f, 1.1f, 0.45f), Materials.DarkWood));
 
             var route = new[]
             {
@@ -1083,7 +1245,9 @@ namespace KHorrorGame.Editor
                 ("MainHouseInteriorRouteWaypoint_03_ScrollApproach", new Vector3(-1.65f, 0.62f, 83.2f)),
                 ("MainHouseInteriorRouteWaypoint_04_CenterReturn", new Vector3(0f, 0.62f, 83.6f)),
                 ("MainHouseInteriorRouteWaypoint_05_RearPassage", new Vector3(-1.65f, 0.62f, 85.55f)),
-                ("MainHouseInteriorRouteWaypoint_06_RearExit", new Vector3(-5.8f, 0.66f, 86.85f)),
+                ("MainHouseInteriorRouteWaypoint_05a_RearWallGap", new Vector3(-2.65f, 0.66f, 86.05f)),
+                ("MainHouseInteriorRouteWaypoint_05b_LeftRearDoor", new Vector3(-5.85f, 0.66f, 85.75f)),
+                ("MainHouseInteriorRouteWaypoint_06_RearExit", new Vector3(-5.85f, 0.66f, 86.85f)),
             };
             foreach (var waypoint in route)
             {
@@ -1104,7 +1268,7 @@ namespace KHorrorGame.Editor
 
             CreateCube(name + "_LeftPost", parent, center - sideOffset, sideScale, Materials.DarkWood);
             CreateCube(name + "_RightPost", parent, center + sideOffset, sideScale, Materials.DarkWood);
-            CreateCube(name + "_Header", parent, center + new Vector3(0f, height * 0.5f, 0f), topScale, Materials.DarkWood);
+            DisableCollider(CreateCube(name + "_Header", parent, center + new Vector3(0f, height * 0.5f, 0f), topScale, Materials.DarkWood));
         }
 
         private static void CreateSarangchae(Transform parent)
@@ -1169,19 +1333,19 @@ namespace KHorrorGame.Editor
             CreateCube("RearRouteScreen_ThirdTurn", parent, new Vector3(2.2f, 1.45f, 125.8f), new Vector3(14.2f, 2.9f, 0.34f), Materials.StoneWall);
             CreateRearRouteHanokAtmosphere(parent);
 
-            CreateCube("JonggaStorehouseFoundation", parent, new Vector3(5.2f, 0.18f, 103.6f), new Vector3(4.8f, 0.36f, 5.2f), Materials.Stone);
-            CreateCube("JonggaStorehouseFloor", parent, new Vector3(5.2f, 0.5f, 103.6f), new Vector3(4.4f, 0.26f, 4.8f), Materials.Wood);
-            CreateCube("JonggaStorehouseBackWall", parent, new Vector3(5.2f, 1.7f, 106.1f), new Vector3(4.4f, 2.6f, 0.28f), Materials.Plaster);
-            CreateCube("JonggaStorehouseRoof", parent, new Vector3(5.2f, 3.1f, 103.6f), new Vector3(5.2f, 0.35f, 5.6f), Materials.Roof, Quaternion.Euler(0f, 0f, -4f));
+            CreateCube("JonggaStorehouseFoundation", parent, new Vector3(8.0f, 0.18f, 103.6f), new Vector3(4.8f, 0.36f, 5.2f), Materials.Stone);
+            CreateCube("JonggaStorehouseFloor", parent, new Vector3(8.0f, 0.5f, 103.6f), new Vector3(4.4f, 0.26f, 4.8f), Materials.Wood);
+            CreateCube("JonggaStorehouseBackWall", parent, new Vector3(8.0f, 1.7f, 106.1f), new Vector3(4.4f, 2.6f, 0.28f), Materials.Plaster);
+            CreateCube("JonggaStorehouseRoof", parent, new Vector3(8.0f, 3.1f, 103.6f), new Vector3(5.2f, 0.35f, 5.6f), Materials.Roof, Quaternion.Euler(0f, 0f, -4f));
 
             CreateCube("AncestralSideRoomFoundation", parent, new Vector3(-6.3f, 0.18f, 116.4f), new Vector3(4.6f, 0.36f, 5.8f), Materials.Stone);
             CreateCube("AncestralSideRoomFloor", parent, new Vector3(-6.3f, 0.5f, 116.4f), new Vector3(4.2f, 0.26f, 5.4f), Materials.Wood);
             CreateCube("AncestralSideRoomWall", parent, new Vector3(-8.55f, 1.8f, 116.4f), new Vector3(0.28f, 2.8f, 5.4f), Materials.Plaster);
             CreateCube("AncestralSideRoomRoof", parent, new Vector3(-6.3f, 3.18f, 116.4f), new Vector3(5.0f, 0.35f, 6.4f), Materials.Roof, Quaternion.Euler(0f, 0f, 5f));
 
-            CreateCube("RearGardenStoneBasin", parent, new Vector3(3.2f, 0.45f, 121.2f), new Vector3(1.7f, 0.45f, 1.2f), Materials.Stone);
-            CreateCube("RearGardenCollapsedPlank_A", parent, new Vector3(-2.7f, 0.22f, 129.2f), new Vector3(2.7f, 0.12f, 0.28f), Materials.DarkWood, Quaternion.Euler(0f, 17f, 0f));
-            CreateCube("RearGardenCollapsedPlank_B", parent, new Vector3(-1.2f, 0.25f, 130.1f), new Vector3(2.3f, 0.12f, 0.28f), Materials.DarkWood, Quaternion.Euler(0f, -12f, 0f));
+            DisableCollider(CreateCube("RearGardenStoneBasin", parent, new Vector3(3.2f, 0.45f, 121.2f), new Vector3(1.7f, 0.45f, 1.2f), Materials.Stone));
+            DisableCollider(CreateCube("RearGardenCollapsedPlank_A", parent, new Vector3(-2.7f, 0.22f, 129.2f), new Vector3(2.7f, 0.12f, 0.28f), Materials.DarkWood, Quaternion.Euler(0f, 17f, 0f)));
+            DisableCollider(CreateCube("RearGardenCollapsedPlank_B", parent, new Vector3(-1.2f, 0.25f, 130.1f), new Vector3(2.3f, 0.12f, 0.28f), Materials.DarkWood, Quaternion.Euler(0f, -12f, 0f)));
             CreateStoneCairn(parent, new Vector3(-9.6f, 0.25f, 105.5f), "RearGardenCairn_A");
             CreateStoneCairn(parent, new Vector3(6.8f, 0.25f, 118.2f), "RearGardenCairn_B");
             CreateJangseung(parent, new Vector3(-9.7f, 0f, 128.2f), "DeepShrineJangseung_Left");
@@ -1248,6 +1412,9 @@ namespace KHorrorGame.Editor
         {
             CreateCube("BackShrinePath", parent, new Vector3(ShrineX, 0f, ShrineZ - 8.5f), new Vector3(3.2f, 0.2f, 17f), Materials.Road);
             CreateShrineRouteBoundaries(parent);
+            CreateCube("ShrineEntryStep_Low", parent, new Vector3(ShrineX, 0.12f, ShrineZ - 3.35f), new Vector3(4.2f, 0.16f, 0.75f), Materials.Stone);
+            CreateCube("ShrineEntryStep_Middle", parent, new Vector3(ShrineX, 0.25f, ShrineZ - 2.9f), new Vector3(4.05f, 0.16f, 0.75f), Materials.Stone);
+            CreateCube("ShrineEntryStep_High", parent, new Vector3(ShrineX, 0.42f, ShrineZ - 2.45f), new Vector3(3.9f, 0.16f, 0.75f), Materials.Stone);
             CreateCube("ShrineFoundation", parent, new Vector3(ShrineX, 0.2f, ShrineZ), new Vector3(5.8f, 0.35f, 4.8f), Materials.Stone);
             CreateCube("ShrineFloor", parent, new Vector3(ShrineX, 0.55f, ShrineZ), new Vector3(5.5f, 0.25f, 4.5f), Materials.Wood);
             CreateCube("ShrineBackWall", parent, new Vector3(ShrineX, 1.8f, ShrineZ + 2.2f), new Vector3(5.5f, 3.2f, 0.3f), Materials.DarkWood);
@@ -1304,11 +1471,11 @@ namespace KHorrorGame.Editor
 
         private static void CreateJangseung(Transform parent, Vector3 basePosition, string name)
         {
-            CreateCylinder(name + "_Post", parent, basePosition + new Vector3(0f, 1.5f, 0f), new Vector3(0.38f, 1.5f, 0.38f), Materials.Bark);
-            CreateCube(name + "_Face", parent, basePosition + new Vector3(0f, 2.9f, -0.05f), new Vector3(0.7f, 0.85f, 0.26f), Materials.DarkWood);
-            CreateCube(name + "_Brow", parent, basePosition + new Vector3(0f, 3.08f, -0.23f), new Vector3(0.55f, 0.08f, 0.08f), Materials.RustedMetal);
-            CreateCube(name + "_Mouth", parent, basePosition + new Vector3(0f, 2.72f, -0.23f), new Vector3(0.42f, 0.07f, 0.08f), Materials.RustedMetal);
-            CreateCube(name + "_Hat", parent, basePosition + new Vector3(0f, 3.38f, -0.05f), new Vector3(0.9f, 0.22f, 0.38f), Materials.Roof);
+            DisableCollider(CreateCylinder(name + "_Post", parent, basePosition + new Vector3(0f, 1.5f, 0f), new Vector3(0.38f, 1.5f, 0.38f), Materials.Bark));
+            DisableCollider(CreateCube(name + "_Face", parent, basePosition + new Vector3(0f, 2.9f, -0.05f), new Vector3(0.7f, 0.85f, 0.26f), Materials.DarkWood));
+            DisableCollider(CreateCube(name + "_Brow", parent, basePosition + new Vector3(0f, 3.08f, -0.23f), new Vector3(0.55f, 0.08f, 0.08f), Materials.RustedMetal));
+            DisableCollider(CreateCube(name + "_Mouth", parent, basePosition + new Vector3(0f, 2.72f, -0.23f), new Vector3(0.42f, 0.07f, 0.08f), Materials.RustedMetal));
+            DisableCollider(CreateCube(name + "_Hat", parent, basePosition + new Vector3(0f, 3.38f, -0.05f), new Vector3(0.9f, 0.22f, 0.38f), Materials.Roof));
             CreateJangseungFaceDetails(parent, basePosition, name);
         }
 
@@ -1328,9 +1495,9 @@ namespace KHorrorGame.Editor
                 var height = 2.8f + i * 0.28f;
                 var start = basePosition + new Vector3(x, 0.05f, z);
                 var end = start + new Vector3((i - 2) * 0.07f, height, (2 - i) * 0.04f);
-                CreateCylinderBetween(name + "_Cane_" + i, parent, start, end, 0.045f, Materials.Bamboo);
-                CreateCube(name + "_LeafA_" + i, parent, end + new Vector3(0.22f, -0.2f, 0f), new Vector3(0.55f, 0.04f, 0.12f), Materials.BambooLeaf, Quaternion.Euler(0f, 25f + i * 11f, -22f));
-                CreateCube(name + "_LeafB_" + i, parent, end + new Vector3(-0.2f, -0.35f, 0.1f), new Vector3(0.48f, 0.04f, 0.12f), Materials.BambooLeaf, Quaternion.Euler(0f, -35f - i * 7f, 18f));
+                DisableCollider(CreateCylinderBetween(name + "_Cane_" + i, parent, start, end, 0.045f, Materials.Bamboo));
+                DisableCollider(CreateCube(name + "_LeafA_" + i, parent, end + new Vector3(0.22f, -0.2f, 0f), new Vector3(0.55f, 0.04f, 0.12f), Materials.BambooLeaf, Quaternion.Euler(0f, 25f + i * 11f, -22f)));
+                DisableCollider(CreateCube(name + "_LeafB_" + i, parent, end + new Vector3(-0.2f, -0.35f, 0.1f), new Vector3(0.48f, 0.04f, 0.12f), Materials.BambooLeaf, Quaternion.Euler(0f, -35f - i * 7f, 18f)));
             }
         }
 
@@ -1350,12 +1517,12 @@ namespace KHorrorGame.Editor
         {
             for (var i = 0; i < 4; i++)
             {
-                CreateSphere(
+                DisableCollider(CreateSphere(
                     name + "_Rock_" + i,
                     parent,
                     basePosition + new Vector3((i - 1.5f) * 0.35f, 0.12f + i * 0.03f, ((i * 7) % 5 - 2) * 0.18f),
                     new Vector3(0.32f + i * 0.04f, 0.18f + i * 0.03f, 0.28f + i * 0.02f),
-                    Materials.Stone);
+                    Materials.Stone));
             }
         }
 
@@ -1371,10 +1538,10 @@ namespace KHorrorGame.Editor
 
         private static void CreateSotdae(Transform parent, Vector3 basePosition, string name)
         {
-            CreateCylinderBetween(name + "_Pole", parent, basePosition + new Vector3(0f, 0.05f, 0f), basePosition + new Vector3(0f, 3.9f, 0f), 0.07f, Materials.DarkWood);
-            CreateCylinderBetween(name + "_Cross", parent, basePosition + new Vector3(-0.75f, 3.55f, 0f), basePosition + new Vector3(0.75f, 3.65f, 0f), 0.05f, Materials.DarkWood);
-            CreateCube(name + "_BirdBody", parent, basePosition + new Vector3(0.68f, 3.7f, 0f), new Vector3(0.42f, 0.13f, 0.18f), Materials.DarkWood, Quaternion.Euler(0f, 0f, -8f));
-            CreateCube(name + "_BirdHead", parent, basePosition + new Vector3(0.94f, 3.78f, 0f), new Vector3(0.12f, 0.12f, 0.12f), Materials.DarkWood);
+            DisableCollider(CreateCylinderBetween(name + "_Pole", parent, basePosition + new Vector3(0f, 0.05f, 0f), basePosition + new Vector3(0f, 3.9f, 0f), 0.07f, Materials.DarkWood));
+            DisableCollider(CreateCylinderBetween(name + "_Cross", parent, basePosition + new Vector3(-0.75f, 3.55f, 0f), basePosition + new Vector3(0.75f, 3.65f, 0f), 0.05f, Materials.DarkWood));
+            DisableCollider(CreateCube(name + "_BirdBody", parent, basePosition + new Vector3(0.68f, 3.7f, 0f), new Vector3(0.42f, 0.13f, 0.18f), Materials.DarkWood, Quaternion.Euler(0f, 0f, -8f)));
+            DisableCollider(CreateCube(name + "_BirdHead", parent, basePosition + new Vector3(0.94f, 3.78f, 0f), new Vector3(0.12f, 0.12f, 0.12f), Materials.DarkWood));
         }
 
         private static void CreatePaperCharm(Transform parent, Vector3 position, string name)
@@ -1602,6 +1769,11 @@ namespace KHorrorGame.Editor
             return material;
         }
 
+        private static Material CreateDoubleSidedMaterial(string name, Color color, float smoothness)
+        {
+            return MakeDoubleSided(CreateMaterial(name, color, smoothness));
+        }
+
         private static Material CreateEmissionMaterial(string name, Color color, float intensity)
         {
             var material = CreateMaterial(name, color, 0.7f);
@@ -1610,6 +1782,17 @@ namespace KHorrorGame.Editor
             {
                 material.SetColor("_EmissionColor", emission);
                 material.EnableKeyword("_EMISSION");
+            }
+
+            return material;
+        }
+
+        private static Material MakeDoubleSided(Material material)
+        {
+            if (material != null && material.HasProperty("_Cull"))
+            {
+                material.SetFloat("_Cull", 0f);
+                material.doubleSidedGI = true;
             }
 
             return material;
@@ -1947,6 +2130,23 @@ namespace KHorrorGame.Editor
             return marker;
         }
 
+        private static RouteThreatMarker CreateRouteThreatMarker(
+            Transform parent,
+            string id,
+            string displayName,
+            TerritoryKind territory,
+            Vector3 position,
+            RouteThreatTag tags,
+            int riskScore,
+            params string[] connectedIds)
+        {
+            var marker = CreateMarker("RouteThreat_" + id, position, Quaternion.identity, parent);
+            var routeMarker = marker.gameObject.AddComponent<RouteThreatMarker>();
+            routeMarker.Configure(id, displayName, territory, tags, riskScore, connectedIds);
+            EditorUtility.SetDirty(routeMarker);
+            return routeMarker;
+        }
+
         private static Transform CreateZoneRoot(Transform parent, string name)
         {
             var zone = new GameObject(name).transform;
@@ -2117,12 +2317,12 @@ namespace KHorrorGame.Editor
             public static readonly Material Courtyard = LoadAmbientMaterial("Ground103", "Mat_CourtyardPackedEarth_PBR", new Color(0.39f, 0.32f, 0.23f, 1f), new Vector2(8f, 8f), 0.25f);
             public static readonly Material Wood = LoadAmbientMaterial("Wood095", "Mat_AgedWood_PBR", new Color(0.55f, 0.34f, 0.19f, 1f), new Vector2(4f, 2f), 0.25f);
             public static readonly Material Plaster = LoadAmbientMaterial("Plaster001", "Mat_StainedPlaster_PBR", new Color(0.63f, 0.58f, 0.48f, 1f), new Vector2(3.5f, 3f), 0.22f);
-            public static readonly Material DoorPaper = CreateMaterial("Mat_DirtyHanjiPaper", new Color(0.62f, 0.56f, 0.42f, 1f), 0.18f);
-            public static readonly Material TalismanPaper = CreateMaterial("Mat_FadedTalismanPaper", new Color(0.78f, 0.62f, 0.23f, 1f), 0.16f);
-            public static readonly Material TalismanInk = CreateMaterial("Mat_DriedRedInk", new Color(0.42f, 0.03f, 0.02f, 1f), 0.2f);
-            public static readonly Material Rope = CreateMaterial("Mat_StrawRope", new Color(0.48f, 0.39f, 0.20f, 1f), 0.18f);
-            public static readonly Material FadedRedCloth = CreateMaterial("Mat_FadedRedCloth", new Color(0.42f, 0.04f, 0.035f, 1f), 0.12f);
-            public static readonly Material FadedWhiteCloth = CreateMaterial("Mat_FadedWhiteCloth", new Color(0.62f, 0.58f, 0.48f, 1f), 0.12f);
+            public static readonly Material DoorPaper = CreateDoubleSidedMaterial("Mat_DirtyHanjiPaper", new Color(0.62f, 0.56f, 0.42f, 1f), 0.18f);
+            public static readonly Material TalismanPaper = CreateDoubleSidedMaterial("Mat_FadedTalismanPaper", new Color(0.78f, 0.62f, 0.23f, 1f), 0.16f);
+            public static readonly Material TalismanInk = CreateDoubleSidedMaterial("Mat_DriedRedInk", new Color(0.42f, 0.03f, 0.02f, 1f), 0.2f);
+            public static readonly Material Rope = CreateDoubleSidedMaterial("Mat_StrawRope", new Color(0.48f, 0.39f, 0.20f, 1f), 0.18f);
+            public static readonly Material FadedRedCloth = CreateDoubleSidedMaterial("Mat_FadedRedCloth", new Color(0.42f, 0.04f, 0.035f, 1f), 0.12f);
+            public static readonly Material FadedWhiteCloth = CreateDoubleSidedMaterial("Mat_FadedWhiteCloth", new Color(0.62f, 0.58f, 0.48f, 1f), 0.12f);
             public static readonly Material Jar = CreateMaterial("Mat_DarkOnggiJar", new Color(0.22f, 0.10f, 0.055f, 1f), 0.58f);
             public static readonly Material JarLid = CreateMaterial("Mat_OnggiLid", new Color(0.12f, 0.065f, 0.045f, 1f), 0.48f);
             public static readonly Material Artifact = CreateMaterial("Mat_BrassArtifact", new Color(0.68f, 0.42f, 0.13f, 1f), 0.54f);
@@ -2137,7 +2337,7 @@ namespace KHorrorGame.Editor
             public static readonly Material Tire = CreateMaterial("Mat_WornTireRubber", new Color(0.018f, 0.018f, 0.016f, 1f), 0.34f);
             public static readonly Material Terminal = CreateMaterial("Mat_TerminalCase", new Color(0.012f, 0.045f, 0.036f, 1f), 0.46f);
             public static readonly Material ScreenGlow = CreateEmissionMaterial("Mat_ScreenGlow", new Color(0.1f, 0.85f, 0.55f, 1f), 1.6f);
-            public static readonly Material LanternPaper = CreateMaterial("Mat_AgedLanternPaper", new Color(0.86f, 0.50f, 0.28f, 1f), 0.24f);
+            public static readonly Material LanternPaper = CreateDoubleSidedMaterial("Mat_AgedLanternPaper", new Color(0.86f, 0.50f, 0.28f, 1f), 0.24f);
             public static readonly Material LanternGlow = CreateEmissionMaterial("Mat_LanternGlow", new Color(1f, 0.43f, 0.18f, 1f), 1.9f);
             public static readonly Material CandleWax = CreateMaterial("Mat_CandleWax", new Color(0.82f, 0.73f, 0.55f, 1f), 0.28f);
             public static readonly Material RustedMetal = CreateMaterial("Mat_RustedIron", new Color(0.18f, 0.12f, 0.08f, 1f), 0.38f);

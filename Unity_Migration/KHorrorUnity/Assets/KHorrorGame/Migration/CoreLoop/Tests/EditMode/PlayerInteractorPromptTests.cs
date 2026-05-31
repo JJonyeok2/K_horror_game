@@ -6,7 +6,7 @@ namespace KHorrorGame.Migration.Tests
 {
     public sealed class PlayerInteractorPromptTests
     {
-        private const string PickupPrompt = "[E] \uBB3C\uAC74 \uC90D\uAE30 - Ledger";
+        private const string PickupPromptPrefix = "[E] \uBB3C\uAC74 \uC90D\uAE30 - Ledger";
 
         [Test]
         public void FullHandsStillShowsPickupPromptWithInvalidReason()
@@ -46,8 +46,56 @@ namespace KHorrorGame.Migration.Tests
                 Physics.SyncTransforms();
                 InvokePrivate(interactor, "RefreshTarget");
 
-                Assert.AreEqual(PickupPrompt, interactor.CurrentLabel);
-                Assert.AreEqual("Hands full", GetAutoProperty(interactor, "CurrentInvalidReason"));
+                StringAssert.StartsWith(PickupPromptPrefix, interactor.CurrentLabel);
+                StringAssert.Contains("Value 230", interactor.CurrentLabel);
+                Assert.AreEqual("Need 1 free hand slots", GetAutoProperty(interactor, "CurrentInvalidReason"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void DownedPlayerStillSeesPromptButCannotInteract()
+        {
+            var root = new GameObject("PlayerInteractorDownedFixture");
+
+            try
+            {
+                var actorObject = new GameObject("Player");
+                actorObject.transform.SetParent(root.transform, false);
+                actorObject.AddComponent<CharacterController>();
+                var actor = actorObject.AddComponent<UnityPlayerController>();
+                InvokePrivate(actor, "Awake");
+                actor.SetRunInputLocked(true);
+
+                var cameraObject = new GameObject("PromptCamera");
+                cameraObject.transform.SetParent(root.transform, false);
+                cameraObject.transform.position = new Vector3(0f, 1f, 0f);
+                cameraObject.transform.rotation = Quaternion.identity;
+                var sourceCamera = cameraObject.AddComponent<Camera>();
+
+                var pickupObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                pickupObject.name = "LedgerPickup";
+                pickupObject.transform.SetParent(root.transform, false);
+                pickupObject.transform.position = new Vector3(0f, 1f, 1.5f);
+                var pickup = pickupObject.AddComponent<ArtifactPickup>();
+                pickup.ApplyDefinition(new ArtifactDefinition("Ledger", 230, 1.5f, 1));
+
+                var interactorObject = new GameObject("Interactor");
+                interactorObject.transform.SetParent(root.transform, false);
+                var interactor = interactorObject.AddComponent<PlayerInteractor>();
+                SetPrivateField(interactor, "actor", actor);
+                SetPrivateField(interactor, "sourceCamera", sourceCamera);
+
+                Physics.SyncTransforms();
+
+                Assert.IsFalse(interactor.ManualInteractCurrentTargetForTest());
+                StringAssert.StartsWith(PickupPromptPrefix, interactor.CurrentLabel);
+                StringAssert.Contains("Value 230", interactor.CurrentLabel);
+                Assert.AreEqual("Cannot interact while downed", GetAutoProperty(interactor, "CurrentInvalidReason"));
+                Assert.AreEqual(0, actor.Inventory.Items.Count);
             }
             finally
             {

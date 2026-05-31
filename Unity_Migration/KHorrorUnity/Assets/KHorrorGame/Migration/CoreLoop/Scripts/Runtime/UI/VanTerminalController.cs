@@ -161,13 +161,23 @@ namespace KHorrorGame.Migration
             var recovered = gameLoop.Quota.RecoveredValue;
             var required = gameLoop.Quota.RequiredValue;
             var remaining = Mathf.Max(required - recovered - loadedValue, 0);
+            var shortfall = Mathf.Max(required - recovered, 0);
 
             return "SYSTEM: K-BONGO CARGO TERMINAL\n" +
+                   "DAY: " + gameLoop.Contract.CurrentDay + "\n" +
+                   "DAYS LEFT: " + gameLoop.Contract.DaysRemaining + "\n" +
+                   "RUN TIMER: " + gameLoop.ContractRunTimerText() + "\n" +
                    "CARGO VALUE: " + loadedValue + "\n" +
                    "CARGO COUNT: " + gameLoop.LoadedCargoCount + "\n" +
                    "QUOTA: " + recovered + " / " + required + "\n" +
+                   "QUOTA SHORT: " + shortfall + "\n" +
+                   "DEBT: " + gameLoop.Quota.Debt + "\n" +
+                   "FAILURES: " + gameLoop.Quota.FailedQuotaChecks + "\n" +
+                   BuildFailureWarningText() +
                    "REMAINING: " + remaining + "\n" +
-                   "ACTION: " + gameLoop.TerminalActionText();
+                   BuildCargoManifestText() +
+                   "ACTION: " + gameLoop.TerminalActionText() + "\n" +
+                   BuildCommandText();
         }
 
         private VanTerminalVisualState ResolveVisualState()
@@ -179,6 +189,11 @@ namespace KHorrorGame.Migration
 
             var feedback = gameLoop.FeedbackMessage ?? string.Empty;
             if (feedback.StartsWith("Settled", System.StringComparison.OrdinalIgnoreCase))
+            {
+                return VanTerminalVisualState.Success;
+            }
+
+            if (feedback.StartsWith("Quota cleared", System.StringComparison.OrdinalIgnoreCase))
             {
                 return VanTerminalVisualState.Success;
             }
@@ -244,7 +259,7 @@ namespace KHorrorGame.Migration
                 case VanTerminalVisualState.ReadyToReturn:
                     return "READY // RETURN";
                 case VanTerminalVisualState.ReadyToSettle:
-                    return "READY // SETTLE CARGO";
+                    return "READY // REVIEW CARGO";
                 case VanTerminalVisualState.Traveling:
                     return "DRIVE SEQUENCE ACTIVE";
                 case VanTerminalVisualState.Success:
@@ -261,6 +276,44 @@ namespace KHorrorGame.Migration
             return gameLoop != null && gameLoop.State != null
                 ? "K-BONGO CARGO TERMINAL"
                 : "K-BONGO TERMINAL OFFLINE";
+        }
+
+        private string BuildCommandText()
+        {
+            if (gameLoop == null)
+            {
+                return "COMMANDS:\n[X] Review cargo - Terminal offline";
+            }
+
+            var text = "COMMANDS:\n";
+            foreach (var command in gameLoop.AvailableTerminalCommands())
+            {
+                text += command.DisplayText() + "\n";
+            }
+
+            return text.TrimEnd();
+        }
+
+        private string BuildCargoManifestText()
+        {
+            if (gameLoop == null)
+            {
+                return "CARGO MANIFEST:\nNo loaded cargo\n";
+            }
+
+            return "CARGO MANIFEST:\n" + gameLoop.CargoManifestText() + "\n";
+        }
+
+        private string BuildFailureWarningText()
+        {
+            if (gameLoop == null || gameLoop.Quota == null)
+            {
+                return string.Empty;
+            }
+
+            return gameLoop.Quota.FailedQuotaChecks >= 2
+                ? "WARNING: NEXT FAILURE ENDS CONTRACT\n"
+                : string.Empty;
         }
 
         private void ApplyVisualState()

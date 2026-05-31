@@ -18,9 +18,12 @@ namespace KHorrorGame.Migration
         [SerializeField] private float evaluationIntervalSeconds = 0.45f;
         [SerializeField] private float gatePlaneZ = 54f;
         [SerializeField] private KoreanHorrorAudioCueBus audioCueBus;
+        [SerializeField] private RouteThreatGraphProvider routeGraphProvider;
 
         private readonly ThreatDirector director = new ThreatDirector();
+        private readonly EncounterPacingDirector pacingDirector = new EncounterPacingDirector();
         private float evaluationTimer;
+        public NavigationRiskCueLog RiskCueLog { get; } = new NavigationRiskCueLog();
 
         private void Awake()
         {
@@ -52,7 +55,8 @@ namespace KHorrorGame.Migration
             bool canSpawnThreats,
             int resentmentStage,
             GameMapId currentMap,
-            TerritoryKind playerTerritory)
+            TerritoryKind playerTerritory,
+            bool runTimedOut = false)
         {
             var decision = director.Evaluate(new ThreatDirectorContext(
                 currentMap,
@@ -61,10 +65,19 @@ namespace KHorrorGame.Migration
                 canSpawnThreats,
                 CountActive(GetGhostActors()),
                 CountActive(GetDokkaebiActors()),
-                resentmentStage * 31));
+                resentmentStage * 31,
+                runTimedOut));
 
             ApplyDecision(decision);
-            EnsureInteriorGhostAtMaximumThreat(canSpawnThreats, resentmentStage, currentMap);
+            ReinforceMaximumThreatPool(canSpawnThreats, decision.Profile.Stage, currentMap, playerTerritory);
+            return decision;
+        }
+
+        public EncounterPressureDecision EvaluateThreatsWithPacing(EncounterPacingContext context)
+        {
+            var decision = pacingDirector.Evaluate(context);
+            RiskCueLog.RecordPressureDecision(decision);
+            ApplyThreatAction(decision.Action, decision.Profile);
             return decision;
         }
 
@@ -75,11 +88,18 @@ namespace KHorrorGame.Migration
                 return;
             }
 
+            if (TryBuildPacingContext(targetTerritory, out var pacingContext))
+            {
+                EvaluateThreatsWithPacing(pacingContext);
+                return;
+            }
+
             EvaluateThreats(
                 gameLoop.ThreatGate.CanSpawnThreats,
                 gameLoop.Resentment.Stage(),
                 gameLoop.State.CurrentMap,
-                targetTerritory);
+                targetTerritory,
+                gameLoop.Contract != null && gameLoop.Contract.IsTimedOut);
         }
 
         private void ApplyDecision(ThreatDirectorDecision decision)
@@ -90,7 +110,18 @@ namespace KHorrorGame.Migration
                 return;
             }
 
-            if (decision.Action == ThreatDirectorAction.SpawnGhost)
+            ApplyThreatAction(decision.Action, decision.Profile);
+        }
+
+        private void ApplyThreatAction(ThreatDirectorAction action, ThreatStageProfile profile)
+        {
+            if (profile == null)
+            {
+                SetCueVisible(false);
+                return;
+            }
+
+            if (action == ThreatDirectorAction.SpawnGhost)
             {
                 if (ActivateNextActor(
                     GetGhostActors(),
@@ -98,7 +129,7 @@ namespace KHorrorGame.Migration
                     ghostSpawnAnchor,
                     EnemyKind.Ghost,
                     TerritoryKind.EstateInterior,
-                    decision.Profile))
+                    profile))
                 {
                     RequestAudioCue(KoreanHorrorAudioCueBus.GhostNearby);
                 }
@@ -107,7 +138,7 @@ namespace KHorrorGame.Migration
                 return;
             }
 
-            if (decision.Action == ThreatDirectorAction.SpawnDokkaebi)
+            if (action == ThreatDirectorAction.SpawnDokkaebi)
             {
                 if (ActivateNextActor(
                     GetDokkaebiActors(),
@@ -115,7 +146,7 @@ namespace KHorrorGame.Migration
                     dokkaebiSpawnAnchor,
                     EnemyKind.Dokkaebi,
                     TerritoryKind.ForestApproach,
-                    decision.Profile))
+                    profile))
                 {
                     RequestAudioCue(KoreanHorrorAudioCueBus.DokkaebiCue);
                 }
@@ -124,12 +155,12 @@ namespace KHorrorGame.Migration
                 return;
             }
 
-            if (decision.Action == ThreatDirectorAction.CueOnly)
+            if (action == ThreatDirectorAction.CueOnly)
             {
                 RequestAudioCue(KoreanHorrorAudioCueBus.ThreatWarningCue);
             }
 
-            SetCueVisible(decision.Action == ThreatDirectorAction.CueOnly);
+            SetCueVisible(action == ThreatDirectorAction.CueOnly);
         }
 
         private void ActivateActor(
@@ -149,6 +180,7 @@ namespace KHorrorGame.Migration
             actor.gameObject.SetActive(true);
             actor.Configure(enemyKind, profile, playerTarget, homeTerritory, spawnAnchor.position);
             actor.SetAutomaticTick(false);
+            EnsureThreatPresenceCollider(actor, enemyKind);
             if (controller != null)
             {
                 controller.Configure(actor, playerTarget, homeTerritory, spawnAnchor.position);
@@ -156,25 +188,68 @@ namespace KHorrorGame.Migration
             }
         }
 
-        private void EnsureInteriorGhostAtMaximumThreat(bool canSpawnThreats, int resentmentStage, GameMapId currentMap)
+        private void ReinforceMaximumThreatPool(
+            bool canSpawnThreats,
+            int resentmentStage,
+            GameMapId currentMap,
+            TerritoryKind playerTerritory)
         {
             if (!canSpawnThreats
                 || currentMap != GameMapId.JonggaEstate
-                || resentmentStage < ThreatStageProfile.MaxStage
-                || CountActive(GetGhostActors()) > 0)
+                || resentmentStage < ThreatStageProfile.MaxStage)
             {
                 return;
             }
 
-            if (ActivateNextActor(
-                GetGhostActors(),
-                GetGhostSpawnAnchors(),
-                ghostSpawnAnchor,
-                EnemyKind.Ghost,
-                TerritoryKind.EstateInterior,
-                ThreatStageProfile.ForStage(resentmentStage)))
+            var profile = ThreatStageProfile.ForStage(resentmentStage);
+            var activatedGhost = false;
+            var activatedDokkaebi = false;
+
+            if (playerTerritory == TerritoryKind.EstateInterior)
+            {
+                activatedGhost = ActivateActorsUntilBudget(
+                    GetGhostActors(),
+                    GetGhostSpawnAnchors(),
+                    ghostSpawnAnchor,
+                    EnemyKind.Ghost,
+                    TerritoryKind.EstateInterior,
+                    profile);
+            }
+            else if (playerTerritory == TerritoryKind.ForestApproach)
+            {
+                if (CountActive(GetGhostActors()) == 0 && CountActiveThreats() < profile.MaxActiveThreats)
+                {
+                    activatedGhost = ActivateNextActor(
+                        GetGhostActors(),
+                        GetGhostSpawnAnchors(),
+                        ghostSpawnAnchor,
+                        EnemyKind.Ghost,
+                        TerritoryKind.EstateInterior,
+                        profile);
+                }
+
+                activatedDokkaebi = ActivateActorsUntilBudget(
+                    GetDokkaebiActors(),
+                    GetDokkaebiSpawnAnchors(),
+                    dokkaebiSpawnAnchor,
+                    EnemyKind.Dokkaebi,
+                    TerritoryKind.ForestApproach,
+                    profile);
+            }
+
+            if (activatedGhost)
             {
                 RequestAudioCue(KoreanHorrorAudioCueBus.GhostNearby);
+            }
+
+            if (activatedDokkaebi)
+            {
+                RequestAudioCue(KoreanHorrorAudioCueBus.DokkaebiCue);
+            }
+
+            if (activatedGhost || activatedDokkaebi)
+            {
+                SetCueVisible(true);
             }
         }
 
@@ -243,6 +318,74 @@ namespace KHorrorGame.Migration
             {
                 audioCueBus = FindObjectOfType<KoreanHorrorAudioCueBus>();
             }
+
+            if (routeGraphProvider == null)
+            {
+                routeGraphProvider = FindObjectOfType<RouteThreatGraphProvider>();
+            }
+        }
+
+        private bool TryBuildPacingContext(TerritoryKind targetTerritory, out EncounterPacingContext context)
+        {
+            context = null;
+            if (gameLoop == null
+                || gameLoop.State == null
+                || gameLoop.State.CurrentMap != GameMapId.JonggaEstate
+                || routeGraphProvider == null
+                || playerTarget == null)
+            {
+                return false;
+            }
+
+            var graph = routeGraphProvider.BuildGraph();
+            var nearestNode = graph.FindNearestNode(playerTarget.position, targetTerritory);
+            var carriedCargoValue = gameLoop.PlayerInventory != null ? gameLoop.PlayerInventory.TotalValue() : 0;
+            if (gameLoop.LoadedCargoValue > carriedCargoValue)
+            {
+                carriedCargoValue = gameLoop.LoadedCargoValue;
+            }
+
+            context = new EncounterPacingContext(
+                gameLoop.State.CurrentMap,
+                targetTerritory,
+                gameLoop.Resentment.Stage(),
+                gameLoop.ThreatGate.CanSpawnThreats,
+                CountActive(GetGhostActors()),
+                CountActive(GetDokkaebiActors()),
+                ResolveRunPhase(targetTerritory, carriedCargoValue),
+                nearestNode != null ? nearestNode.Id : string.Empty,
+                carriedCargoValue > 0,
+                carriedCargoValue);
+            return true;
+        }
+
+        private EncounterRunPhase ResolveRunPhase(TerritoryKind targetTerritory, int carriedCargoValue)
+        {
+            if (gameLoop != null && gameLoop.Contract != null && gameLoop.Contract.IsTimedOut)
+            {
+                return EncounterRunPhase.TimedOut;
+            }
+
+            if (gameLoop != null
+                && gameLoop.Resentment != null
+                && gameLoop.Resentment.Stage() >= ThreatStageProfile.MaxStage
+                && gameLoop.ThreatGate != null
+                && !gameLoop.ThreatGate.CanSpawnThreats)
+            {
+                return EncounterRunPhase.ShrineGrace;
+            }
+
+            if (carriedCargoValue > 0 && targetTerritory == TerritoryKind.ForestApproach)
+            {
+                return EncounterRunPhase.ExtractionReturn;
+            }
+
+            if (carriedCargoValue > 0)
+            {
+                return EncounterRunPhase.ShrineEscape;
+            }
+
+            return EncounterRunPhase.Approach;
         }
 
         private static bool IsActorActive(EnemyBrain actor)
@@ -304,6 +447,11 @@ namespace KHorrorGame.Migration
             return active;
         }
 
+        private int CountActiveThreats()
+        {
+            return CountActive(GetGhostActors()) + CountActive(GetDokkaebiActors());
+        }
+
         private static void HideActor(EnemyBrain actor)
         {
             if (actor != null)
@@ -347,6 +495,33 @@ namespace KHorrorGame.Migration
             }
 
             return false;
+        }
+
+        private bool ActivateActorsUntilBudget(
+            EnemyBrain[] actors,
+            Transform[] anchors,
+            Transform fallbackAnchor,
+            EnemyKind enemyKind,
+            TerritoryKind homeTerritory,
+            ThreatStageProfile profile)
+        {
+            var activatedAny = false;
+            while (CountActiveThreats() < profile.MaxActiveThreats)
+            {
+                var activeBefore = CountActive(actors);
+                if (!ActivateNextActor(actors, anchors, fallbackAnchor, enemyKind, homeTerritory, profile))
+                {
+                    break;
+                }
+
+                activatedAny = true;
+                if (CountActive(actors) <= activeBefore)
+                {
+                    break;
+                }
+            }
+
+            return activatedAny;
         }
 
         private static Transform SelectAnchor(Transform[] anchors, Transform fallbackAnchor, int actorIndex)
@@ -419,6 +594,31 @@ namespace KHorrorGame.Migration
             }
 
             return controller;
+        }
+
+        private static void EnsureThreatPresenceCollider(EnemyBrain actor, EnemyKind enemyKind)
+        {
+            if (actor == null)
+            {
+                return;
+            }
+
+            var existingEnabledCollider = actor.GetComponentsInChildren<Collider>(true);
+            foreach (var collider in existingEnabledCollider)
+            {
+                if (collider != null && collider.enabled)
+                {
+                    return;
+                }
+            }
+
+            var capsule = actor.gameObject.AddComponent<CapsuleCollider>();
+            capsule.isTrigger = true;
+            capsule.center = enemyKind == EnemyKind.Dokkaebi
+                ? new Vector3(0f, 0.9f, 0f)
+                : new Vector3(0f, 1.0f, 0f);
+            capsule.height = enemyKind == EnemyKind.Dokkaebi ? 1.9f : 2.05f;
+            capsule.radius = enemyKind == EnemyKind.Dokkaebi ? 0.48f : 0.42f;
         }
     }
 }

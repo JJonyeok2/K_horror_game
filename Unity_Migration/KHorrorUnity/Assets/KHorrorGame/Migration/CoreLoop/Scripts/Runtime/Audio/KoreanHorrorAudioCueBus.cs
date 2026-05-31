@@ -16,6 +16,8 @@ namespace KHorrorGame.Migration
         public const string GhostNearby = "ghost_nearby";
         public const string DokkaebiCue = "forest_dokkaebi_cue";
         public const string ThreatWarningCue = "threat_warning_cue";
+        public const string PaperDoorSealed = "paper_door_sealed";
+        public const string PaperDoorTorn = "paper_door_torn";
 
         private const int SampleRate = 22050;
         private const int ClipSampleCount = 2205;

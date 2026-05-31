@@ -198,8 +198,8 @@ namespace KHorrorGame.Migration.Tests
             var dokkaebi = brains
                 .Where(brain => brain.name.StartsWith("RuntimeDokkaebiActor", StringComparison.Ordinal))
                 .ToArray();
-            Assert.GreaterOrEqual(ghosts.Length, 3, "Runtime ghost pool should support stage-scaled interior threat count.");
-            Assert.GreaterOrEqual(dokkaebi.Length, 2, "Runtime dokkaebi pool should support stage-scaled forest threat count.");
+            Assert.GreaterOrEqual(ghosts.Length, ThreatStageProfile.ForStage(ThreatStageProfile.MaxStage).MaxActiveThreats, "Runtime ghost pool should support the full stage-five interior threat budget.");
+            Assert.GreaterOrEqual(dokkaebi.Length, 3, "Runtime dokkaebi pool should support stage-scaled forest threat reinforcements alongside one interior ghost.");
 
             foreach (var ghost in ghosts)
             {
@@ -537,9 +537,13 @@ namespace KHorrorGame.Migration.Tests
             var player = new GameObject("PlayerFixture");
             var ghostA = new GameObject("GhostActorFixture_A");
             var ghostB = new GameObject("GhostActorFixture_B");
+            var ghostC = new GameObject("GhostActorFixture_C");
+            var ghostD = new GameObject("GhostActorFixture_D");
             var dokkaebi = new GameObject("DokkaebiActorFixture");
             var ghostAnchorA = new GameObject("GhostAnchorFixture_A");
             var ghostAnchorB = new GameObject("GhostAnchorFixture_B");
+            var ghostAnchorC = new GameObject("GhostAnchorFixture_C");
+            var ghostAnchorD = new GameObject("GhostAnchorFixture_D");
             var dokkaebiAnchor = new GameObject("DokkaebiAnchorFixture");
             var cue = new GameObject("CueFixture").AddComponent<Light>();
             var spawner = root.AddComponent<RuntimeThreatSpawner>();
@@ -549,30 +553,38 @@ namespace KHorrorGame.Migration.Tests
                 player.AddComponent<PlayerDamageReceiver>();
                 var ghostBrainA = ghostA.AddComponent<EnemyBrain>();
                 var ghostBrainB = ghostB.AddComponent<EnemyBrain>();
+                var ghostBrainC = ghostC.AddComponent<EnemyBrain>();
+                var ghostBrainD = ghostD.AddComponent<EnemyBrain>();
                 var dokkaebiBrain = dokkaebi.AddComponent<EnemyBrain>();
                 ghostA.SetActive(false);
                 ghostB.SetActive(false);
+                ghostC.SetActive(false);
+                ghostD.SetActive(false);
                 dokkaebi.SetActive(false);
                 ghostAnchorA.transform.position = new Vector3(-8f, 0f, 128f);
                 ghostAnchorB.transform.position = new Vector3(-2f, 0f, 118f);
+                ghostAnchorC.transform.position = new Vector3(2.5f, 0f, 121f);
+                ghostAnchorD.transform.position = new Vector3(7.2f, 0f, 125.6f);
                 dokkaebiAnchor.transform.position = new Vector3(4f, 0f, 36f);
 
                 SetObject(spawner, "playerTarget", player.transform);
-                SetObjectArray(spawner, "ghostActors", ghostBrainA, ghostBrainB);
+                SetObjectArray(spawner, "ghostActors", ghostBrainA, ghostBrainB, ghostBrainC, ghostBrainD);
                 SetObjectArray(spawner, "dokkaebiActors", dokkaebiBrain);
-                SetObjectArray(spawner, "ghostSpawnAnchors", ghostAnchorA.transform, ghostAnchorB.transform);
+                SetObjectArray(spawner, "ghostSpawnAnchors", ghostAnchorA.transform, ghostAnchorB.transform, ghostAnchorC.transform, ghostAnchorD.transform);
                 SetObjectArray(spawner, "dokkaebiSpawnAnchors", dokkaebiAnchor.transform);
                 SetObject(spawner, "spawnCueLight", cue);
 
-                var firstDecision = spawner.EvaluateThreats(true, 5, GameMapId.JonggaEstate, TerritoryKind.EstateInterior);
-                var secondDecision = spawner.EvaluateThreats(true, 5, GameMapId.JonggaEstate, TerritoryKind.EstateInterior);
+                var decision = spawner.EvaluateThreats(true, 5, GameMapId.JonggaEstate, TerritoryKind.EstateInterior);
 
-                Assert.AreEqual(ThreatDirectorAction.SpawnGhost, firstDecision.Action);
-                Assert.AreEqual(ThreatDirectorAction.SpawnGhost, secondDecision.Action);
-                Assert.IsTrue(ghostA.activeSelf, "First stage-five interior evaluation should activate a ghost.");
-                Assert.IsTrue(ghostB.activeSelf, "Second stage-five interior evaluation should activate another ghost while budget remains.");
+                Assert.AreEqual(ThreatDirectorAction.SpawnGhost, decision.Action);
+                Assert.IsTrue(ghostA.activeSelf, "Stage-five interior evaluation should activate the first ghost.");
+                Assert.IsTrue(ghostB.activeSelf, "Stage-five interior evaluation should reinforce the second ghost immediately.");
+                Assert.IsTrue(ghostC.activeSelf, "Stage-five interior evaluation should reinforce the third ghost immediately while budget remains.");
+                Assert.IsTrue(ghostD.activeSelf, "Stage-five interior evaluation should fill the fourth ghost budget slot immediately.");
                 Assert.AreEqual(ghostAnchorA.transform.position, ghostA.transform.position);
                 Assert.AreEqual(ghostAnchorB.transform.position, ghostB.transform.position);
+                Assert.AreEqual(ghostAnchorC.transform.position, ghostC.transform.position);
+                Assert.AreEqual(ghostAnchorD.transform.position, ghostD.transform.position);
             }
             finally
             {
@@ -580,10 +592,81 @@ namespace KHorrorGame.Migration.Tests
                 UnityEngine.Object.DestroyImmediate(player);
                 UnityEngine.Object.DestroyImmediate(ghostA);
                 UnityEngine.Object.DestroyImmediate(ghostB);
+                UnityEngine.Object.DestroyImmediate(ghostC);
+                UnityEngine.Object.DestroyImmediate(ghostD);
                 UnityEngine.Object.DestroyImmediate(dokkaebi);
                 UnityEngine.Object.DestroyImmediate(ghostAnchorA);
                 UnityEngine.Object.DestroyImmediate(ghostAnchorB);
+                UnityEngine.Object.DestroyImmediate(ghostAnchorC);
+                UnityEngine.Object.DestroyImmediate(ghostAnchorD);
                 UnityEngine.Object.DestroyImmediate(dokkaebiAnchor);
+                UnityEngine.Object.DestroyImmediate(cue.gameObject);
+            }
+        }
+
+        [Test]
+        public void RuntimeThreatSpawnerUsesStageBudgetToActivateForestDokkaebiAndInteriorGhost()
+        {
+            var root = new GameObject("MultiForestSpawnerFixture");
+            var player = new GameObject("PlayerFixture");
+            var ghost = new GameObject("GhostActorFixture");
+            var dokkaebiA = new GameObject("DokkaebiActorFixture_A");
+            var dokkaebiB = new GameObject("DokkaebiActorFixture_B");
+            var dokkaebiC = new GameObject("DokkaebiActorFixture_C");
+            var ghostAnchor = new GameObject("GhostAnchorFixture");
+            var dokkaebiAnchorA = new GameObject("DokkaebiAnchorFixture_A");
+            var dokkaebiAnchorB = new GameObject("DokkaebiAnchorFixture_B");
+            var dokkaebiAnchorC = new GameObject("DokkaebiAnchorFixture_C");
+            var cue = new GameObject("CueFixture").AddComponent<Light>();
+            var spawner = root.AddComponent<RuntimeThreatSpawner>();
+
+            try
+            {
+                player.AddComponent<PlayerDamageReceiver>();
+                var ghostBrain = ghost.AddComponent<EnemyBrain>();
+                var dokkaebiBrainA = dokkaebiA.AddComponent<EnemyBrain>();
+                var dokkaebiBrainB = dokkaebiB.AddComponent<EnemyBrain>();
+                var dokkaebiBrainC = dokkaebiC.AddComponent<EnemyBrain>();
+                ghost.SetActive(false);
+                dokkaebiA.SetActive(false);
+                dokkaebiB.SetActive(false);
+                dokkaebiC.SetActive(false);
+                ghostAnchor.transform.position = new Vector3(-8f, 0f, 128f);
+                dokkaebiAnchorA.transform.position = new Vector3(4f, 0f, 36f);
+                dokkaebiAnchorB.transform.position = new Vector3(-4f, 0f, 42f);
+                dokkaebiAnchorC.transform.position = new Vector3(7f, 0f, 48f);
+
+                SetObject(spawner, "playerTarget", player.transform);
+                SetObjectArray(spawner, "ghostActors", ghostBrain);
+                SetObjectArray(spawner, "dokkaebiActors", dokkaebiBrainA, dokkaebiBrainB, dokkaebiBrainC);
+                SetObjectArray(spawner, "ghostSpawnAnchors", ghostAnchor.transform);
+                SetObjectArray(spawner, "dokkaebiSpawnAnchors", dokkaebiAnchorA.transform, dokkaebiAnchorB.transform, dokkaebiAnchorC.transform);
+                SetObject(spawner, "spawnCueLight", cue);
+
+                var decision = spawner.EvaluateThreats(true, 5, GameMapId.JonggaEstate, TerritoryKind.ForestApproach);
+
+                Assert.AreEqual(ThreatDirectorAction.SpawnDokkaebi, decision.Action);
+                Assert.IsTrue(ghost.activeSelf, "Maximum forest pressure should still keep one ghost inside the estate.");
+                Assert.IsTrue(dokkaebiA.activeSelf, "Stage-five forest evaluation should activate the first dokkaebi.");
+                Assert.IsTrue(dokkaebiB.activeSelf, "Stage-five forest evaluation should reinforce the second dokkaebi immediately.");
+                Assert.IsTrue(dokkaebiC.activeSelf, "Stage-five forest evaluation should reinforce the third dokkaebi immediately while budget remains.");
+                Assert.AreEqual(TerritoryKind.EstateInterior, ghostBrain.HomeTerritory);
+                Assert.AreEqual(TerritoryKind.ForestApproach, dokkaebiBrainA.HomeTerritory);
+                Assert.AreEqual(TerritoryKind.ForestApproach, dokkaebiBrainB.HomeTerritory);
+                Assert.AreEqual(TerritoryKind.ForestApproach, dokkaebiBrainC.HomeTerritory);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(player);
+                UnityEngine.Object.DestroyImmediate(ghost);
+                UnityEngine.Object.DestroyImmediate(dokkaebiA);
+                UnityEngine.Object.DestroyImmediate(dokkaebiB);
+                UnityEngine.Object.DestroyImmediate(dokkaebiC);
+                UnityEngine.Object.DestroyImmediate(ghostAnchor);
+                UnityEngine.Object.DestroyImmediate(dokkaebiAnchorA);
+                UnityEngine.Object.DestroyImmediate(dokkaebiAnchorB);
+                UnityEngine.Object.DestroyImmediate(dokkaebiAnchorC);
                 UnityEngine.Object.DestroyImmediate(cue.gameObject);
             }
         }

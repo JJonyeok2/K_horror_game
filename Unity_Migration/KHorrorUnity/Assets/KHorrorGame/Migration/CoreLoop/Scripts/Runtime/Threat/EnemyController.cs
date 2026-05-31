@@ -16,6 +16,7 @@ namespace KHorrorGame.Migration
         public EnemyControllerState ControllerState { get; private set; } = EnemyControllerState.Dormant;
         public float TargetDistance { get; private set; }
         public bool TargetTerritoryAllowed { get; private set; }
+        public EnemyRouteIntent CurrentRouteIntent { get; private set; } = EnemyRouteIntent.None(EnemyKind.Ghost, "unplanned");
         public bool AutomaticTickEnabled
         {
             get { return automaticTick; }
@@ -73,6 +74,7 @@ namespace KHorrorGame.Migration
             ControllerState = EnemyControllerState.Dormant;
             TargetDistance = 0f;
             TargetTerritoryAllowed = false;
+            StoreRouteIntent(EnemyRouteIntent.None(brain != null ? brain.EnemyKind : EnemyKind.Ghost, "unplanned"));
         }
 
         public void SetAutomaticTick(bool enabled)
@@ -145,6 +147,17 @@ namespace KHorrorGame.Migration
         protected Vector3 FlattenToSelfHeight(Vector3 position)
         {
             return new Vector3(position.x, transform.position.y, position.z);
+        }
+
+        protected EnemyRouteIntent StoreRouteIntent(EnemyRouteIntent intent)
+        {
+            CurrentRouteIntent = intent ?? EnemyRouteIntent.None(Brain != null ? Brain.EnemyKind : EnemyKind.Ghost, "unplanned");
+            if (Brain != null)
+            {
+                Brain.SetRouteIntent(CurrentRouteIntent);
+            }
+
+            return CurrentRouteIntent;
         }
 
         public abstract void ManualTick(float deltaSeconds, TerritoryKind targetTerritory);

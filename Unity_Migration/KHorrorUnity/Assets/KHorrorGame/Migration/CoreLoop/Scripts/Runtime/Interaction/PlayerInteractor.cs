@@ -56,6 +56,23 @@ namespace KHorrorGame.Migration
             }
         }
 
+        public void ManualRefreshTarget()
+        {
+            RefreshTarget();
+        }
+
+        public bool ManualInteractCurrentTargetForTest()
+        {
+            RefreshTarget();
+            if (currentTarget == null || !currentTargetCanInteract)
+            {
+                return false;
+            }
+
+            currentTarget.Interact(actor);
+            return true;
+        }
+
         private void RefreshTarget()
         {
             currentTarget = null;
@@ -83,6 +100,13 @@ namespace KHorrorGame.Migration
 
             currentTarget = target;
             CurrentLabel = target.InteractionLabel;
+            if (actor != null && actor.IsInputLocked)
+            {
+                currentTargetCanInteract = false;
+                CurrentInvalidReason = "Cannot interact while downed";
+                return;
+            }
+
             currentTargetCanInteract = target.CanInteract(actor);
             if (!currentTargetCanInteract)
             {

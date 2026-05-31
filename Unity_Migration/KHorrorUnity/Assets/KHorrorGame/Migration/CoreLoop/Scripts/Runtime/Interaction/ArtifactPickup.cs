@@ -13,7 +13,7 @@ namespace KHorrorGame.Migration
         [SerializeField] private bool countResentmentOnPickup = true;
         [SerializeField] private GameLoopController gameLoop;
 
-        public string InteractionLabel => "[E] 물건 줍기 - " + displayName;
+        public string InteractionLabel => "[E] 물건 줍기 - " + ArtifactAppraisal.BuildPromptSubject(BuildDefinition());
 
         private void Awake()
         {
@@ -33,7 +33,17 @@ namespace KHorrorGame.Migration
 
         public bool CanInteract(UnityPlayerController actor)
         {
-            return actor != null && actor.Inventory.FreeHandSlots() >= handSlots;
+            if (actor == null)
+            {
+                return false;
+            }
+
+            if (actor.Inventory.FreeHandSlots() < handSlots)
+            {
+                return false;
+            }
+
+            return actor.Inventory.TotalWeight() + weight <= actor.Inventory.MaxWeight;
         }
 
         public string InvalidInteractionReason(UnityPlayerController actor)
@@ -43,7 +53,21 @@ namespace KHorrorGame.Migration
                 return string.Empty;
             }
 
-            return actor.Inventory.FreeHandSlots() < handSlots ? "Hands full" : string.Empty;
+            if (actor.Inventory.FreeHandSlots() < handSlots)
+            {
+                return "Need " + handSlots + " free hand slots";
+            }
+
+            if (actor.Inventory.TotalWeight() + weight > actor.Inventory.MaxWeight)
+            {
+                return "Too heavy: " +
+                       (actor.Inventory.TotalWeight() + weight).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
+                       "/" +
+                       actor.Inventory.MaxWeight.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
+                       "kg";
+            }
+
+            return string.Empty;
         }
 
         public void Interact(UnityPlayerController actor)
