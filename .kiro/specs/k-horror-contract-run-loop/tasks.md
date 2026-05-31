@@ -1,12 +1,13 @@
 # Implementation Plan
 
-- [ ] Task 1. 계약/하루/런 타이머 도메인 RED/GREEN
+- [x] Task 1. 계약/하루/런 타이머 도메인 RED/GREEN
   - `ContractRunStateTests`를 먼저 추가해 새 도메인 타입이 없으면 실패하는 RED 테스트를 작성한다.
   - 초기 상태가 `Day 1`, 남은 일수, 목표 쿼터, 회수 금액, 비활성 런 타이머를 갖는지 검증한다.
   - 고택 런 시작, 시간 감소, 경고 임계값, timeout 결과를 검증한다.
   - 하루 종료 시 쿼터 성공/실패, 실패 카운트, 다음 계약 목표 증가를 검증한다.
   - `ContractRunState`와 필요한 작은 `QuotaTracker` helper를 구현한다.
   - 대상 EditMode 테스트, 관련 도메인 테스트, `git diff --check`를 실행하고 커밋/푸시한다.
+  - 검증: RED `ContractRunState`/결과 enum 누락 컴파일 실패 확인, GREEN `ContractRunStateTests` 5/5 pass, `BongoRunStateMachineTests` 8/8 pass, `GameLoopControllerTests` 6/6 pass, 전체 EditMode 166/166 pass, `git diff --check` pass.
   - _Requirements: 1.1, 1.4, 1.5, 1.6, 2.1, 2.3, 2.4, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 2. GameLoopController, HUD, 봉고 단말기 통합
