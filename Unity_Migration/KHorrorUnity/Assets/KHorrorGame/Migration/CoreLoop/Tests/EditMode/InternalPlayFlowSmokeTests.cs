@@ -63,7 +63,12 @@ namespace KHorrorGame.Migration.Tests
             Assert.AreEqual(1, hubCargoHold.CargoCount);
             Assert.AreEqual(230, hubCargoHold.TotalCargoValue);
 
-            Assert.IsTrue(gameLoop.OperateBongoTerminal(), "Hub terminal should immediately settle loaded cargo.");
+            Assert.IsTrue(gameLoop.OperateBongoTerminal(), "Hub terminal should review loaded cargo before selling.");
+            Assert.AreEqual(0, gameLoop.Quota.RecoveredValue);
+            Assert.AreEqual(1, hubCargoHold.CargoCount);
+            StringAssert.Contains("Review cargo", gameLoop.FeedbackMessage);
+
+            Assert.IsTrue(gameLoop.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo), "Explicit sell command should settle loaded cargo.");
 
             Assert.AreEqual(230, gameLoop.Quota.RecoveredValue);
             Assert.AreEqual(0, hubCargoHold.CargoCount);

@@ -32,6 +32,31 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
+        public void TerminalPanelShowsPostReturnCommandMenuAndCargoReviewAction()
+        {
+            var fixture = new TerminalFixture();
+
+            try
+            {
+                Assert.IsTrue(fixture.CargoHold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out _));
+
+                fixture.Terminal.ManualRefresh(true);
+                fixture.Terminal.ManualTick(20f);
+
+                StringAssert.Contains("ACTION: Review loaded cargo", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("COMMANDS:", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("Review cargo", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("Sell all cargo", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("Depart again", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("Quota not met", fixture.Terminal.VisibleBodyText);
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
         public void TerminalPanelShowsContractDeadlineRunTimerAndShortfall()
         {
             var fixture = new TerminalFixture();
@@ -39,7 +64,7 @@ namespace KHorrorGame.Migration.Tests
             try
             {
                 Assert.IsTrue(fixture.CargoHold.TryStore(new ArtifactDefinition("Shrine tablet", 760, 6f, 5), out _));
-                Assert.IsTrue(fixture.GameLoop.OperateBongoTerminal());
+                Assert.IsTrue(fixture.GameLoop.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo));
                 Assert.IsTrue(fixture.GameLoop.OperateBongoTerminal());
                 fixture.GameLoop.State.CompleteBongoTravel();
                 fixture.GameLoop.TickContractRunForTest(80f);

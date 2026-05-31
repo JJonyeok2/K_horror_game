@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace KHorrorGame.Migration
@@ -110,21 +111,90 @@ namespace KHorrorGame.Migration
         {
             if (CanSettleLoadedCargo())
             {
-                var settled = SettleLoadedCargo();
-                RequestAudioCue(settled ? KoreanHorrorAudioCueBus.TerminalAccepted : KoreanHorrorAudioCueBus.TerminalDenied);
-                return settled;
+                return ExecuteTerminalCommand(VanTerminalCommandType.ReviewCargo);
             }
 
             if (CanCloseClearedContract())
             {
-                var closed = CloseClearedContractDay();
-                RequestAudioCue(closed ? KoreanHorrorAudioCueBus.TerminalAccepted : KoreanHorrorAudioCueBus.TerminalDenied);
-                return closed;
+                return ExecuteTerminalCommand(VanTerminalCommandType.EndDay);
             }
 
-            var operated = State.OperateBongoTerminal();
-            RequestAudioCue(operated ? KoreanHorrorAudioCueBus.TerminalAccepted : KoreanHorrorAudioCueBus.TerminalDenied);
-            return operated;
+            return ExecuteTerminalCommand(VanTerminalCommandType.DepartOrReturn);
+        }
+
+        public IReadOnlyList<VanTerminalCommand> AvailableTerminalCommands()
+        {
+            var commands = new List<VanTerminalCommand>();
+            if (State == null)
+            {
+                commands.Add(new VanTerminalCommand(
+                    VanTerminalCommandType.ReviewCargo,
+                    "Review cargo",
+                    false,
+                    "Terminal offline",
+                    0));
+                return commands;
+            }
+
+            var canUseTerminal = !State.IsTraveling && State.CurrentMap != GameMapId.BongoTravel;
+            var canUseVanServices = CanUsePhysicalSettlement();
+            var hasCargo = LoadedCargoValue > 0;
+            var canEndClearedDay = CanCloseClearedContract();
+            var departLabel = State.CurrentMap == GameMapId.BongoHub ? "Depart again" : "Return to van";
+
+            commands.Add(new VanTerminalCommand(
+                VanTerminalCommandType.ReviewCargo,
+                "Review cargo",
+                canUseVanServices,
+                canUseTerminal ? "Not in van" : "Traveling",
+                0));
+            commands.Add(new VanTerminalCommand(
+                VanTerminalCommandType.SellAllCargo,
+                "Sell all cargo",
+                canUseVanServices && hasCargo,
+                hasCargo ? "Not in van" : "No loaded cargo",
+                10));
+            commands.Add(new VanTerminalCommand(
+                VanTerminalCommandType.EndDay,
+                "End day",
+                canEndClearedDay,
+                Quota != null && !Quota.IsQuotaMet() ? "Quota not met" : "Return to van first",
+                20));
+            commands.Add(new VanTerminalCommand(
+                VanTerminalCommandType.DepartOrReturn,
+                departLabel,
+                canUseTerminal,
+                "Traveling",
+                30));
+
+            return commands;
+        }
+
+        public bool ExecuteTerminalCommand(VanTerminalCommandType commandType)
+        {
+            bool result;
+            switch (commandType)
+            {
+                case VanTerminalCommandType.ReviewCargo:
+                    result = ReviewLoadedCargo();
+                    break;
+                case VanTerminalCommandType.SellAllCargo:
+                    result = SettleLoadedCargo();
+                    break;
+                case VanTerminalCommandType.EndDay:
+                    result = CloseClearedContractDay();
+                    break;
+                case VanTerminalCommandType.DepartOrReturn:
+                    result = State != null && State.OperateBongoTerminal();
+                    break;
+                default:
+                    ShowFeedback("Command unavailable");
+                    result = false;
+                    break;
+            }
+
+            RequestAudioCue(result ? KoreanHorrorAudioCueBus.TerminalAccepted : KoreanHorrorAudioCueBus.TerminalDenied);
+            return result;
         }
 
         public void TickContractRunForTest(float deltaSeconds)
@@ -229,7 +299,7 @@ namespace KHorrorGame.Migration
 
             if (CanSettleLoadedCargo())
             {
-                return "[E]\nSettle Cargo";
+                return "[E]\nReview Cargo";
             }
 
             if (CanCloseClearedContract())
@@ -249,7 +319,7 @@ namespace KHorrorGame.Migration
 
             if (CanSettleLoadedCargo())
             {
-                return "Settle loaded cargo";
+                return "Review loaded cargo";
             }
 
             if (CanCloseClearedContract())
@@ -275,6 +345,7 @@ namespace KHorrorGame.Migration
                    string.Format("Quota short: {0}\n", Quota.RemainingValue) +
                    string.Format("Loaded cargo: {0}\n", LoadedCargoValue) +
                    string.Format("Cargo count: {0}\n", LoadedCargoCount) +
+                   TerminalCommandSummaryText() +
                    State.CurrentMapLabel();
         }
 
@@ -381,6 +452,22 @@ namespace KHorrorGame.Migration
             Contract.SyncQuota(Quota);
             ShowSettlementFeedback(settledValue);
             NotifyStateChanged();
+            return true;
+        }
+
+        private bool ReviewLoadedCargo()
+        {
+            if (!CanUsePhysicalSettlement())
+            {
+                ShowFeedback("Return to van to review cargo");
+                return false;
+            }
+
+            ShowFeedback(string.Format(
+                "Review cargo // Loaded: {0} // Items: {1} // Quota short: {2}",
+                LoadedCargoValue,
+                LoadedCargoCount,
+                Quota.RemainingValue));
             return true;
         }
 
@@ -525,6 +612,18 @@ namespace KHorrorGame.Migration
             }
 
             ShowFeedback(string.Format("Settled +{0} // Quota short: {1}", value, Quota.RemainingValue));
+        }
+
+        private string TerminalCommandSummaryText()
+        {
+            var commands = AvailableTerminalCommands();
+            var summary = "Commands:\n";
+            foreach (var command in commands)
+            {
+                summary += command.DisplayText() + "\n";
+            }
+
+            return summary;
         }
 
         private void TickContractRun(float deltaSeconds)

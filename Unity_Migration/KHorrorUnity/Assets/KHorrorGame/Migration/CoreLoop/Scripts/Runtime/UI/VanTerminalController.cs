@@ -172,7 +172,8 @@ namespace KHorrorGame.Migration
                    "QUOTA: " + recovered + " / " + required + "\n" +
                    "QUOTA SHORT: " + shortfall + "\n" +
                    "REMAINING: " + remaining + "\n" +
-                   "ACTION: " + gameLoop.TerminalActionText();
+                   "ACTION: " + gameLoop.TerminalActionText() + "\n" +
+                   BuildCommandText();
         }
 
         private VanTerminalVisualState ResolveVisualState()
@@ -254,7 +255,7 @@ namespace KHorrorGame.Migration
                 case VanTerminalVisualState.ReadyToReturn:
                     return "READY // RETURN";
                 case VanTerminalVisualState.ReadyToSettle:
-                    return "READY // SETTLE CARGO";
+                    return "READY // REVIEW CARGO";
                 case VanTerminalVisualState.Traveling:
                     return "DRIVE SEQUENCE ACTIVE";
                 case VanTerminalVisualState.Success:
@@ -271,6 +272,22 @@ namespace KHorrorGame.Migration
             return gameLoop != null && gameLoop.State != null
                 ? "K-BONGO CARGO TERMINAL"
                 : "K-BONGO TERMINAL OFFLINE";
+        }
+
+        private string BuildCommandText()
+        {
+            if (gameLoop == null)
+            {
+                return "COMMANDS:\n[X] Review cargo - Terminal offline";
+            }
+
+            var text = "COMMANDS:\n";
+            foreach (var command in gameLoop.AvailableTerminalCommands())
+            {
+                text += command.DisplayText() + "\n";
+            }
+
+            return text.TrimEnd();
         }
 
         private void ApplyVisualState()

@@ -48,7 +48,7 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
-        public void BongoHubTerminalSettlesLoadedVanCargoImmediately()
+        public void BongoHubTerminalReviewsLoadedCargoInsteadOfAutoSelling()
         {
             var fixture = new GameObject("GameLoopControllerFixture");
             var holdObject = new GameObject("HubCargoHoldFixture");
@@ -67,9 +67,74 @@ namespace KHorrorGame.Migration.Tests
                 Assert.IsTrue(controller.OperateBongoTerminal());
 
                 Assert.AreEqual(GameMapId.BongoHub, controller.State.CurrentMap);
+                Assert.AreEqual(0, controller.Quota.RecoveredValue);
+                Assert.AreEqual(1, hold.CargoCount);
+                StringAssert.Contains("Review cargo", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(fixture);
+                Object.DestroyImmediate(holdObject);
+            }
+        }
+
+        [Test]
+        public void ExplicitSellAllCargoCommandSettlesLoadedVanCargo()
+        {
+            var fixture = new GameObject("GameLoopControllerFixture");
+            var holdObject = new GameObject("HubCargoHoldFixture");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                var hold = holdObject.AddComponent<VanCargoHold>();
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Brass Bowl", 400, 2f, 2), out _));
+
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+                SetPrivateField(controller, "hubCargoHold", hold);
+
+                Assert.IsTrue(controller.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo));
+
+                Assert.AreEqual(GameMapId.BongoHub, controller.State.CurrentMap);
                 Assert.AreEqual(400, controller.Quota.RecoveredValue);
                 Assert.AreEqual(0, hold.CargoCount);
                 StringAssert.Contains("+400", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(fixture);
+                Object.DestroyImmediate(holdObject);
+            }
+        }
+
+        [Test]
+        public void HubTerminalCommandsExposeReviewSellAndDepartWithoutAutoPriority()
+        {
+            var fixture = new GameObject("GameLoopControllerFixture");
+            var holdObject = new GameObject("HubCargoHoldFixture");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                var hold = holdObject.AddComponent<VanCargoHold>();
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Ledger", 230, 1.5f, 1), out _));
+
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+                SetPrivateField(controller, "hubCargoHold", hold);
+
+                var commands = controller.AvailableTerminalCommands();
+
+                AssertCommand(commands, VanTerminalCommandType.ReviewCargo, true, "Review cargo");
+                AssertCommand(commands, VanTerminalCommandType.SellAllCargo, true, "Sell all cargo");
+                AssertCommand(commands, VanTerminalCommandType.DepartOrReturn, true, "Depart again");
+                AssertCommand(commands, VanTerminalCommandType.EndDay, false, "End day");
+                AssertCommandDisabledReason(commands, VanTerminalCommandType.EndDay, "Quota not met");
+                Assert.AreEqual("[E]\nReview Cargo", controller.TerminalScreenText());
+                Assert.AreEqual("Review loaded cargo", controller.TerminalActionText());
             }
             finally
             {
@@ -95,8 +160,8 @@ namespace KHorrorGame.Migration.Tests
                     .Invoke(controller, null);
                 SetPrivateField(controller, "hubCargoHold", hold);
 
-                Assert.AreEqual("[E]\nSettle Cargo", controller.TerminalScreenText());
-                Assert.AreEqual("Settle loaded cargo", controller.TerminalActionText());
+                Assert.AreEqual("[E]\nReview Cargo", controller.TerminalScreenText());
+                Assert.AreEqual("Review loaded cargo", controller.TerminalActionText());
                 StringAssert.Contains("Loaded cargo: 230", controller.MonitorBodyText());
                 StringAssert.Contains("Cargo count: 1", controller.MonitorBodyText());
                 StringAssert.Contains("Quota: 0 / 800", controller.MonitorBodyText());
@@ -164,7 +229,7 @@ namespace KHorrorGame.Migration.Tests
                     .Invoke(controller, null);
                 SetPrivateField(controller, "hubCargoHold", hold);
 
-                Assert.IsTrue(controller.OperateBongoTerminal());
+                Assert.IsTrue(controller.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo));
 
                 Assert.AreEqual(760, controller.Quota.RecoveredValue);
                 Assert.AreEqual(760, controller.Contract.RecoveredQuotaValue);
@@ -172,7 +237,7 @@ namespace KHorrorGame.Migration.Tests
                 StringAssert.Contains("Quota short: 40", controller.FeedbackMessage);
 
                 Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Brass bell", 50, 1f, 1), out _));
-                Assert.IsTrue(controller.OperateBongoTerminal());
+                Assert.IsTrue(controller.ExecuteTerminalCommand(VanTerminalCommandType.SellAllCargo));
 
                 Assert.AreEqual(810, controller.Quota.RecoveredValue);
                 Assert.AreEqual(0, controller.Contract.ShortfallValue);
@@ -405,6 +470,46 @@ namespace KHorrorGame.Migration.Tests
             target.GetType()
                 .GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(target, value);
+        }
+
+        private static void AssertCommand(
+            System.Collections.Generic.IReadOnlyList<VanTerminalCommand> commands,
+            VanTerminalCommandType commandType,
+            bool expectedEnabled,
+            string expectedLabel)
+        {
+            foreach (var command in commands)
+            {
+                if (command.Type != commandType)
+                {
+                    continue;
+                }
+
+                Assert.AreEqual(expectedEnabled, command.IsEnabled, commandType.ToString());
+                StringAssert.Contains(expectedLabel, command.Label);
+                return;
+            }
+
+            Assert.Fail("Missing command: " + commandType);
+        }
+
+        private static void AssertCommandDisabledReason(
+            System.Collections.Generic.IReadOnlyList<VanTerminalCommand> commands,
+            VanTerminalCommandType commandType,
+            string expectedReason)
+        {
+            foreach (var command in commands)
+            {
+                if (command.Type != commandType)
+                {
+                    continue;
+                }
+
+                StringAssert.Contains(expectedReason, command.DisabledReason);
+                return;
+            }
+
+            Assert.Fail("Missing command: " + commandType);
         }
     }
 }
