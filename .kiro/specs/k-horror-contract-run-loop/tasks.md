@@ -20,13 +20,14 @@
   - 검증: RED `GameLoopController.Contract`/`TickContractRunForTest` 누락 컴파일 실패 확인, GREEN `GameLoopControllerTests` 9/9 pass, `HudPresenterTests` 4/4 pass, `VanTerminalControllerTests` 9/9 pass, 전체 EditMode 171/171 pass, 전체 PlayMode 7/7 pass, `git diff --check` pass.
   - _Requirements: 1.2, 1.3, 2.1, 2.2, 2.3, 2.5, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 3. 사망/실패/화물 보존 루프 구현
+- [x] Task 3. 사망/실패/화물 보존 루프 구현
   - `PlayerDamageReceiverTests`, `UnityPlayerController` 관련 테스트, `VanCargoHold` 관련 테스트에 RED 케이스를 추가한다.
   - 체력 0에서 `Downed` 이벤트가 한 번만 발생하고 이동/상호작용/드롭 입력이 제한되는지 검증한다.
   - 손에 든 아이템은 사망 시 고택에 드롭되거나 손실 처리되고, 봉고에 이미 적재된 화물은 유지되는지 검증한다.
   - 사망 후 런 실패가 기록되고 봉고 허브로 복귀하며 체력/이동 가능 상태가 리셋되는지 검증한다.
   - 허브 안전 상태에서는 몬스터 피해와 런 타이머 실패가 발생하지 않는지 검증한다.
   - 대상 EditMode/PlayMode 테스트, `git diff --check`를 실행하고 기능 단위로 커밋/푸시한다.
+  - 검증: RED `PlayerDamageReceiver.Downed`, `UnityPlayerController.SetRunInputLocked`, `GameLoopController.TickRunFailureRecoveryForTest` 누락 컴파일 실패 확인, `PlayerDamageReceiverTests` 1/1 pass, `PlayerInteractorPromptTests` 2/2 pass, `GameLoopControllerTests` 11/11 pass, 전체 EditMode 175/175 pass, 전체 PlayMode 7/7 pass, `git diff --check` pass.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 4. Timeout 위협 강화와 실제 씬 증빙 캡처
