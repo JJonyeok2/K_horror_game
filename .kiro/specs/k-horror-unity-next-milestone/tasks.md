@@ -185,10 +185,11 @@
   - Verified with Task 20 RED/GREEN PlayMode tests and the full PlayMode suite (`2 total / 2 passed / 0 failed`).
   - _Requirements: 1.6, 2.1, 2.2, 3.2, 3.4, 9.1, 9.2_
 
-- [ ] 21. Regenerate and verify the Unity scene
+- [x] 21. Regenerate and verify the Unity scene
   - Run `Tools/K Horror Migration/Create Bootstrap Scene` after builder changes.
   - Run EditMode tests and PlayMode or scene integrity tests.
   - Check `git diff --check` before staging Unity YAML.
+  - Verified with regenerated `KHorror_Main`, full EditMode (`154 total / 154 passed / 0 failed`), full PlayMode (`2 total / 2 passed / 0 failed`), and `git diff --check`.
   - _Requirements: 9.1, 9.3, 9.5_
 
 - [ ] 22. Publish milestone branch updates
