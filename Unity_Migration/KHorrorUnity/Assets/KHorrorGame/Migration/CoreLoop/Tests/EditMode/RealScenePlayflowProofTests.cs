@@ -52,6 +52,12 @@ namespace KHorrorGame.Migration.Tests
             StringAssert.Contains("test-sha", report);
             StringAssert.Contains("BongoTerminalTablet", report);
             StringAssert.Contains("Artifact_JonggaSpiritTablet", report);
+            StringAssert.Contains("## Active Threat Actors", report);
+            StringAssert.Contains("Count: `4`", report);
+            StringAssert.Contains("RuntimeGhostActor_04", report);
+            StringAssert.Contains("territory=EstateInterior", report);
+            StringAssert.Contains("renderer=True", report);
+            StringAssert.Contains("collider=True", report);
 
             foreach (var screenshotName in ExpectedScreenshots)
             {

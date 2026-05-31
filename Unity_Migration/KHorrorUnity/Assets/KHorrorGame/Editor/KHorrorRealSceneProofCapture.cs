@@ -94,6 +94,7 @@ namespace KHorrorGame.EditorTools
             Directory.CreateDirectory(screenshotRoot);
 
             PrepareThreatShot();
+            var threatRecords = CollectActiveThreatRecords();
             PrepareCargoShot();
             Physics.SyncTransforms();
 
@@ -153,7 +154,7 @@ namespace KHorrorGame.EditorTools
                 RenderSettings.fogDensity = previousFogDensity;
             }
 
-            WriteReport(reportPath, Normalize(branch), Normalize(commitSha), records);
+            WriteReport(reportPath, Normalize(branch), Normalize(commitSha), records, threatRecords);
             UnityEngine.Debug.Log("Saved real scene playflow proof report to: " + reportPath);
         }
 
@@ -204,6 +205,44 @@ namespace KHorrorGame.EditorTools
             hold.TryStore(
                 new ArtifactDefinition("Jongga spirit tablet", 760, 1.6f, 5, new[] { "shrine_item", "jongga_relic" }, 2),
                 out _);
+        }
+
+        private static IReadOnlyList<string> CollectActiveThreatRecords()
+        {
+            var records = new List<string>();
+            foreach (var enemy in Resources.FindObjectsOfTypeAll<EnemyBrain>())
+            {
+                if (enemy == null || EditorUtility.IsPersistent(enemy) || !enemy.gameObject.scene.IsValid())
+                {
+                    continue;
+                }
+
+                if (!enemy.gameObject.activeSelf)
+                {
+                    continue;
+                }
+
+                var hasRenderer = enemy.GetComponentInChildren<Renderer>(true) != null;
+                var hasCollider = false;
+                foreach (var collider in enemy.GetComponentsInChildren<Collider>(true))
+                {
+                    if (collider != null && collider.enabled)
+                    {
+                        hasCollider = true;
+                        break;
+                    }
+                }
+
+                records.Add(
+                    enemy.name +
+                    " | kind=" + enemy.EnemyKind +
+                    " | territory=" + enemy.HomeTerritory +
+                    " | renderer=" + hasRenderer +
+                    " | collider=" + hasCollider);
+            }
+
+            records.Sort(StringComparer.Ordinal);
+            return records;
         }
 
         private static GameObject RequireSceneObject(string objectName)
@@ -294,7 +333,8 @@ namespace KHorrorGame.EditorTools
             string reportPath,
             string branch,
             string commitSha,
-            IReadOnlyList<ProofShotRecord> records)
+            IReadOnlyList<ProofShotRecord> records,
+            IReadOnlyList<string> threatRecords)
         {
             var reportDirectory = Path.GetDirectoryName(reportPath);
             if (!string.IsNullOrEmpty(reportDirectory))
@@ -330,6 +370,14 @@ namespace KHorrorGame.EditorTools
             builder.AppendLine("- Estate interior route: `MainHouseStoneFoundation`");
             builder.AppendLine("- Shrine objective and threat cue: `Artifact_JonggaSpiritTablet`");
             builder.AppendLine("- Return cargo loading and settlement staging: `EstateReturnBongo`");
+            builder.AppendLine();
+            builder.AppendLine("## Active Threat Actors");
+            builder.AppendLine();
+            builder.AppendLine("- Count: `" + threatRecords.Count + "`");
+            foreach (var threatRecord in threatRecords)
+            {
+                builder.AppendLine("- `" + threatRecord + "`");
+            }
 
             File.WriteAllText(reportPath, builder.ToString(), new UTF8Encoding(false));
         }
