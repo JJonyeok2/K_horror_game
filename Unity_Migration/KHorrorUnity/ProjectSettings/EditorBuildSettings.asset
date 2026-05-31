@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/KHorror_Main.unity
+    guid: ccb292415655b7946832ea96fefe2ef8
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

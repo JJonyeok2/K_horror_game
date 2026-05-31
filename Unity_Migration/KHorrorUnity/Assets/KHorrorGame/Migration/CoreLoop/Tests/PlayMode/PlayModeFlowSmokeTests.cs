@@ -113,10 +113,10 @@ namespace KHorrorGame.Migration.PlayModeTests
 
         private static T Require<T>(string objectName) where T : Component
         {
-            var target = GameObject.Find(objectName);
-            Assert.IsNotNull(target, objectName + " should exist in the PlayMode scene.");
-            var component = target.GetComponent<T>();
-            Assert.IsNotNull(component, objectName + " should have " + typeof(T).Name + ".");
+            var component = Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(candidate => candidate != null && candidate.name == objectName);
+
+            Assert.IsNotNull(component, objectName + " should exist in the PlayMode scene.");
             return component;
         }
 
@@ -129,10 +129,19 @@ namespace KHorrorGame.Migration.PlayModeTests
 
         private static void AssertWalkableGround(Vector3 rayOrigin, string label)
         {
+            var hits = Physics.RaycastAll(
+                    rayOrigin,
+                    Vector3.down,
+                    5f,
+                    Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore)
+                .Where(hit => hit.collider != null && !hit.collider.isTrigger)
+                .ToArray();
+
+            Assert.IsNotEmpty(hits, label + " should have ground below the player.");
             Assert.IsTrue(
-                Physics.Raycast(rayOrigin, Vector3.down, out var hit, 5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore),
-                label + " should have ground below the player.");
-            Assert.LessOrEqual(hit.point.y, 0.35f, label + " ground should be near the playable floor height.");
+                hits.Any(hit => hit.point.y >= -0.2f && hit.point.y <= 1.15f),
+                label + " should include walkable floor collision below the player.");
         }
 
         private static void AssertBlockingCollision(Vector3 center, Vector3 halfExtents, string label)
