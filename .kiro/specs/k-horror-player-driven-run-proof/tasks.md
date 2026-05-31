@@ -28,10 +28,11 @@
   - 검증: 대상 PlayMode `PlayerDrivenThreatCargoAndSettlementLoop` pass, 전체 PlayMode 7/7 pass, 30초 제한 대응 분할 EditMode 16개 클래스 pass, `git diff --check` pass.
   - _Requirements: 2.4, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 4. 1인칭 HUD 스크린샷과 player-driven run 리포트 생성
+- [x] Task 4. 1인칭 HUD 스크린샷과 player-driven run 리포트 생성
   - `PlayerDrivenRunProofCapture` 또는 PlayMode 하네스 기반 캡처 유틸리티를 추가해 `Artifacts/Screenshots/player-driven-run` 아래 6개 PNG를 생성한다.
   - 각 스크린샷에 HUD, 중앙 프롬프트, 손에 든 화물, 위협 단계, 적재/정산 상태 중 해당 장면의 핵심 UI가 보이게 한다.
   - `Artifacts/Reports/player-driven-run-proof.md`에 커밋 SHA, 장면별 플레이어 위치, 맵, 원한 단계, 적재 가치, 활성 위협 actor 수, PNG 크기를 기록한다.
   - 리포트와 PNG 파일 크기/비어있지 않음 검사를 자동 테스트로 추가한다.
   - 캡처를 최신 커밋 기준으로 재실행하고 artifacts만 별도 커밋/푸시한다.
+  - 검증: RED `KHorrorPlayerDrivenRunProofCapture` 누락 실패 확인, GREEN `PlayerDrivenRunProofCaptureTests` pass, 전체 PlayMode 7/7 pass, 관련 EditMode 3개 클래스 pass, 실제 산출물 6 PNG 및 리포트 파일 크기/내용 검사 pass, `git diff --check` pass.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
