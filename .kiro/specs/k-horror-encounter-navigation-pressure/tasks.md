@@ -10,13 +10,14 @@
   - 완료 증빙: RED 컴파일 실패 `RouteThreatTag`/`RouteThreatGraph` 미구현 확인, `RouteThreatGraphTests` 3/3, `RouteThreatSceneIntegrityTests` 3/3, 전체 EditMode 205/205, `git diff --check`, 코드 커밋 `63fb482`, push `origin/unity-conversion`.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 5.1, 5.2_
 
-- [ ] Task 2. 위협 페이싱 디렉터 RED/GREEN
+- [x] Task 2. 위협 페이싱 디렉터 RED/GREEN
   - `EncounterPacingDirectorTests`를 먼저 작성해 grace window, segment cooldown, cargo return pressure, active budget, territory restriction을 요구한다.
   - `EncounterRunPhase`, `EncounterPacingContext`, `EncounterPressureDecision`, `EncounterPacingDirector`를 구현한다.
   - `ThreatDirector` 또는 `RuntimeThreatSpawner`가 route phase context를 받을 수 있도록 최소 연결 지점을 만든다.
   - 신당 탈취 직후 즉시 공격형 스폰이 나오지 않고, 복귀 segment별 압박 event가 기록되는지 테스트한다.
   - 관련 EditMode 테스트와 `git diff --check`를 실행한다.
   - 코드 커밋/푸시 후 문서 체크 커밋/푸시를 분리한다.
+  - 완료 증빙: RED 컴파일 실패 `EncounterPacingContext` 미구현 확인, `EncounterPacingDirectorTests` 5/5, `RuntimeThreatSpawnerPacingTests` 2/2, 전체 EditMode 212/212, 전체 PlayMode 8/8, `git diff --check`, 코드 커밋 `d35f22d`, push `origin/unity-conversion`.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 5.1, 5.2_
 
 - [ ] Task 3. 몬스터 route behavior RED/GREEN
