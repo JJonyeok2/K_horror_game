@@ -20,7 +20,7 @@ namespace KHorrorGame.Migration
                     return "[E] 단말기 조작 - 이동 중 사용 불가";
                 }
 
-                return "[E] 단말기 조작 - " + gameLoop.TerminalActionText();
+                return "[E] 단말기 조작 - " + LocalizeAction(gameLoop.TerminalActionText());
             }
         }
 
@@ -48,6 +48,25 @@ namespace KHorrorGame.Migration
             {
                 gameLoop.OperateBongoTerminal();
                 VanTerminalController.EnsureRuntimePanel(gameLoop);
+            }
+        }
+
+        private static string LocalizeAction(string actionText)
+        {
+            switch (actionText)
+            {
+                case "Drive to Jongga estate":
+                    return "종가로 이동";
+                case "Return to the van":
+                    return "봉고차로 복귀";
+                case "Return to the van hub":
+                    return "봉고차 허브로 복귀";
+                case "Traveling":
+                    return "이동 중";
+                case "Idle":
+                    return "대기";
+                default:
+                    return actionText;
             }
         }
     }

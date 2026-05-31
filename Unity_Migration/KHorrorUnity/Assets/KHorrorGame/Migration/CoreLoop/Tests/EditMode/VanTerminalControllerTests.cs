@@ -164,7 +164,7 @@ namespace KHorrorGame.Migration.Tests
                 var terminal = terminalObject.AddComponent<BongoTerminal>();
                 SetPrivateField(terminal, "gameLoop", fixture.GameLoop);
 
-                Assert.AreEqual("[E] 단말기 조작 - Drive to Jongga estate", terminal.InteractionLabel);
+                Assert.AreEqual("[E] 단말기 조작 - 종가로 이동", terminal.InteractionLabel);
             }
             finally
             {
