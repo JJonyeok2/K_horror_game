@@ -136,6 +136,28 @@ namespace KHorrorGame.Migration
             return total;
         }
 
+        public RouteThreatNode FindNearestNode(Vector3 position, TerritoryKind? territory = null)
+        {
+            RouteThreatNode nearest = null;
+            var nearestDistance = float.MaxValue;
+            foreach (var node in nodes)
+            {
+                if (territory.HasValue && node.Territory != territory.Value)
+                {
+                    continue;
+                }
+
+                var distance = Vector3.SqrMagnitude(node.Position - position);
+                if (nearest == null || distance < nearestDistance)
+                {
+                    nearest = node;
+                    nearestDistance = distance;
+                }
+            }
+
+            return nearest;
+        }
+
         public static RouteThreatGraph CreateJonggaEstateDefault()
         {
             var graph = new RouteThreatGraph();
