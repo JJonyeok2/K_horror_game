@@ -19,7 +19,8 @@ namespace KHorrorGame.Migration
             bool canSpawnThreats,
             int activeGhostCount,
             int activeDokkaebiCount,
-            int varianceSeed)
+            int varianceSeed,
+            bool isRunTimedOut = false)
         {
             CurrentMap = currentMap;
             PlayerTerritory = playerTerritory;
@@ -28,6 +29,7 @@ namespace KHorrorGame.Migration
             ActiveGhostCount = Math.Max(0, activeGhostCount);
             ActiveDokkaebiCount = Math.Max(0, activeDokkaebiCount);
             VarianceSeed = varianceSeed;
+            IsRunTimedOut = isRunTimedOut;
         }
 
         public GameMapId CurrentMap { get; }
@@ -37,6 +39,7 @@ namespace KHorrorGame.Migration
         public int ActiveGhostCount { get; }
         public int ActiveDokkaebiCount { get; }
         public int VarianceSeed { get; }
+        public bool IsRunTimedOut { get; }
         public int ActiveThreatCount
         {
             get { return ActiveGhostCount + ActiveDokkaebiCount; }
@@ -164,7 +167,10 @@ namespace KHorrorGame.Migration
                 throw new ArgumentNullException(nameof(context));
             }
 
-            var profile = ThreatStageProfile.ForStage(context.ResentmentStage);
+            var effectiveStage = context.IsRunTimedOut && context.CurrentMap == GameMapId.JonggaEstate
+                ? ThreatStageProfile.MaxStage
+                : context.ResentmentStage;
+            var profile = ThreatStageProfile.ForStage(effectiveStage);
 
             if (context.CurrentMap != GameMapId.JonggaEstate)
             {
@@ -225,11 +231,14 @@ namespace KHorrorGame.Migration
                 && context.ActiveGhostCount < profile.MaxActiveThreats
                 && territoryRules.CanEnter(EnemyKind.Ghost, context.PlayerTerritory))
             {
+                var reason = context.IsRunTimedOut
+                    ? (context.ActiveGhostCount == 0 ? "timeout_interior_ghost" : "timeout_interior_ghost_reinforcement")
+                    : (context.ActiveGhostCount == 0 ? "interior_ghost" : "interior_ghost_reinforcement");
                 return new ThreatDirectorDecision(
                     ThreatDirectorAction.SpawnGhost,
                     EnemyKind.Ghost,
                     profile,
-                    context.ActiveGhostCount == 0 ? "interior_ghost" : "interior_ghost_reinforcement");
+                    reason);
             }
 
             return Cue(profile, "interior_pressure_cue");

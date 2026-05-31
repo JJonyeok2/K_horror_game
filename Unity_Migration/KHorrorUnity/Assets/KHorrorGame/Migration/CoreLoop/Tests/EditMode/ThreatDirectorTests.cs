@@ -100,6 +100,27 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
+        public void TimedOutEstateRunForcesMaximumInteriorGhostPressure()
+        {
+            var director = new ThreatDirector();
+
+            var decision = director.Evaluate(new ThreatDirectorContext(
+                GameMapId.JonggaEstate,
+                TerritoryKind.EstateInterior,
+                1,
+                true,
+                0,
+                0,
+                23,
+                isRunTimedOut: true));
+
+            Assert.AreEqual(ThreatDirectorAction.SpawnGhost, decision.Action);
+            Assert.AreEqual(EnemyKind.Ghost, decision.EnemyKind);
+            Assert.AreEqual(ThreatStageProfile.MaxStage, decision.Profile.Stage);
+            Assert.AreEqual("timeout_interior_ghost", decision.Reason);
+        }
+
+        [Test]
         public void ForestStageFiveRequestsAdditionalDokkaebiWhileBudgetRemains()
         {
             var director = new ThreatDirector();

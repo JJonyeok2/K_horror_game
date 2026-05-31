@@ -52,7 +52,8 @@ namespace KHorrorGame.Migration
             bool canSpawnThreats,
             int resentmentStage,
             GameMapId currentMap,
-            TerritoryKind playerTerritory)
+            TerritoryKind playerTerritory,
+            bool runTimedOut = false)
         {
             var decision = director.Evaluate(new ThreatDirectorContext(
                 currentMap,
@@ -61,10 +62,11 @@ namespace KHorrorGame.Migration
                 canSpawnThreats,
                 CountActive(GetGhostActors()),
                 CountActive(GetDokkaebiActors()),
-                resentmentStage * 31));
+                resentmentStage * 31,
+                runTimedOut));
 
             ApplyDecision(decision);
-            ReinforceMaximumThreatPool(canSpawnThreats, resentmentStage, currentMap, playerTerritory);
+            ReinforceMaximumThreatPool(canSpawnThreats, decision.Profile.Stage, currentMap, playerTerritory);
             return decision;
         }
 
@@ -79,7 +81,8 @@ namespace KHorrorGame.Migration
                 gameLoop.ThreatGate.CanSpawnThreats,
                 gameLoop.Resentment.Stage(),
                 gameLoop.State.CurrentMap,
-                targetTerritory);
+                targetTerritory,
+                gameLoop.Contract != null && gameLoop.Contract.IsTimedOut);
         }
 
         private void ApplyDecision(ThreatDirectorDecision decision)
