@@ -104,6 +104,59 @@ namespace KHorrorGame.Migration.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator ShrineTheftMaximumThreatActivatesMultipleVisibleInteriorGhosts()
+        {
+            yield return LoadMainScene();
+
+            var player = Require<UnityPlayerController>("Player");
+            var gameLoop = Require<GameLoopController>("Systems");
+            var hubTerminal = Require<BongoTerminal>("BongoTerminalTablet");
+            var gatePortal = Require<EstateGatePortal>("OuterGateTraversalPortal");
+            var shrineArtifact = Require<ArtifactPickup>("Artifact_JonggaSpiritTablet");
+            var spawner = Require<RuntimeThreatSpawner>("RuntimeThreatSpawner");
+
+            Assert.IsTrue(hubTerminal.CanInteract(player));
+            hubTerminal.Interact(player);
+            gameLoop.State.CompleteBongoTravel();
+            yield return null;
+
+            Assert.AreEqual(GameMapId.JonggaEstate, gameLoop.State.CurrentMap);
+            Assert.IsTrue(gatePortal.CanInteract(player));
+            gatePortal.Interact(player);
+            yield return null;
+
+            Assert.IsTrue(shrineArtifact.CanInteract(player));
+            shrineArtifact.Interact(player);
+            yield return null;
+
+            Assert.AreEqual(ThreatStageProfile.MaxStage, gameLoop.Resentment.Stage());
+            gameLoop.ThreatGate.Tick(ThreatSpawnGate.ShrineThreatGraceSeconds + 0.1f);
+            Assert.IsTrue(gameLoop.ThreatGate.CanSpawnThreats);
+
+            spawner.EvaluateThreats(
+                gameLoop.ThreatGate.CanSpawnThreats,
+                gameLoop.Resentment.Stage(),
+                gameLoop.State.CurrentMap,
+                TerritoryKind.EstateInterior);
+            yield return null;
+
+            var ghosts = ActiveEnemies()
+                .Where(enemy => enemy.EnemyKind == EnemyKind.Ghost)
+                .ToArray();
+
+            Assert.GreaterOrEqual(
+                ghosts.Length,
+                ThreatStageProfile.ForStage(ThreatStageProfile.MaxStage).MaxActiveThreats,
+                "Shrine theft at maximum threat should activate the full interior ghost budget.");
+            foreach (var ghost in ghosts)
+            {
+                Assert.AreEqual(TerritoryKind.EstateInterior, ghost.HomeTerritory, ghost.name + " should stay in the estate interior territory.");
+                Assert.Greater(ghost.transform.position.z, 54f, ghost.name + " should not spawn outside the front gate.");
+                AssertThreatActorFeedback(ghost);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator MainScenePromptsHeldViewsCargoRepickupAndSettlementTerminalStayConnected()
         {
             yield return LoadMainScene();
@@ -252,6 +305,17 @@ namespace KHorrorGame.Migration.PlayModeTests
                 .ToArray();
 
             Assert.Contains(expectedName, held, "Expected held first-person object. Held objects: " + string.Join(", ", held));
+        }
+
+        private static void AssertThreatActorFeedback(EnemyBrain enemy)
+        {
+            Assert.IsNotNull(enemy.GetComponent<ThreatAudioOcclusion>(), enemy.name + " should have audio occlusion.");
+            Assert.IsNotNull(enemy.GetComponent<AudioSource>(), enemy.name + " should have a spatial audio source.");
+            Assert.IsNotNull(enemy.GetComponent<AudioLowPassFilter>(), enemy.name + " should have a low-pass filter.");
+            Assert.IsNotNull(enemy.GetComponentInChildren<Renderer>(true), enemy.name + " should render a visible threat proxy.");
+            Assert.IsTrue(
+                enemy.GetComponentsInChildren<Collider>(true).Any(collider => collider.enabled),
+                enemy.name + " should have enabled collision on its visible body.");
         }
 
         private static string DescribeRayHits(Camera camera)
