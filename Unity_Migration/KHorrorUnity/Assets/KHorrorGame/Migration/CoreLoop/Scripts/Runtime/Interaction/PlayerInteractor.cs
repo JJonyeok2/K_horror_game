@@ -56,6 +56,11 @@ namespace KHorrorGame.Migration
             }
         }
 
+        public void ManualRefreshTarget()
+        {
+            RefreshTarget();
+        }
+
         private void RefreshTarget()
         {
             currentTarget = null;

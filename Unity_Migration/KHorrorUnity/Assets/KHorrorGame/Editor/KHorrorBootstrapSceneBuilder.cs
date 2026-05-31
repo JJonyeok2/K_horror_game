@@ -188,13 +188,13 @@ namespace KHorrorGame.Editor
         private static VanCargoHold CreateBongoHub(Transform parent, GameLoopController gameLoop)
         {
             CreateCube("BongoInteriorFloor", parent, new Vector3(0f, 0f, -3f), new Vector3(4.2f, 0.2f, 5.8f), Materials.VanFloor);
-            CreateCube("BongoCargoWallLeft", parent, new Vector3(-2.15f, 1.2f, -3f), new Vector3(0.2f, 2.4f, 5.8f), Materials.VanWall);
-            CreateCube("BongoCargoWallRight", parent, new Vector3(2.15f, 1.2f, -3f), new Vector3(0.2f, 2.4f, 5.8f), Materials.VanWall);
-            CreateCube("BongoCargoRoof", parent, new Vector3(0f, 2.45f, -3f), new Vector3(4.5f, 0.18f, 5.8f), Materials.VanRoof);
-            CreateCube("BongoCabBulkhead", parent, new Vector3(0f, 1.25f, -5.8f), new Vector3(4.2f, 2.3f, 0.25f), Materials.VanWall);
+            CreateCube("BongoCargoWallLeft", parent, new Vector3(-2.15f, 1.55f, -3f), new Vector3(0.2f, 3.1f, 5.8f), Materials.VanWall);
+            CreateCube("BongoCargoWallRight", parent, new Vector3(2.15f, 1.55f, -3f), new Vector3(0.2f, 3.1f, 5.8f), Materials.VanWall);
+            CreateCube("BongoCargoRoof", parent, new Vector3(0f, 3.15f, -3f), new Vector3(4.5f, 0.18f, 5.8f), Materials.VanRoof);
+            CreateCube("BongoCabBulkhead", parent, new Vector3(0f, 1.55f, -5.8f), new Vector3(4.2f, 3.0f, 0.25f), Materials.VanWall);
             CreateCube("LowExitRamp", parent, new Vector3(0f, 0.12f, 0.25f), new Vector3(3.4f, 0.18f, 1.1f), Materials.Road);
-            CreateCube("OpenRearDoorLeft", parent, new Vector3(-2.35f, 1.15f, 0f), new Vector3(0.16f, 2f, 1.45f), Materials.VanDoor);
-            CreateCube("OpenRearDoorRight", parent, new Vector3(2.35f, 1.15f, 0f), new Vector3(0.16f, 2f, 1.45f), Materials.VanDoor);
+            CreateCube("OpenRearDoorLeft", parent, new Vector3(-2.35f, 1.45f, 0f), new Vector3(0.16f, 2.6f, 1.45f), Materials.VanDoor);
+            CreateCube("OpenRearDoorRight", parent, new Vector3(2.35f, 1.45f, 0f), new Vector3(0.16f, 2.6f, 1.45f), Materials.VanDoor);
 
             var terminal = CreateCube("BongoTerminalTablet", parent, new Vector3(0f, 1.15f, -0.6f), new Vector3(1.25f, 0.7f, 0.12f), Materials.Terminal);
             var bongoTerminal = terminal.AddComponent<BongoTerminal>();
@@ -553,19 +553,19 @@ namespace KHorrorGame.Editor
             RegisterCargoSlot(root.transform, cargoHold, "ReturnBongoCargoSlot_2", new Vector3(0.82f, 0.62f, 3.25f));
             RegisterFallbackCargoSlot(root.transform, cargoHold, "ReturnBongoCargoFallback", new Vector3(-0.82f, 0.62f, 2.68f));
 
-            CreateCube("ReturnBongoSideWallLeft", root.transform, new Vector3(-2.08f, 1.16f, 0.36f), new Vector3(0.22f, 1.95f, 5.72f), Materials.VanPaint);
-            CreateCube("ReturnBongoSideWallRight", root.transform, new Vector3(2.08f, 1.16f, 0.36f), new Vector3(0.22f, 1.95f, 5.72f), Materials.VanPaint);
-            CreateCube("ReturnBongoFrontBulkhead", root.transform, new Vector3(0f, 1.28f, -2.68f), new Vector3(3.95f, 1.85f, 0.22f), Materials.VanPaint);
-            CreateCube("ReturnBongoRoof", root.transform, new Vector3(0f, 2.28f, 0f), new Vector3(4.35f, 0.32f, 6.35f), Materials.VanRoof);
-            CreateCube("ReturnBongoFrontCab", root.transform, new Vector3(0f, 1.35f, -3.55f), new Vector3(4.05f, 1.8f, 1.15f), Materials.VanPaint);
+            CreateCube("ReturnBongoSideWallLeft", root.transform, new Vector3(-2.08f, 1.45f, 0.36f), new Vector3(0.22f, 2.55f, 5.72f), Materials.VanPaint);
+            CreateCube("ReturnBongoSideWallRight", root.transform, new Vector3(2.08f, 1.45f, 0.36f), new Vector3(0.22f, 2.55f, 5.72f), Materials.VanPaint);
+            CreateCube("ReturnBongoFrontBulkhead", root.transform, new Vector3(0f, 1.55f, -2.68f), new Vector3(3.95f, 2.55f, 0.22f), Materials.VanPaint);
+            CreateCube("ReturnBongoRoof", root.transform, new Vector3(0f, 3.05f, 0f), new Vector3(4.35f, 0.32f, 6.35f), Materials.VanRoof);
+            CreateCube("ReturnBongoFrontCab", root.transform, new Vector3(0f, 1.55f, -3.55f), new Vector3(4.05f, 2.1f, 1.15f), Materials.VanPaint);
             CreateCube("ReturnBongoWindshield", root.transform, new Vector3(0f, 1.72f, -4.14f), new Vector3(2.9f, 0.72f, 0.08f), Materials.VanWindow);
             CreateCube("ReturnBongoSideWindowLeft", root.transform, new Vector3(-2.13f, 1.72f, -2.1f), new Vector3(0.08f, 0.62f, 1.35f), Materials.VanWindow);
             CreateCube("ReturnBongoSideWindowRight", root.transform, new Vector3(2.13f, 1.72f, -2.1f), new Vector3(0.08f, 0.62f, 1.35f), Materials.VanWindow);
             CreateCube("ReturnBongoRearFloor", root.transform, new Vector3(0f, 0.18f, 3.35f), new Vector3(3.55f, 0.16f, 1.75f), Materials.VanFloor);
-            var rearDoorLeft = CreateCube("ReturnBongoRearDoorLeft", root.transform, new Vector3(-2.32f, 1.12f, 3.28f), new Vector3(0.14f, 1.82f, 1.12f), Materials.VanDoor);
+            var rearDoorLeft = CreateCube("ReturnBongoRearDoorLeft", root.transform, new Vector3(-2.32f, 1.45f, 3.28f), new Vector3(0.14f, 2.38f, 1.12f), Materials.VanDoor);
             rearDoorLeft.GetComponent<Collider>().enabled = false;
             rearDoorLeft.transform.rotation = Quaternion.Euler(0f, -22f, 0f);
-            var rearDoorRight = CreateCube("ReturnBongoRearDoorRight", root.transform, new Vector3(2.32f, 1.12f, 3.28f), new Vector3(0.14f, 1.82f, 1.12f), Materials.VanDoor);
+            var rearDoorRight = CreateCube("ReturnBongoRearDoorRight", root.transform, new Vector3(2.32f, 1.45f, 3.28f), new Vector3(0.14f, 2.38f, 1.12f), Materials.VanDoor);
             rearDoorRight.GetComponent<Collider>().enabled = false;
             rearDoorRight.transform.rotation = Quaternion.Euler(0f, 22f, 0f);
             CreateCube("ReturnBongoRearStep", root.transform, new Vector3(0f, 0.18f, 4.28f), new Vector3(3.3f, 0.2f, 0.75f), Materials.Road);
