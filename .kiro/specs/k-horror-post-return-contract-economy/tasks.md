@@ -27,11 +27,12 @@
   - 완료 증빙: RED에서 `CargoManifestText`/`TryConsumeCargoAt`/`SellCargoAt` 누락 확인, `VanCargoHoldTests` 12/12, `GameLoopControllerTests` 17/17, `VanTerminalControllerTests` 12/12, 전체 PlayMode 8/8, `git diff --check`, 코드 commit `161b479`, push `origin/unity-conversion`.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2, 5.3, 5.4_
 
-- [ ] Task 4. 귀환 후 계약 경제 증빙 생성과 전체 검증
+- [x] Task 4. 귀환 후 계약 경제 증빙 생성과 전체 검증
   - 증빙 생성 테스트가 PNG 4개와 리포트를 요구하도록 RED 테스트를 작성한다.
   - `KHorrorPostReturnContractEconomyProofCapture`를 구현해 단말기 검토, 일부 정산/보관, 쿼터 부족 하루 마감, 쿼터 달성 마감을 캡처한다.
   - 리포트에 커밋 SHA, 화물 목록, 판매/보관 가치, 쿼터, 남은 일수, 부채, 실패 횟수, PNG 크기를 기록한다.
   - 전체 EditMode, 전체 PlayMode, `git diff --check`를 실행한다.
   - 코드/산출물/문서 커밋을 나누어 `origin/unity-conversion`에 푸시한다.
   - Unity Editor를 열어 사용자 테스트가 가능하게 한 뒤 이 Spec 이후 새 작업을 시작하지 않고 중단한다.
+  - 완료 증빙: RED에서 `KHorrorPostReturnContractEconomyProofCapture` 누락 확인, `PostReturnContractEconomyProofCaptureTests` 1/1, 전체 EditMode 199/199, 전체 PlayMode 8/8, `git diff --check`, 코드 commit `60a33ec`, 산출물 commits `15df1f2`, `c791c1a`, push `origin/unity-conversion`.
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.5_
