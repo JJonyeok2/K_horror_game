@@ -1,11 +1,12 @@
 # Implementation Plan
 
-- [ ] Task 1. 아이템 감정 문구와 프롬프트 RED/GREEN
+- [x] Task 1. 아이템 감정 문구와 프롬프트 RED/GREEN
   - `ArtifactAppraisalTests`를 추가해 가치, 무게, 손 슬롯, 원한, 부적/신당 태그 문구를 검증한다.
   - `ArtifactPickup` 프롬프트가 이름뿐 아니라 감정 정보를 포함하는지 검증한다.
   - 손 슬롯 부족과 무게 부족의 거절 사유가 구분되는지 검증한다.
   - `ArtifactAppraisal` 도메인 helper와 `ArtifactPickup` UI 문구를 구현한다.
   - 대상 EditMode 테스트, 관련 HUD/Interactor 테스트, `git diff --check`를 실행하고 커밋/푸시한다.
+  - 완료 증빙: `ArtifactAppraisalTests` 5/5, 전체 EditMode 182/182, 전체 PlayMode 7/7, `git diff --check`, commit `9d59bec`, push `origin/unity-conversion`.
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 2. 부적/종이문 선택 피드백과 위험 cue 구현
