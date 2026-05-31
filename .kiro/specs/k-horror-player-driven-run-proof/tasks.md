@@ -9,12 +9,13 @@
   - 검증: RED `ManualMoveForTest` 누락 실패 확인, 대상 PlayMode 1/1 pass, 전체 PlayMode 5/5 pass, 전체 EditMode 160/160 pass, `git diff --check` pass.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 2. 봉고차에서 신당까지 player-driven route 증명
+- [x] Task 2. 봉고차에서 신당까지 player-driven route 증명
   - 하네스가 실제 `KHorror_Main`에서 봉고 내부 단말기 프롬프트를 바라보고 조작하는 흐름을 검증한다.
   - 봉고 하차 후 숲길, 대문, 마당, 본채/사랑채 주변, 후방 신당까지 최소 5개 checkpoint를 `CharacterController` 이동 경로로 통과하게 한다.
   - 각 checkpoint에서 ground raycast, 플레이어 높이, route escape blocker, 중앙 프롬프트/HUD 상태를 검증한다.
   - 대문은 옆 틈 우회가 아니라 정문 interaction 경로로만 내부 진입이 증명되게 한다.
   - 대상 PlayMode 테스트와 전체 PlayMode 테스트를 실행하고 커밋/푸시한다.
+  - 검증: 타깃 PlayMode `PlayerDrivenRouteReachesGateAndShrineCheckpoints` 1/1 pass, 전체 PlayMode 6/6 pass, 전체 EditMode 160/160 pass, `git diff --check` pass.
   - _Requirements: 1.2, 2.3, 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 3. player-driven 위협/피격/화물/정산 루프 증명
