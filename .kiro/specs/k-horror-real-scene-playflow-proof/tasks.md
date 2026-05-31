@@ -1,11 +1,12 @@
 # Implementation Plan
 
-- [ ] Task 1. 실제 씬 기반 플레이 흐름 스크린샷 증빙
+- [x] Task 1. 실제 씬 기반 플레이 흐름 스크린샷 증빙
   - `RealScenePlayflowProofTests`를 추가해 실제 씬 캡처 유틸리티와 리포트 생성을 요구하는 RED 테스트를 작성한다.
   - `KHorrorRealSceneProofCapture`를 추가해 `KHorror_Main.unity` 실제 씬에서 6개 플레이 흐름 컷을 캡처한다.
   - `Artifacts/Reports/real-scene-playflow-proof.md`에 커밋 SHA, 촬영 기준 오브젝트, PNG 크기를 기록한다.
   - 생성 PNG가 빈 파일이 아닌지 테스트로 검증한다.
   - 관련 EditMode 테스트, 전체 EditMode 테스트, `git diff --check`를 실행하고 커밋/푸시한다.
+  - 검증: `RealScenePlayflowProofTests` 1/1 pass, `TestResults-RealSceneTask1-FullEditMode.xml` 159/159 pass, `git diff --check` pass. 증빙: `Artifacts/Screenshots/real-scene-playflow/*.png`, `Artifacts/Reports/real-scene-playflow-proof.md`.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 4.1, 4.3, 4.4, 4.5_
 
 - [ ] Task 2. 실제 씬 PlayMode 루프 증거 강화
