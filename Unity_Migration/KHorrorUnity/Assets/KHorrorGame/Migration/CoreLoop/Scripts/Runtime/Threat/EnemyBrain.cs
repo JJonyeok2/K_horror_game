@@ -22,6 +22,7 @@ namespace KHorrorGame.Migration
 
         public EnemyBrainState State { get; private set; } = EnemyBrainState.Idle;
         public EnemyBrainPattern CurrentPattern { get; private set; } = EnemyBrainPattern.Direct;
+        public EnemyRouteIntent CurrentRouteIntent { get; private set; } = EnemyRouteIntent.None(EnemyKind.Ghost, "unplanned");
         public EnemyKind EnemyKind
         {
             get { return enemyKind; }
@@ -98,6 +99,12 @@ namespace KHorrorGame.Migration
             patternSeed = CreatePatternSeed(newEnemyKind, newStats, newHomePosition);
             CurrentPattern = EnemyBrainPattern.Direct;
             State = EnemyBrainState.Idle;
+            CurrentRouteIntent = EnemyRouteIntent.None(newEnemyKind, "unplanned");
+        }
+
+        public void SetRouteIntent(EnemyRouteIntent intent)
+        {
+            CurrentRouteIntent = intent ?? EnemyRouteIntent.None(enemyKind, "unplanned");
         }
 
         public void ManualTick(float deltaSeconds, TerritoryKind targetTerritory)

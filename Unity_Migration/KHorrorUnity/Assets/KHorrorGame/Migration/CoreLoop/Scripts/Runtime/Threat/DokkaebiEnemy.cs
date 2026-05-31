@@ -19,6 +19,24 @@ namespace KHorrorGame.Migration
             State = DokkaebiEnemyState.Lurk;
         }
 
+        public EnemyRouteIntent EvaluateRouteIntent(
+            RouteThreatGraph graph,
+            string enemyNodeId,
+            string playerNodeId,
+            bool sealedPaperDoorBetween,
+            bool tornPaperDoorBetween)
+        {
+            var planner = new EnemyRoutePlanner();
+            return StoreRouteIntent(planner.Plan(new EnemyRouteContext(
+                EnemyKind.Dokkaebi,
+                HomeTerritory,
+                enemyNodeId,
+                playerNodeId,
+                sealedPaperDoorBetween,
+                tornPaperDoorBetween,
+                EncounterRunPhase.ExtractionReturn), graph));
+        }
+
         public override void ManualTick(float deltaSeconds, TerritoryKind targetTerritory)
         {
             var currentBrain = Brain;
