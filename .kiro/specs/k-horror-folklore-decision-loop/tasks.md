@@ -26,10 +26,11 @@
   - 완료 증빙: `PlayerDrivenTalismanSealBlocksGhostAfterShrineTheft` 1/1, 전체 PlayMode 8/8, `PaperDoorInteractionTests` 8/8, 전체 EditMode 185/185, `git diff --check`, commit `7961b0f`, push `origin/unity-conversion`.
   - _Requirements: 3.5, 4.1, 4.2, 4.3, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 4. Folklore decision proof 스크린샷/리포트 생성
+- [x] Task 4. Folklore decision proof 스크린샷/리포트 생성
   - `FolkloreDecisionProofCaptureTests`를 추가해 PNG 5장과 리포트 생성을 RED로 요구한다.
   - `KHorrorFolkloreDecisionProofCapture`를 구현해 실제 씬에서 부적 감정, 신당 위험 물건, 종이문 봉인, 귀신 차단, 귀환 장면을 캡처한다.
   - 리포트에 커밋 SHA, 부적 획득 여부, 봉인 문 상태, 귀신 차단 여부, 화물 가치, 쿼터 상태, PNG 크기를 기록한다.
   - 전체 EditMode, 전체 PlayMode, `git diff --check`를 실행한다.
   - 코드/증빙/문서 커밋을 나누어 푸시한다.
+  - 완료 증빙: `FolkloreDecisionProofCaptureTests` 1/1, 전체 EditMode 186/186, 전체 PlayMode 8/8, `git diff --check`, code commit `04d9bc1`, artifacts commit `36ed7e6`, push `origin/unity-conversion`.
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.5_
