@@ -103,6 +103,115 @@ namespace KHorrorGame.Migration.PlayModeTests
             AssertBlockingCollision(new Vector3(4.35f, 1.7f, 56.15f), new Vector3(0.38f, 1.55f, 2.2f), "right gate seam wall");
         }
 
+        [UnityTest]
+        public IEnumerator MainScenePromptsHeldViewsCargoRepickupAndSettlementTerminalStayConnected()
+        {
+            yield return LoadMainScene();
+
+            var player = Require<UnityPlayerController>("Player");
+            var camera = Require<Camera>("MainCamera");
+            var interactor = Require<PlayerInteractor>("MainCamera");
+            var gameLoop = Require<GameLoopController>("Systems");
+            var hubTerminal = Require<BongoTerminal>("BongoTerminalTablet");
+            var gatePortal = Require<EstateGatePortal>("OuterGateTraversalPortal");
+            var shrineArtifact = Require<ArtifactPickup>("Artifact_JonggaSpiritTablet");
+            var depositZone = Require<VanCargoDepositZone>("ReturnBongoCargoDepositZone");
+            var estateCargoHold = Require<VanCargoHold>("EstateReturnBongo");
+            var returnTerminal = Require<BongoReturnTerminal>("ReturnBongoReturnLever");
+
+            player.SetMovementEnabled(false);
+            player.Teleport(new Vector3(0f, 1f, -2.1f), Quaternion.identity);
+            AimCameraAt(camera, hubTerminal.transform.position);
+            Physics.SyncTransforms();
+            interactor.ManualRefreshTarget();
+            yield return null;
+
+            StringAssert.Contains("[E] 단말기 조작", interactor.CurrentLabel, DescribeRayHits(camera));
+            StringAssert.Contains("종가", interactor.CurrentLabel, DescribeRayHits(camera));
+
+            hubTerminal.Interact(player);
+            gameLoop.State.CompleteBongoTravel();
+            yield return null;
+            player.SetMovementEnabled(false);
+            Assert.AreEqual(GameMapId.JonggaEstate, gameLoop.State.CurrentMap);
+
+            gatePortal.Interact(player);
+            yield return null;
+            player.SetMovementEnabled(false);
+            Assert.Greater(player.transform.position.z, 54f);
+
+            player.Teleport(shrineArtifact.transform.position + new Vector3(0f, -0.45f, -1.45f), Quaternion.identity);
+            AimCameraAt(camera, shrineArtifact.transform.position);
+            Physics.SyncTransforms();
+            yield return null;
+
+            Assert.IsTrue(shrineArtifact.CanInteract(player), "Shrine artifact should be interactable in the actual PlayMode scene.");
+            shrineArtifact.Interact(player);
+            yield return null;
+
+            Assert.AreEqual(1, player.Inventory.Items.Count);
+            AssertHeldView(player, "Held_Jongga spirit tablet");
+            Assert.AreEqual(ThreatStageProfile.MaxStage, gameLoop.Resentment.Stage());
+
+            player.Teleport(depositZone.transform.position + Vector3.up * 0.05f, Quaternion.identity);
+            Physics.SyncTransforms();
+            Assert.IsTrue(player.DropOrDepositCurrentArtifact(), "G should load the held shrine artifact into the return bongo.");
+            yield return null;
+
+            Assert.AreEqual(0, player.Inventory.Items.Count);
+            Assert.AreEqual(1, estateCargoHold.CargoCount);
+            Assert.AreEqual(760, estateCargoHold.TotalCargoValue);
+
+            var loadedCargo = estateCargoHold.CargoItems[0];
+            player.Teleport(loadedCargo.transform.position + new Vector3(0f, 0.6f, -1.15f), Quaternion.identity);
+            AimCameraAt(camera, loadedCargo.transform.position);
+            Physics.SyncTransforms();
+            interactor.ManualRefreshTarget();
+            yield return null;
+
+            StringAssert.Contains("[E] 화물 다시 들기", interactor.CurrentLabel, DescribeRayHits(camera));
+            StringAssert.Contains("Jongga spirit tablet", interactor.CurrentLabel, DescribeRayHits(camera));
+
+            ((IInteractable)loadedCargo).Interact(player);
+            yield return null;
+
+            Assert.AreEqual(0, estateCargoHold.CargoCount);
+            Assert.AreEqual(1, player.Inventory.Items.Count);
+            AssertHeldView(player, "Held_Jongga spirit tablet");
+
+            player.Teleport(depositZone.transform.position + Vector3.up * 0.05f, Quaternion.identity);
+            Physics.SyncTransforms();
+            Assert.IsTrue(player.DropOrDepositCurrentArtifact(), "Re-picked shrine cargo should be loadable again.");
+            yield return null;
+            Assert.AreEqual(1, estateCargoHold.CargoCount);
+
+            returnTerminal.Interact(player);
+            gameLoop.State.CompleteBongoTravel();
+            yield return null;
+
+            var terminalPanel = Object.FindObjectOfType<VanTerminalController>(true);
+            Assert.IsNotNull(terminalPanel, "Runtime terminal panel should exist for hub settlement feedback.");
+            terminalPanel.ManualRefresh(true);
+            terminalPanel.ManualTick(20f);
+
+            Assert.AreEqual(GameMapId.BongoHub, gameLoop.State.CurrentMap);
+            Assert.AreEqual(760, gameLoop.LoadedCargoValue);
+            Assert.AreEqual(1, gameLoop.LoadedCargoCount);
+            Assert.AreEqual(VanTerminalVisualState.ReadyToSettle, terminalPanel.VisualState);
+            StringAssert.Contains("CARGO VALUE: 760", terminalPanel.TargetBodyText);
+
+            hubTerminal.Interact(player);
+            yield return null;
+            terminalPanel.ManualRefresh(true);
+            terminalPanel.ManualTick(20f);
+
+            Assert.AreEqual(760, gameLoop.Quota.RecoveredValue);
+            Assert.AreEqual(0, gameLoop.LoadedCargoCount);
+            Assert.AreEqual(VanTerminalVisualState.Success, terminalPanel.VisualState);
+            StringAssert.Contains("SETTLED", terminalPanel.FooterText);
+            StringAssert.Contains("Settled", gameLoop.FeedbackMessage);
+        }
+
         private static IEnumerator LoadMainScene()
         {
             SceneManager.LoadScene(SceneName);
@@ -125,6 +234,39 @@ namespace KHorrorGame.Migration.PlayModeTests
             return Object.FindObjectsByType<EnemyBrain>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
                 .Where(enemy => enemy != null && enemy.gameObject.activeSelf)
                 .ToArray();
+        }
+
+        private static void AimCameraAt(Camera camera, Vector3 target)
+        {
+            Assert.IsNotNull(camera, "Camera is required for prompt evidence.");
+            var direction = target - camera.transform.position;
+            Assert.Greater(direction.sqrMagnitude, 0.001f, "Camera target must be away from the camera position.");
+            camera.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+        }
+
+        private static void AssertHeldView(UnityPlayerController player, string expectedName)
+        {
+            var held = player.GetComponentsInChildren<Transform>(true)
+                .Select(transform => transform.name)
+                .Where(name => name.StartsWith("Held_", System.StringComparison.Ordinal))
+                .ToArray();
+
+            Assert.Contains(expectedName, held, "Expected held first-person object. Held objects: " + string.Join(", ", held));
+        }
+
+        private static string DescribeRayHits(Camera camera)
+        {
+            if (camera == null)
+            {
+                return "No camera.";
+            }
+
+            var ray = new Ray(camera.transform.position, camera.transform.forward);
+            var hits = Physics.RaycastAll(ray, 3.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide)
+                .OrderBy(hit => hit.distance)
+                .Select(hit => hit.collider != null ? hit.collider.name + "@" + hit.distance.ToString("0.00") : "<null>")
+                .ToArray();
+            return "Ray hits: " + string.Join(", ", hits);
         }
 
         private static void AssertWalkableGround(Vector3 rayOrigin, string label)
