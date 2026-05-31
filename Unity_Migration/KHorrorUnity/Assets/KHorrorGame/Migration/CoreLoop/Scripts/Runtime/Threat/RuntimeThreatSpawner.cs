@@ -23,6 +23,7 @@ namespace KHorrorGame.Migration
         private readonly ThreatDirector director = new ThreatDirector();
         private readonly EncounterPacingDirector pacingDirector = new EncounterPacingDirector();
         private float evaluationTimer;
+        public NavigationRiskCueLog RiskCueLog { get; } = new NavigationRiskCueLog();
 
         private void Awake()
         {
@@ -75,6 +76,7 @@ namespace KHorrorGame.Migration
         public EncounterPressureDecision EvaluateThreatsWithPacing(EncounterPacingContext context)
         {
             var decision = pacingDirector.Evaluate(context);
+            RiskCueLog.RecordPressureDecision(decision);
             ApplyThreatAction(decision.Action, decision.Profile);
             return decision;
         }
