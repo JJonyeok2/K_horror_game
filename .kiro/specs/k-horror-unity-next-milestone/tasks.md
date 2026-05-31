@@ -192,8 +192,9 @@
   - Verified with regenerated `KHorror_Main`, full EditMode (`154 total / 154 passed / 0 failed`), full PlayMode (`2 total / 2 passed / 0 failed`), and `git diff --check`.
   - _Requirements: 9.1, 9.3, 9.5_
 
-- [ ] 22. Publish milestone branch updates
+- [x] 22. Publish milestone branch updates
   - Commit logical groups by system: territory and AI, level pass, UI and inventory, visual pass, tests.
   - Push updates to `origin/unity-conversion`.
   - Keep Godot `.gd` and `.tscn` files reference-only unless the user explicitly requests Godot edits.
+  - Verified current branch `codex/unity-migration-phase1` is pushed to `origin/unity-conversion`, with no unpushed commits and no Godot `.gd` or `.tscn` files changed in this milestone slice.
   - _Requirements: 9.5, 10.1, 10.2, 10.4_
