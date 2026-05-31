@@ -18,11 +18,12 @@
   - 완료 증빙: `PaperDoorInteractionTests` 8/8, 전체 EditMode 185/185, 전체 PlayMode 7/7, `git diff --check`, commit `0cca453`, push `origin/unity-conversion`.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 3. Player-driven 부적-봉인-신당 회수 루프 증명
+- [x] Task 3. Player-driven 부적-봉인-신당 회수 루프 증명
   - `PlayerDrivenFolkloreDecisionTests`를 추가해 실제 `KHorror_Main`에서 부적 획득 후 신당 탈취와 종이문 봉인을 요구하는 RED 테스트를 작성한다.
   - 기존 `PlayerDrivenRunHarness`에 부적/종이문 checkpoint driving helper를 추가한다.
   - 귀신이 봉인된 종이문을 통과하지 못하고 플레이어가 귀환 루프를 계속할 수 있음을 검증한다.
   - 대상 PlayMode 테스트와 전체 PlayMode, 관련 EditMode를 실행하고 커밋/푸시한다.
+  - 완료 증빙: `PlayerDrivenTalismanSealBlocksGhostAfterShrineTheft` 1/1, 전체 PlayMode 8/8, `PaperDoorInteractionTests` 8/8, 전체 EditMode 185/185, `git diff --check`, commit `7961b0f`, push `origin/unity-conversion`.
   - _Requirements: 3.5, 4.1, 4.2, 4.3, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 4. Folklore decision proof 스크린샷/리포트 생성
