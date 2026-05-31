@@ -317,11 +317,13 @@ namespace KHorrorGame.Editor
                 CreateMarker("GhostSpawnAnchor_ShrineThreshold", new Vector3(-4.9f, 0.95f, 136.2f), Quaternion.Euler(0f, 150f, 0f), root.transform),
                 CreateMarker("GhostSpawnAnchor_AnchaeInterior", new Vector3(-8.15f, 0.95f, 128.8f), Quaternion.Euler(0f, 180f, 0f), root.transform),
                 CreateMarker("GhostSpawnAnchor_BackStorehouse", new Vector3(3.4f, 0.95f, 116.8f), Quaternion.Euler(0f, -165f, 0f), root.transform),
+                CreateMarker("GhostSpawnAnchor_SarangchaeHall", new Vector3(7.2f, 0.95f, 125.6f), Quaternion.Euler(0f, -145f, 0f), root.transform),
             };
             var dokkaebiAnchors = new[]
             {
                 CreateMarker("DokkaebiSpawnAnchor_ForestApproach", new Vector3(4.3f, 0.92f, 36.5f), Quaternion.Euler(0f, -35f, 0f), root.transform),
                 CreateMarker("DokkaebiSpawnAnchor_ForestJangseung", new Vector3(-4.8f, 0.92f, 44.2f), Quaternion.Euler(0f, 40f, 0f), root.transform),
+                CreateMarker("DokkaebiSpawnAnchor_GateFlankBamboo", new Vector3(7.6f, 0.92f, 49.1f), Quaternion.Euler(0f, -75f, 0f), root.transform),
             };
 
             var ghosts = new[]
@@ -329,11 +331,13 @@ namespace KHorrorGame.Editor
                 CreateGhostActor(root.transform, "RuntimeGhostActor", ghostAnchors[0].position, ghostAnchors[0].rotation, player.transform),
                 CreateGhostActor(root.transform, "RuntimeGhostActor_02", ghostAnchors[1].position, ghostAnchors[1].rotation, player.transform),
                 CreateGhostActor(root.transform, "RuntimeGhostActor_03", ghostAnchors[2].position, ghostAnchors[2].rotation, player.transform),
+                CreateGhostActor(root.transform, "RuntimeGhostActor_04", ghostAnchors[3].position, ghostAnchors[3].rotation, player.transform),
             };
             var dokkaebi = new[]
             {
                 CreateDokkaebiActor(root.transform, "RuntimeDokkaebiActor", dokkaebiAnchors[0].position, dokkaebiAnchors[0].rotation, player.transform),
                 CreateDokkaebiActor(root.transform, "RuntimeDokkaebiActor_02", dokkaebiAnchors[1].position, dokkaebiAnchors[1].rotation, player.transform),
+                CreateDokkaebiActor(root.transform, "RuntimeDokkaebiActor_03", dokkaebiAnchors[2].position, dokkaebiAnchors[2].rotation, player.transform),
             };
 
             var cue = CreatePointLight("ThreatSpawnCueLight", root.transform, new Vector3(-4.9f, 2.3f, 136.2f), new Color(1f, 0.2f, 0.1f), 2.4f, 11f);

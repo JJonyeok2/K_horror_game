@@ -159,18 +159,30 @@ namespace KHorrorGame.EditorTools
 
         private static void PrepareThreatShot()
         {
-            var ghost = FindSceneComponent<EnemyBrain>("RuntimeGhostActor");
-            var anchor = FindSceneObject("GhostSpawnAnchor_ShrineThreshold");
-            if (ghost != null && anchor != null)
+            var spawner = FindSceneComponent<RuntimeThreatSpawner>("RuntimeThreatSpawner");
+            if (spawner != null)
             {
-                ghost.transform.SetPositionAndRotation(anchor.transform.position, anchor.transform.rotation);
-                ghost.gameObject.SetActive(true);
-                ghost.Configure(
-                    EnemyKind.Ghost,
-                    ThreatStageProfile.ForStage(ThreatStageProfile.MaxStage),
-                    FindSceneObject("Player") != null ? FindSceneObject("Player").transform : null,
-                    TerritoryKind.EstateInterior,
-                    anchor.transform.position);
+                spawner.EvaluateThreats(
+                    true,
+                    ThreatStageProfile.MaxStage,
+                    GameMapId.JonggaEstate,
+                    TerritoryKind.EstateInterior);
+            }
+            else
+            {
+                var ghost = FindSceneComponent<EnemyBrain>("RuntimeGhostActor");
+                var anchor = FindSceneObject("GhostSpawnAnchor_ShrineThreshold");
+                if (ghost != null && anchor != null)
+                {
+                    ghost.transform.SetPositionAndRotation(anchor.transform.position, anchor.transform.rotation);
+                    ghost.gameObject.SetActive(true);
+                    ghost.Configure(
+                        EnemyKind.Ghost,
+                        ThreatStageProfile.ForStage(ThreatStageProfile.MaxStage),
+                        FindSceneObject("Player") != null ? FindSceneObject("Player").transform : null,
+                        TerritoryKind.EstateInterior,
+                        anchor.transform.position);
+                }
             }
 
             var cue = FindSceneComponent<ThreatAtmosphereCue>();
