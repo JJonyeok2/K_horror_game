@@ -1,11 +1,12 @@
 # Implementation Plan
 
-- [ ] Task 1. 플레이어 입력/이동 하네스 RED/GREEN
+- [x] Task 1. 플레이어 입력/이동 하네스 RED/GREEN
   - `PlayerDrivenRunProofTests`를 추가해 `PlayerDrivenRunHarness` 또는 동등한 테스트 helper가 없으면 실패하는 RED 테스트를 작성한다.
   - `UnityPlayerController`에 deterministic manual input 진입점을 추가하되 기존 movement/stamina/jump/drop 로직을 공유한다.
   - 이동, sprint 15초 스태미너 감소, jump 후 착지, HUD 스태미너 갱신을 검증한다.
   - 대상 PlayMode 테스트와 전체 PlayMode 테스트를 실행한다.
   - `git diff --check`를 실행하고 기능/테스트 단위로 커밋/푸시한다.
+  - 검증: RED `ManualMoveForTest` 누락 실패 확인, 대상 PlayMode 1/1 pass, 전체 PlayMode 5/5 pass, 전체 EditMode 160/160 pass, `git diff --check` pass.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 2. 봉고차에서 신당까지 player-driven route 증명
