@@ -30,7 +30,7 @@
   - 검증: RED `PlayerDamageReceiver.Downed`, `UnityPlayerController.SetRunInputLocked`, `GameLoopController.TickRunFailureRecoveryForTest` 누락 컴파일 실패 확인, `PlayerDamageReceiverTests` 1/1 pass, `PlayerInteractorPromptTests` 2/2 pass, `GameLoopControllerTests` 11/11 pass, 전체 EditMode 175/175 pass, 전체 PlayMode 7/7 pass, `git diff --check` pass.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 4. Timeout 위협 강화와 실제 씬 증빙 캡처
+- [x] Task 4. Timeout 위협 강화와 실제 씬 증빙 캡처
   - `ThreatDirectorTests`, `RuntimeThreatSpawner` 관련 테스트, 새 `ContractRunProofCaptureTests`에 RED 케이스를 추가한다.
   - 런 timeout이 원한/위협 평가를 강화하고 실제 귀신 actor 활성화로 이어지는지 검증한다.
   - 신당 최고 가치 아이템 탈취 후 timeout 상태에서 최고 위협 단계가 유지되고 스폰 압박이 보이는지 검증한다.
@@ -38,4 +38,5 @@
   - 리포트에 커밋 SHA, 시간, 체력, 쿼터, 적재 가치, active threat 수, PNG 크기를 기록한다.
   - 대상 테스트, 전체 PlayMode, 관련 EditMode, `git diff --check`를 실행하고 코드/증빙/문서 커밋을 나눠 푸시한다.
   - 최종적으로 사용자 테스트를 위해 Unity Editor를 연 뒤 이번 Spec 작업을 중단한다.
+  - 검증: RED `ThreatDirectorContext.isRunTimedOut` 누락 컴파일 실패 확인, `ThreatDirectorTests` 9/9 pass, `ContractRunProofCaptureTests` 1/1 pass, 전체 EditMode 177/177 pass, 전체 PlayMode 7/7 pass, 실제 `Artifacts/Screenshots/contract-run-loop` PNG 5장 및 `Artifacts/Reports/contract-run-loop-proof.md` 생성, `git diff --check` pass.
   - _Requirements: 2.4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
