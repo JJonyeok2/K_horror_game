@@ -10,13 +10,14 @@
   - 검증: RED `ContractRunState`/결과 enum 누락 컴파일 실패 확인, GREEN `ContractRunStateTests` 5/5 pass, `BongoRunStateMachineTests` 8/8 pass, `GameLoopControllerTests` 6/6 pass, 전체 EditMode 166/166 pass, `git diff --check` pass.
   - _Requirements: 1.1, 1.4, 1.5, 1.6, 2.1, 2.3, 2.4, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 2. GameLoopController, HUD, 봉고 단말기 통합
+- [x] Task 2. GameLoopController, HUD, 봉고 단말기 통합
   - `GameLoopControllerTests`, `HudPresenterTests`, `VanTerminalControllerTests`에 RED 테스트를 추가한다.
   - 봉고에서 고택으로 이동 완료 시 런 타이머가 시작되고, 귀환 시 정지되는지 검증한다.
   - HUD에 남은 시간과 경고 상태가 표시되는지 검증한다.
   - 봉고 단말기에 일차, 남은 일수, 쿼터, 회수액, 적재 화물 가치, 마지막 런 결과가 표시되는지 검증한다.
   - 허브 정산이 `QuotaTracker`와 `ContractRunState`를 동시에 갱신하게 연결한다.
   - 대상 EditMode/PlayMode 테스트, `git diff --check`를 실행하고 기능 단위로 커밋/푸시한다.
+  - 검증: RED `GameLoopController.Contract`/`TickContractRunForTest` 누락 컴파일 실패 확인, GREEN `GameLoopControllerTests` 9/9 pass, `HudPresenterTests` 4/4 pass, `VanTerminalControllerTests` 9/9 pass, 전체 EditMode 171/171 pass, 전체 PlayMode 7/7 pass, `git diff --check` pass.
   - _Requirements: 1.2, 1.3, 2.1, 2.2, 2.3, 2.5, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 3. 사망/실패/화물 보존 루프 구현
