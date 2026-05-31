@@ -9,12 +9,13 @@
   - 완료 증빙: `ArtifactAppraisalTests` 5/5, 전체 EditMode 182/182, 전체 PlayMode 7/7, `git diff --check`, commit `9d59bec`, push `origin/unity-conversion`.
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 2. 부적/종이문 선택 피드백과 위험 cue 구현
+- [x] Task 2. 부적/종이문 선택 피드백과 위험 cue 구현
   - `PaperDoorInteractionTests`에 봉인/찢기 결정 텍스트, seal timer, GameLoop 피드백 RED 테스트를 추가한다.
   - 부적 사용 시 `Sealed`, 부적 소모, seal 남은 시간, 귀신 차단 상태가 UI로 읽히는지 검증한다.
   - 부적 없이 찢을 때 피드백과 원한/위협 cue가 발생하는지 검증한다.
   - `PaperDoorInteraction`과 `GameLoopController` folklore hook을 구현한다.
   - 대상 EditMode 테스트, 전체 관련 PaperDoor/EnemyBrain 테스트, `git diff --check`를 실행하고 커밋/푸시한다.
+  - 완료 증빙: `PaperDoorInteractionTests` 8/8, 전체 EditMode 185/185, 전체 PlayMode 7/7, `git diff --check`, commit `0cca453`, push `origin/unity-conversion`.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 3. Player-driven 부적-봉인-신당 회수 루프 증명
