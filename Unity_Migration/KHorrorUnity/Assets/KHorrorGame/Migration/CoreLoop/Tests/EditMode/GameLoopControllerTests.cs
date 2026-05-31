@@ -131,8 +131,7 @@ namespace KHorrorGame.Migration.Tests
                 AssertCommand(commands, VanTerminalCommandType.ReviewCargo, true, "Review cargo");
                 AssertCommand(commands, VanTerminalCommandType.SellAllCargo, true, "Sell all cargo");
                 AssertCommand(commands, VanTerminalCommandType.DepartOrReturn, true, "Depart again");
-                AssertCommand(commands, VanTerminalCommandType.EndDay, false, "End day");
-                AssertCommandDisabledReason(commands, VanTerminalCommandType.EndDay, "Quota not met");
+                AssertCommand(commands, VanTerminalCommandType.EndDay, true, "End day");
                 Assert.AreEqual("[E]\nReview Cargo", controller.TerminalScreenText());
                 Assert.AreEqual("Review loaded cargo", controller.TerminalActionText());
             }
@@ -140,6 +139,74 @@ namespace KHorrorGame.Migration.Tests
             {
                 Object.DestroyImmediate(fixture);
                 Object.DestroyImmediate(holdObject);
+            }
+        }
+
+        [Test]
+        public void UnderQuotaEndDayCommandAdvancesContractDayWithoutAutoSellingCargo()
+        {
+            var fixture = new GameObject("UnderQuotaEndDayFixture");
+            var holdObject = new GameObject("UnderQuotaCargoHold");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                var hold = holdObject.AddComponent<VanCargoHold>();
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Kept ledger", 230, 1.5f, 1), out _));
+
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+                SetPrivateField(controller, "hubCargoHold", hold);
+                controller.Quota.AddRecoveredValue(760);
+                controller.Contract.SyncQuota(controller.Quota);
+
+                Assert.IsTrue(controller.ExecuteTerminalCommand(VanTerminalCommandType.EndDay));
+
+                Assert.AreEqual(2, controller.Contract.CurrentDay);
+                Assert.AreEqual(2, controller.Contract.DaysRemaining);
+                Assert.AreEqual(40, controller.Contract.ShortfallValue);
+                Assert.AreEqual(0, controller.Quota.Debt);
+                Assert.AreEqual(1, hold.CargoCount, "Ending a short day should not silently sell kept cargo.");
+                StringAssert.Contains("Quota short: 40", controller.FeedbackMessage);
+                StringAssert.Contains("Days left: 2", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(holdObject);
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
+        [Test]
+        public void FinalUnderQuotaEndDayCommandRecordsDebtAndFailure()
+        {
+            var fixture = new GameObject("FinalUnderQuotaEndDayFixture");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                SetPrivateField(controller, "contractDays", 1);
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+                controller.Quota.AddRecoveredValue(760);
+                controller.Contract.SyncQuota(controller.Quota);
+
+                Assert.IsTrue(controller.ExecuteTerminalCommand(VanTerminalCommandType.EndDay));
+
+                Assert.AreEqual(0, controller.Contract.DaysRemaining);
+                Assert.AreEqual(1, controller.Contract.FailedContracts);
+                Assert.AreEqual(1, controller.Quota.FailedQuotaChecks);
+                Assert.AreEqual(40, controller.Quota.Debt);
+                Assert.AreEqual(40, controller.Contract.ShortfallValue);
+                StringAssert.Contains("Contract failed", controller.FeedbackMessage);
+                StringAssert.Contains("Debt: 40", controller.FeedbackMessage);
+                StringAssert.Contains("Failures: 1", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(fixture);
             }
         }
 

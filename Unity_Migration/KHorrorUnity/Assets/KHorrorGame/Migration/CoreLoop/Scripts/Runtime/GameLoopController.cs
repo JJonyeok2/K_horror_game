@@ -139,7 +139,7 @@ namespace KHorrorGame.Migration
             var canUseTerminal = !State.IsTraveling && State.CurrentMap != GameMapId.BongoTravel;
             var canUseVanServices = CanUsePhysicalSettlement();
             var hasCargo = LoadedCargoValue > 0;
-            var canEndClearedDay = CanCloseClearedContract();
+            var canEndDay = CanEndContractDay();
             var departLabel = State.CurrentMap == GameMapId.BongoHub ? "Depart again" : "Return to van";
 
             commands.Add(new VanTerminalCommand(
@@ -157,8 +157,8 @@ namespace KHorrorGame.Migration
             commands.Add(new VanTerminalCommand(
                 VanTerminalCommandType.EndDay,
                 "End day",
-                canEndClearedDay,
-                Quota != null && !Quota.IsQuotaMet() ? "Quota not met" : "Return to van first",
+                canEndDay,
+                Contract != null && Contract.DaysRemaining <= 0 ? "Contract failed" : "Return to van first",
                 20));
             commands.Add(new VanTerminalCommand(
                 VanTerminalCommandType.DepartOrReturn,
@@ -182,7 +182,7 @@ namespace KHorrorGame.Migration
                     result = SettleLoadedCargo();
                     break;
                 case VanTerminalCommandType.EndDay:
-                    result = CloseClearedContractDay();
+                    result = EndContractDay();
                     break;
                 case VanTerminalCommandType.DepartOrReturn:
                     result = State != null && State.OperateBongoTerminal();
@@ -343,6 +343,8 @@ namespace KHorrorGame.Migration
                    string.Format("Run timer: {0}\n", ContractRunTimerText()) +
                    string.Format("Quota: {0} / {1}\n", Quota.RecoveredValue, Quota.RequiredValue) +
                    string.Format("Quota short: {0}\n", Quota.RemainingValue) +
+                   string.Format("Debt: {0}\n", Quota.Debt) +
+                   string.Format("Failures: {0}\n", Quota.FailedQuotaChecks) +
                    string.Format("Loaded cargo: {0}\n", LoadedCargoValue) +
                    string.Format("Cargo count: {0}\n", LoadedCargoCount) +
                    TerminalCommandSummaryText() +
@@ -481,18 +483,61 @@ namespace KHorrorGame.Migration
                    && Quota.IsQuotaMet();
         }
 
+        private bool CanEndContractDay()
+        {
+            return State != null
+                   && Contract != null
+                   && !State.IsTraveling
+                   && State.CurrentMap == GameMapId.BongoHub
+                   && Contract.DaysRemaining > 0;
+        }
+
         private bool CloseClearedContractDay()
         {
-            var result = Contract.CloseDay(Quota);
-            if (result != ContractDayCloseResult.QuotaCleared)
+            return EndContractDay();
+        }
+
+        private bool EndContractDay()
+        {
+            if (!CanEndContractDay())
             {
-                ShowFeedback(string.Format("Quota short: {0}", Contract.ShortfallValue));
+                ShowFeedback("Return to van to end day");
                 return false;
             }
 
-            ShowFeedback(string.Format("Quota cleared // Next quota: {0}", Quota.RequiredValue));
+            var result = Contract.CloseDay(Quota);
+            ShowContractDayCloseFeedback(result);
             NotifyStateChanged();
             return true;
+        }
+
+        private void ShowContractDayCloseFeedback(ContractDayCloseResult result)
+        {
+            if (result == ContractDayCloseResult.QuotaCleared)
+            {
+                ShowFeedback(string.Format(
+                    "Quota cleared // Next quota: {0} // Days left: {1} // Debt: {2}",
+                    Quota.RequiredValue,
+                    Contract.DaysRemaining,
+                    Quota.Debt));
+                return;
+            }
+
+            if (result == ContractDayCloseResult.ContractFailed)
+            {
+                ShowFeedback(string.Format(
+                    "Contract failed // Quota short: {0} // Debt: {1} // Failures: {2}",
+                    Contract.ShortfallValue,
+                    Quota.Debt,
+                    Quota.FailedQuotaChecks));
+                return;
+            }
+
+            ShowFeedback(string.Format(
+                "Quota short: {0} // Days left: {1} // Debt: {2}",
+                Contract.ShortfallValue,
+                Contract.DaysRemaining,
+                Quota.Debt));
         }
 
         private void TransferEstateCargoToHub()

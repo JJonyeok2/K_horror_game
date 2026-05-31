@@ -48,7 +48,38 @@ namespace KHorrorGame.Migration.Tests
                 StringAssert.Contains("Review cargo", fixture.Terminal.VisibleBodyText);
                 StringAssert.Contains("Sell all cargo", fixture.Terminal.VisibleBodyText);
                 StringAssert.Contains("Depart again", fixture.Terminal.VisibleBodyText);
-                StringAssert.Contains("Quota not met", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("[ ] End day", fixture.Terminal.VisibleBodyText);
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
+        public void TerminalPanelShowsDebtFailuresAndEndDayPressure()
+        {
+            var fixture = new TerminalFixture();
+
+            try
+            {
+                fixture.GameLoop.Quota.AddRecoveredValue(760);
+                fixture.GameLoop.Contract.SyncQuota(fixture.GameLoop.Quota);
+
+                fixture.Terminal.ManualRefresh(true);
+                fixture.Terminal.ManualTick(20f);
+
+                StringAssert.Contains("DEBT: 0", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("FAILURES: 0", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("[ ] End day", fixture.Terminal.VisibleBodyText);
+
+                Assert.IsTrue(fixture.GameLoop.ExecuteTerminalCommand(VanTerminalCommandType.EndDay));
+                fixture.Terminal.ManualRefresh(true);
+                fixture.Terminal.ManualTick(20f);
+
+                StringAssert.Contains("DAY: 2", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("DAYS LEFT: 2", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("QUOTA SHORT: 40", fixture.Terminal.VisibleBodyText);
             }
             finally
             {

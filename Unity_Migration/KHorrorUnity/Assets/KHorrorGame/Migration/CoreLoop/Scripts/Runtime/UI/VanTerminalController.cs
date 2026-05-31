@@ -171,6 +171,9 @@ namespace KHorrorGame.Migration
                    "CARGO COUNT: " + gameLoop.LoadedCargoCount + "\n" +
                    "QUOTA: " + recovered + " / " + required + "\n" +
                    "QUOTA SHORT: " + shortfall + "\n" +
+                   "DEBT: " + gameLoop.Quota.Debt + "\n" +
+                   "FAILURES: " + gameLoop.Quota.FailedQuotaChecks + "\n" +
+                   BuildFailureWarningText() +
                    "REMAINING: " + remaining + "\n" +
                    "ACTION: " + gameLoop.TerminalActionText() + "\n" +
                    BuildCommandText();
@@ -288,6 +291,18 @@ namespace KHorrorGame.Migration
             }
 
             return text.TrimEnd();
+        }
+
+        private string BuildFailureWarningText()
+        {
+            if (gameLoop == null || gameLoop.Quota == null)
+            {
+                return string.Empty;
+            }
+
+            return gameLoop.Quota.FailedQuotaChecks >= 2
+                ? "WARNING: NEXT FAILURE ENDS CONTRACT\n"
+                : string.Empty;
         }
 
         private void ApplyVisualState()
