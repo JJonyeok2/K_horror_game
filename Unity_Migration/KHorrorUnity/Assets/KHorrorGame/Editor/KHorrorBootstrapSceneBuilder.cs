@@ -268,7 +268,7 @@ namespace KHorrorGame.Editor
             CreateArtifact("Artifact_RearGardenKnife", parent, gameLoop, new Vector3(4.2f, 0.62f, 112.1f), new Vector3(0.58f, 0.08f, 0.16f), Materials.RustedMetal, "Ritual knife", 280, 0.7f, 2, 1);
             CreateArtifact("Artifact_ShrineBell", parent, gameLoop, new Vector3(ShrineX - 0.65f, 0.88f, ShrineZ - 0.8f), new Vector3(0.28f, 0.32f, 0.28f), Materials.ShrineToken, "Shrine bell", 420, 0.7f, 3, 1, new[] { "shrine_item" });
             CreateArtifact("Artifact_ShrineToken", parent, gameLoop, new Vector3(ShrineX + 0.45f, 0.88f, ShrineZ - 0.75f), new Vector3(0.36f, 0.28f, 0.36f), Materials.ShrineToken, "Shrine token", 500, 1.0f, 4, 1, new[] { "shrine_item" });
-            CreateArtifact("Artifact_JonggaSpiritTablet", parent, gameLoop, new Vector3(ShrineX, 1.48f, ShrineZ + 1.12f), new Vector3(0.64f, 0.92f, 0.18f), Materials.ShrineToken, "Jongga spirit tablet", 760, 1.6f, 5, 2, new[] { "shrine_item", "jongga_relic" });
+            CreateArtifact("Artifact_JonggaSpiritTablet", parent, gameLoop, new Vector3(ShrineX, 1.48f, ShrineZ + 0.58f), new Vector3(0.64f, 0.92f, 0.18f), Materials.ShrineToken, "Jongga spirit tablet", 760, 1.6f, 5, 2, new[] { "shrine_item", "jongga_relic" });
         }
 
         private static void CreateArtifact(
@@ -314,7 +314,7 @@ namespace KHorrorGame.Editor
 
             var ghostAnchors = new[]
             {
-                CreateMarker("GhostSpawnAnchor_ShrineThreshold", new Vector3(-4.9f, 0.95f, 136.2f), Quaternion.Euler(0f, 150f, 0f), root.transform),
+                CreateMarker("GhostSpawnAnchor_ShrineThreshold", new Vector3(-7.2f, 0.95f, 136.2f), Quaternion.Euler(0f, 150f, 0f), root.transform),
                 CreateMarker("GhostSpawnAnchor_AnchaeInterior", new Vector3(-8.15f, 0.95f, 128.8f), Quaternion.Euler(0f, 180f, 0f), root.transform),
                 CreateMarker("GhostSpawnAnchor_BackStorehouse", new Vector3(3.4f, 0.95f, 116.8f), Quaternion.Euler(0f, -165f, 0f), root.transform),
                 CreateMarker("GhostSpawnAnchor_SarangchaeHall", new Vector3(7.2f, 0.95f, 125.6f), Quaternion.Euler(0f, -145f, 0f), root.transform),
@@ -583,7 +583,7 @@ namespace KHorrorGame.Editor
             SetObject(cargoDeposit, "audioCueBus", audioCueBus);
             CreateCube("ReturnBongoCargoPad_G", root.transform, new Vector3(0f, 0.32f, 3.38f), new Vector3(2.8f, 0.08f, 1.25f), Materials.Extraction).GetComponent<Collider>().enabled = false;
             CreateCube("ReturnBongoFrontBumper", root.transform, new Vector3(0f, 0.55f, -4.2f), new Vector3(3.7f, 0.32f, 0.18f), Materials.RustedMetal);
-            CreateCube("ReturnBongoRearBumper", root.transform, new Vector3(0f, 0.55f, 4.18f), new Vector3(3.7f, 0.32f, 0.18f), Materials.RustedMetal);
+            CreateCube("ReturnBongoRearBumper", root.transform, new Vector3(0f, 0.55f, 4.18f), new Vector3(3.7f, 0.32f, 0.18f), Materials.RustedMetal).GetComponent<Collider>().enabled = false;
 
             CreateCylinder("ReturnBongoWheel_FL", root.transform, new Vector3(-2.15f, 0.52f, -2.35f), new Vector3(0.42f, 0.22f, 0.42f), Materials.Tire, Quaternion.Euler(0f, 0f, 90f));
             CreateCylinder("ReturnBongoWheel_FR", root.transform, new Vector3(2.15f, 0.52f, -2.35f), new Vector3(0.42f, 0.22f, 0.42f), Materials.Tire, Quaternion.Euler(0f, 0f, 90f));
@@ -780,6 +780,7 @@ namespace KHorrorGame.Editor
             SetObject(portal, "outsideSpawn", gateOutsideSpawn);
             SetObject(portal, "audioCueBus", audioCueBus);
             SetFloat(portal, "gatePlaneZ", 54f);
+            SetFloat(portal, "cooldownSeconds", 0.08f);
             SetString(portal, "enterLabel", "대문 안으로 들어가기 [E]");
             SetString(portal, "exitLabel", "대문 밖으로 나가기 [E]");
 
@@ -1177,10 +1178,10 @@ namespace KHorrorGame.Editor
             CreateCube("RearRouteScreen_ThirdTurn", parent, new Vector3(2.2f, 1.45f, 125.8f), new Vector3(14.2f, 2.9f, 0.34f), Materials.StoneWall);
             CreateRearRouteHanokAtmosphere(parent);
 
-            CreateCube("JonggaStorehouseFoundation", parent, new Vector3(5.2f, 0.18f, 103.6f), new Vector3(4.8f, 0.36f, 5.2f), Materials.Stone);
-            CreateCube("JonggaStorehouseFloor", parent, new Vector3(5.2f, 0.5f, 103.6f), new Vector3(4.4f, 0.26f, 4.8f), Materials.Wood);
-            CreateCube("JonggaStorehouseBackWall", parent, new Vector3(5.2f, 1.7f, 106.1f), new Vector3(4.4f, 2.6f, 0.28f), Materials.Plaster);
-            CreateCube("JonggaStorehouseRoof", parent, new Vector3(5.2f, 3.1f, 103.6f), new Vector3(5.2f, 0.35f, 5.6f), Materials.Roof, Quaternion.Euler(0f, 0f, -4f));
+            CreateCube("JonggaStorehouseFoundation", parent, new Vector3(8.0f, 0.18f, 103.6f), new Vector3(4.8f, 0.36f, 5.2f), Materials.Stone);
+            CreateCube("JonggaStorehouseFloor", parent, new Vector3(8.0f, 0.5f, 103.6f), new Vector3(4.4f, 0.26f, 4.8f), Materials.Wood);
+            CreateCube("JonggaStorehouseBackWall", parent, new Vector3(8.0f, 1.7f, 106.1f), new Vector3(4.4f, 2.6f, 0.28f), Materials.Plaster);
+            CreateCube("JonggaStorehouseRoof", parent, new Vector3(8.0f, 3.1f, 103.6f), new Vector3(5.2f, 0.35f, 5.6f), Materials.Roof, Quaternion.Euler(0f, 0f, -4f));
 
             CreateCube("AncestralSideRoomFoundation", parent, new Vector3(-6.3f, 0.18f, 116.4f), new Vector3(4.6f, 0.36f, 5.8f), Materials.Stone);
             CreateCube("AncestralSideRoomFloor", parent, new Vector3(-6.3f, 0.5f, 116.4f), new Vector3(4.2f, 0.26f, 5.4f), Materials.Wood);
@@ -1256,6 +1257,9 @@ namespace KHorrorGame.Editor
         {
             CreateCube("BackShrinePath", parent, new Vector3(ShrineX, 0f, ShrineZ - 8.5f), new Vector3(3.2f, 0.2f, 17f), Materials.Road);
             CreateShrineRouteBoundaries(parent);
+            CreateCube("ShrineEntryStep_Low", parent, new Vector3(ShrineX, 0.12f, ShrineZ - 3.35f), new Vector3(4.2f, 0.16f, 0.75f), Materials.Stone);
+            CreateCube("ShrineEntryStep_Middle", parent, new Vector3(ShrineX, 0.25f, ShrineZ - 2.9f), new Vector3(4.05f, 0.16f, 0.75f), Materials.Stone);
+            CreateCube("ShrineEntryStep_High", parent, new Vector3(ShrineX, 0.42f, ShrineZ - 2.45f), new Vector3(3.9f, 0.16f, 0.75f), Materials.Stone);
             CreateCube("ShrineFoundation", parent, new Vector3(ShrineX, 0.2f, ShrineZ), new Vector3(5.8f, 0.35f, 4.8f), Materials.Stone);
             CreateCube("ShrineFloor", parent, new Vector3(ShrineX, 0.55f, ShrineZ), new Vector3(5.5f, 0.25f, 4.5f), Materials.Wood);
             CreateCube("ShrineBackWall", parent, new Vector3(ShrineX, 1.8f, ShrineZ + 2.2f), new Vector3(5.5f, 3.2f, 0.3f), Materials.DarkWood);
