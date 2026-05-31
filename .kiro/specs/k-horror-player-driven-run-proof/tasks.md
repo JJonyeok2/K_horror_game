@@ -18,13 +18,14 @@
   - 검증: 타깃 PlayMode `PlayerDrivenRouteReachesGateAndShrineCheckpoints` 1/1 pass, 전체 PlayMode 6/6 pass, 전체 EditMode 160/160 pass, `git diff --check` pass.
   - _Requirements: 1.2, 2.3, 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2, 5.4, 5.5_
 
-- [ ] Task 3. player-driven 위협/피격/화물/정산 루프 증명
+- [x] Task 3. player-driven 위협/피격/화물/정산 루프 증명
   - 신당 최고 가치 아이템 획득 후 HUD 원한 단계가 최고 단계로 갱신되는지 검증한다.
   - grace 종료 후 복수 귀신이 실제 씬에서 활성화되고 renderer/collider/audio occlusion이 연결되는지 검증한다.
   - 플레이어가 귀신 공격 범위에 들어갔을 때 체력 감소 또는 피격 피드백이 발생하는지 검증한다.
   - 화물을 든 상태에서 귀환 봉고 적재 구역으로 이동해 `G` 입력 경로로 적재하고 손 오브젝트가 사라지는지 검증한다.
   - 허브 복귀 후 단말기 정산으로 쿼터/획득액/HUD 피드백이 갱신되는지 검증한다.
   - 대상 PlayMode 테스트, 전체 PlayMode, 전체 EditMode를 실행하고 커밋/푸시한다.
+  - 검증: 대상 PlayMode `PlayerDrivenThreatCargoAndSettlementLoop` pass, 전체 PlayMode 7/7 pass, 30초 제한 대응 분할 EditMode 16개 클래스 pass, `git diff --check` pass.
   - _Requirements: 2.4, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.4, 5.5_
 
 - [ ] Task 4. 1인칭 HUD 스크린샷과 player-driven run 리포트 생성
