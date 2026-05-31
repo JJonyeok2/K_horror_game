@@ -64,7 +64,7 @@ namespace KHorrorGame.Migration
                 resentmentStage * 31));
 
             ApplyDecision(decision);
-            EnsureInteriorGhostAtMaximumThreat(canSpawnThreats, resentmentStage, currentMap);
+            ReinforceMaximumThreatPool(canSpawnThreats, resentmentStage, currentMap, playerTerritory);
             return decision;
         }
 
@@ -149,6 +149,7 @@ namespace KHorrorGame.Migration
             actor.gameObject.SetActive(true);
             actor.Configure(enemyKind, profile, playerTarget, homeTerritory, spawnAnchor.position);
             actor.SetAutomaticTick(false);
+            EnsureThreatPresenceCollider(actor, enemyKind);
             if (controller != null)
             {
                 controller.Configure(actor, playerTarget, homeTerritory, spawnAnchor.position);
@@ -156,25 +157,68 @@ namespace KHorrorGame.Migration
             }
         }
 
-        private void EnsureInteriorGhostAtMaximumThreat(bool canSpawnThreats, int resentmentStage, GameMapId currentMap)
+        private void ReinforceMaximumThreatPool(
+            bool canSpawnThreats,
+            int resentmentStage,
+            GameMapId currentMap,
+            TerritoryKind playerTerritory)
         {
             if (!canSpawnThreats
                 || currentMap != GameMapId.JonggaEstate
-                || resentmentStage < ThreatStageProfile.MaxStage
-                || CountActive(GetGhostActors()) > 0)
+                || resentmentStage < ThreatStageProfile.MaxStage)
             {
                 return;
             }
 
-            if (ActivateNextActor(
-                GetGhostActors(),
-                GetGhostSpawnAnchors(),
-                ghostSpawnAnchor,
-                EnemyKind.Ghost,
-                TerritoryKind.EstateInterior,
-                ThreatStageProfile.ForStage(resentmentStage)))
+            var profile = ThreatStageProfile.ForStage(resentmentStage);
+            var activatedGhost = false;
+            var activatedDokkaebi = false;
+
+            if (playerTerritory == TerritoryKind.EstateInterior)
+            {
+                activatedGhost = ActivateActorsUntilBudget(
+                    GetGhostActors(),
+                    GetGhostSpawnAnchors(),
+                    ghostSpawnAnchor,
+                    EnemyKind.Ghost,
+                    TerritoryKind.EstateInterior,
+                    profile);
+            }
+            else if (playerTerritory == TerritoryKind.ForestApproach)
+            {
+                if (CountActive(GetGhostActors()) == 0 && CountActiveThreats() < profile.MaxActiveThreats)
+                {
+                    activatedGhost = ActivateNextActor(
+                        GetGhostActors(),
+                        GetGhostSpawnAnchors(),
+                        ghostSpawnAnchor,
+                        EnemyKind.Ghost,
+                        TerritoryKind.EstateInterior,
+                        profile);
+                }
+
+                activatedDokkaebi = ActivateActorsUntilBudget(
+                    GetDokkaebiActors(),
+                    GetDokkaebiSpawnAnchors(),
+                    dokkaebiSpawnAnchor,
+                    EnemyKind.Dokkaebi,
+                    TerritoryKind.ForestApproach,
+                    profile);
+            }
+
+            if (activatedGhost)
             {
                 RequestAudioCue(KoreanHorrorAudioCueBus.GhostNearby);
+            }
+
+            if (activatedDokkaebi)
+            {
+                RequestAudioCue(KoreanHorrorAudioCueBus.DokkaebiCue);
+            }
+
+            if (activatedGhost || activatedDokkaebi)
+            {
+                SetCueVisible(true);
             }
         }
 
@@ -304,6 +348,11 @@ namespace KHorrorGame.Migration
             return active;
         }
 
+        private int CountActiveThreats()
+        {
+            return CountActive(GetGhostActors()) + CountActive(GetDokkaebiActors());
+        }
+
         private static void HideActor(EnemyBrain actor)
         {
             if (actor != null)
@@ -347,6 +396,33 @@ namespace KHorrorGame.Migration
             }
 
             return false;
+        }
+
+        private bool ActivateActorsUntilBudget(
+            EnemyBrain[] actors,
+            Transform[] anchors,
+            Transform fallbackAnchor,
+            EnemyKind enemyKind,
+            TerritoryKind homeTerritory,
+            ThreatStageProfile profile)
+        {
+            var activatedAny = false;
+            while (CountActiveThreats() < profile.MaxActiveThreats)
+            {
+                var activeBefore = CountActive(actors);
+                if (!ActivateNextActor(actors, anchors, fallbackAnchor, enemyKind, homeTerritory, profile))
+                {
+                    break;
+                }
+
+                activatedAny = true;
+                if (CountActive(actors) <= activeBefore)
+                {
+                    break;
+                }
+            }
+
+            return activatedAny;
         }
 
         private static Transform SelectAnchor(Transform[] anchors, Transform fallbackAnchor, int actorIndex)
@@ -419,6 +495,31 @@ namespace KHorrorGame.Migration
             }
 
             return controller;
+        }
+
+        private static void EnsureThreatPresenceCollider(EnemyBrain actor, EnemyKind enemyKind)
+        {
+            if (actor == null)
+            {
+                return;
+            }
+
+            var existingEnabledCollider = actor.GetComponentsInChildren<Collider>(true);
+            foreach (var collider in existingEnabledCollider)
+            {
+                if (collider != null && collider.enabled)
+                {
+                    return;
+                }
+            }
+
+            var capsule = actor.gameObject.AddComponent<CapsuleCollider>();
+            capsule.isTrigger = true;
+            capsule.center = enemyKind == EnemyKind.Dokkaebi
+                ? new Vector3(0f, 0.9f, 0f)
+                : new Vector3(0f, 1.0f, 0f);
+            capsule.height = enemyKind == EnemyKind.Dokkaebi ? 1.9f : 2.05f;
+            capsule.radius = enemyKind == EnemyKind.Dokkaebi ? 0.48f : 0.42f;
         }
     }
 }
