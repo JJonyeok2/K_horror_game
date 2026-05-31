@@ -105,6 +105,47 @@ namespace KHorrorGame.Migration.Tests
             }
         }
 
+        [Test]
+        public void HudStatusShowsContractDayAndWarningRunTimer()
+        {
+            var root = new GameObject("HudContractFixture");
+
+            try
+            {
+                var playerObject = new GameObject("HudPlayer");
+                playerObject.transform.SetParent(root.transform, false);
+                playerObject.AddComponent<CharacterController>();
+                var player = playerObject.AddComponent<UnityPlayerController>();
+                InvokePrivate(player, "Awake");
+
+                var gameLoop = root.AddComponent<GameLoopController>();
+                SetPrivateField(gameLoop, "player", player);
+                SetPrivateField(gameLoop, "estateRunSeconds", 120f);
+                SetPrivateField(gameLoop, "runWarningThresholdSeconds", 45f);
+                InvokePrivate(gameLoop, "Awake");
+                Assert.IsTrue(gameLoop.OperateBongoTerminal());
+                gameLoop.State.CompleteBongoTravel();
+                gameLoop.TickContractRunForTest(80f);
+
+                var hud = root.AddComponent<HudPresenter>();
+                var statusText = CreateText("Status", root.transform);
+                SetPrivateField(hud, "gameLoop", gameLoop);
+                SetPrivateField(hud, "player", player);
+                SetPrivateField(hud, "statusText", statusText);
+
+                InvokePrivate(hud, "Refresh");
+
+                StringAssert.Contains("Day 1", statusText.text);
+                StringAssert.Contains("Days left 3", statusText.text);
+                StringAssert.Contains("Run 00:40", statusText.text);
+                StringAssert.Contains("WARNING", statusText.text);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
         private static Text CreateText(string name, Transform parent)
         {
             var textObject = new GameObject(name);

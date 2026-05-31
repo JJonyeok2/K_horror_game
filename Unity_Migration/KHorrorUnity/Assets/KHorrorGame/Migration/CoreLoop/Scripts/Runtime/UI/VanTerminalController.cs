@@ -161,11 +161,16 @@ namespace KHorrorGame.Migration
             var recovered = gameLoop.Quota.RecoveredValue;
             var required = gameLoop.Quota.RequiredValue;
             var remaining = Mathf.Max(required - recovered - loadedValue, 0);
+            var shortfall = Mathf.Max(required - recovered, 0);
 
             return "SYSTEM: K-BONGO CARGO TERMINAL\n" +
+                   "DAY: " + gameLoop.Contract.CurrentDay + "\n" +
+                   "DAYS LEFT: " + gameLoop.Contract.DaysRemaining + "\n" +
+                   "RUN TIMER: " + gameLoop.ContractRunTimerText() + "\n" +
                    "CARGO VALUE: " + loadedValue + "\n" +
                    "CARGO COUNT: " + gameLoop.LoadedCargoCount + "\n" +
                    "QUOTA: " + recovered + " / " + required + "\n" +
+                   "QUOTA SHORT: " + shortfall + "\n" +
                    "REMAINING: " + remaining + "\n" +
                    "ACTION: " + gameLoop.TerminalActionText();
         }
@@ -179,6 +184,11 @@ namespace KHorrorGame.Migration
 
             var feedback = gameLoop.FeedbackMessage ?? string.Empty;
             if (feedback.StartsWith("Settled", System.StringComparison.OrdinalIgnoreCase))
+            {
+                return VanTerminalVisualState.Success;
+            }
+
+            if (feedback.StartsWith("Quota cleared", System.StringComparison.OrdinalIgnoreCase))
             {
                 return VanTerminalVisualState.Success;
             }

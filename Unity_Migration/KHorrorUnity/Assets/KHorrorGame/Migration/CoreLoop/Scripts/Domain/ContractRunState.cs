@@ -125,8 +125,13 @@ namespace KHorrorGame.Migration
             return ContractDayCloseResult.ContractFailed;
         }
 
-        private void SyncQuota(QuotaTracker quota)
+        public void SyncQuota(QuotaTracker quota)
         {
+            if (quota == null)
+            {
+                throw new ArgumentNullException(nameof(quota));
+            }
+
             RequiredQuotaValue = quota.RequiredValue;
             RecoveredQuotaValue = quota.RecoveredValue;
             ShortfallValue = quota.RemainingValue;

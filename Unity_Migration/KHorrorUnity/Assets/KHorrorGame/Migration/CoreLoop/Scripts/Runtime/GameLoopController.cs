@@ -23,6 +23,9 @@ namespace KHorrorGame.Migration
 
         [Header("Run Rules")]
         [SerializeField] private int startingQuotaValue = 800;
+        [SerializeField] private int contractDays = 3;
+        [SerializeField] private float estateRunSeconds = 480f;
+        [SerializeField] private float runWarningThresholdSeconds = 60f;
         [SerializeField] private float travelSeconds = BongoRunStateMachine.DefaultTravelSeconds;
         [SerializeField] private float feedbackSeconds = 2f;
 
@@ -36,6 +39,7 @@ namespace KHorrorGame.Migration
 
         public BongoRunStateMachine State { get; private set; }
         public ThreatSpawnGate ThreatGate { get; private set; }
+        public ContractRunState Contract { get; private set; }
         public string FeedbackMessage { get; private set; } = string.Empty;
 
         public Inventory PlayerInventory => player != null ? player.Inventory : fallbackInventory;
@@ -60,6 +64,8 @@ namespace KHorrorGame.Migration
                 new QuotaTracker(startingQuotaValue),
                 new ResentmentTracker(),
                 travelSeconds);
+            Contract = new ContractRunState(startingQuotaValue, contractDays, runWarningThresholdSeconds);
+            Contract.SyncQuota(State.Quota);
             EnsureCargoHoldReferences();
 
             State.TravelStarted += OnTravelStarted;
@@ -77,6 +83,7 @@ namespace KHorrorGame.Migration
         private void Update()
         {
             State.TickTravel(Time.deltaTime);
+            TickContractRun(Time.deltaTime);
             ThreatGate.Tick(Time.deltaTime);
             TickFeedback(Time.deltaTime);
         }
@@ -90,9 +97,21 @@ namespace KHorrorGame.Migration
                 return settled;
             }
 
+            if (CanCloseClearedContract())
+            {
+                var closed = CloseClearedContractDay();
+                RequestAudioCue(closed ? KoreanHorrorAudioCueBus.TerminalAccepted : KoreanHorrorAudioCueBus.TerminalDenied);
+                return closed;
+            }
+
             var operated = State.OperateBongoTerminal();
             RequestAudioCue(operated ? KoreanHorrorAudioCueBus.TerminalAccepted : KoreanHorrorAudioCueBus.TerminalDenied);
             return operated;
+        }
+
+        public void TickContractRunForTest(float deltaSeconds)
+        {
+            TickContractRun(deltaSeconds);
         }
 
         public bool ExtractPlayerInventory()
@@ -162,6 +181,11 @@ namespace KHorrorGame.Migration
                 return "[E]\nSettle Cargo";
             }
 
+            if (CanCloseClearedContract())
+            {
+                return "[E]\nClose Day";
+            }
+
             return State.TerminalScreenText();
         }
 
@@ -177,6 +201,11 @@ namespace KHorrorGame.Migration
                 return "Settle loaded cargo";
             }
 
+            if (CanCloseClearedContract())
+            {
+                return "Close contract day";
+            }
+
             return State.TerminalActionText();
         }
 
@@ -188,10 +217,35 @@ namespace KHorrorGame.Migration
             }
 
             return string.Format("Action: {0}\n", TerminalActionText()) +
+                   string.Format("Day: {0}\n", Contract.CurrentDay) +
+                   string.Format("Days left: {0}\n", Contract.DaysRemaining) +
+                   string.Format("Run timer: {0}\n", ContractRunTimerText()) +
                    string.Format("Quota: {0} / {1}\n", Quota.RecoveredValue, Quota.RequiredValue) +
+                   string.Format("Quota short: {0}\n", Quota.RemainingValue) +
                    string.Format("Loaded cargo: {0}\n", LoadedCargoValue) +
                    string.Format("Cargo count: {0}\n", LoadedCargoCount) +
                    State.CurrentMapLabel();
+        }
+
+        public string ContractRunTimerText()
+        {
+            if (Contract == null)
+            {
+                return "SAFE";
+            }
+
+            if (Contract.IsTimedOut)
+            {
+                return "00:00 TIMEOUT";
+            }
+
+            if (!Contract.IsRunTimerActive)
+            {
+                return "SAFE";
+            }
+
+            var label = FormatRunSeconds(Contract.RunSecondsRemaining);
+            return Contract.IsWarning ? label + " WARNING" : label;
         }
 
         private int ResentmentGainFor(ArtifactDefinition definition)
@@ -221,6 +275,12 @@ namespace KHorrorGame.Migration
             if (args.Destination == GameMapId.BongoHub)
             {
                 TransferEstateCargoToHub();
+                Contract.EndRun(ContractRunResult.Returned);
+            }
+
+            if (args.Destination == GameMapId.JonggaEstate)
+            {
+                Contract.StartEstateRun(estateRunSeconds);
             }
 
             MovePlayerTo(args.Destination);
@@ -264,7 +324,32 @@ namespace KHorrorGame.Migration
             }
 
             Quota.AddRecoveredValue(settledValue);
+            Contract.SyncQuota(Quota);
             ShowSettlementFeedback(settledValue);
+            NotifyStateChanged();
+            return true;
+        }
+
+        private bool CanCloseClearedContract()
+        {
+            return State != null
+                   && Contract != null
+                   && !State.IsTraveling
+                   && State.CurrentMap == GameMapId.BongoHub
+                   && LoadedCargoValue <= 0
+                   && Quota.IsQuotaMet();
+        }
+
+        private bool CloseClearedContractDay()
+        {
+            var result = Contract.CloseDay(Quota);
+            if (result != ContractDayCloseResult.QuotaCleared)
+            {
+                ShowFeedback(string.Format("Quota short: {0}", Contract.ShortfallValue));
+                return false;
+            }
+
+            ShowFeedback(string.Format("Quota cleared // Next quota: {0}", Quota.RequiredValue));
             NotifyStateChanged();
             return true;
         }
@@ -366,7 +451,41 @@ namespace KHorrorGame.Migration
 
         private void ShowSettlementFeedback(int value)
         {
-            ShowFeedback(string.Format("Settled +{0}", value));
+            if (Quota.IsQuotaMet())
+            {
+                ShowFeedback(string.Format("Settled +{0} // Quota cleared", value));
+                return;
+            }
+
+            ShowFeedback(string.Format("Settled +{0} // Quota short: {1}", value, Quota.RemainingValue));
+        }
+
+        private void TickContractRun(float deltaSeconds)
+        {
+            if (Contract == null)
+            {
+                return;
+            }
+
+            var wasWarning = Contract.IsWarning;
+            var previousResult = Contract.LastRunResult;
+            var result = Contract.TickRun(deltaSeconds);
+            if (result == ContractRunResult.Timeout && previousResult != ContractRunResult.Timeout)
+            {
+                ShowFeedback("Run time expired // Threat escalating");
+                return;
+            }
+
+            if (Contract.IsWarning != wasWarning)
+            {
+                NotifyStateChanged();
+            }
+        }
+
+        private static string FormatRunSeconds(float seconds)
+        {
+            var totalSeconds = Mathf.Max(0, Mathf.CeilToInt(seconds));
+            return string.Format("{0:00}:{1:00}", totalSeconds / 60, totalSeconds % 60);
         }
 
         private void MovePlayerTo(GameMapId mapId)

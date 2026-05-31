@@ -61,6 +61,8 @@ namespace KHorrorGame.Migration
                     return "봉고차로 복귀";
                 case "Return to the van hub":
                     return "봉고차 허브로 복귀";
+                case "Close contract day":
+                    return "계약 마감";
                 case "Traveling":
                     return "이동 중";
                 case "Idle":

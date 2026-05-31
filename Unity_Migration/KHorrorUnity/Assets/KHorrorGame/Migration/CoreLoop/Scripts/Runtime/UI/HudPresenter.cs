@@ -44,6 +44,9 @@ namespace KHorrorGame.Migration
                 statusText.text =
                     $"Weight {player.Inventory.TotalWeight():0.0}/{player.Inventory.MaxWeight:0.0}\n" +
                     $"Resentment {gameLoop.Resentment.Stage()}\n" +
+                    $"Day {gameLoop.Contract.CurrentDay}\n" +
+                    $"Days left {gameLoop.Contract.DaysRemaining}\n" +
+                    $"Run {gameLoop.ContractRunTimerText()}\n" +
                     $"Quota {gameLoop.Quota.RecoveredValue}/{gameLoop.Quota.RequiredValue}\n" +
                     $"Stamina {Mathf.RoundToInt(player.StaminaRatio * 100f)}%\n" +
                     player.Inventory.HandStatus();

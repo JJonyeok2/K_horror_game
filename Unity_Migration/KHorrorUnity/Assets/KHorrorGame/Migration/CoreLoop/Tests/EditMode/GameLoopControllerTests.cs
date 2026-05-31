@@ -109,6 +109,113 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
+        public void EstateArrivalStartsContractRunTimerAndHubReturnStopsIt()
+        {
+            var fixture = new GameObject("GameLoopControllerFixture");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                SetPrivateField(controller, "estateRunSeconds", 120f);
+                SetPrivateField(controller, "runWarningThresholdSeconds", 45f);
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+
+                Assert.IsTrue(controller.OperateBongoTerminal());
+                controller.State.CompleteBongoTravel();
+
+                Assert.AreEqual(GameMapId.JonggaEstate, controller.State.CurrentMap);
+                Assert.IsTrue(controller.Contract.IsRunTimerActive);
+                Assert.AreEqual(120f, controller.Contract.RunSecondsRemaining);
+
+                controller.TickContractRunForTest(80f);
+
+                Assert.IsTrue(controller.Contract.IsWarning);
+                Assert.AreEqual(40f, controller.Contract.RunSecondsRemaining);
+
+                Assert.IsTrue(controller.ReturnToBongoHub());
+                controller.State.CompleteBongoTravel();
+
+                Assert.AreEqual(GameMapId.BongoHub, controller.State.CurrentMap);
+                Assert.IsFalse(controller.Contract.IsRunTimerActive);
+                Assert.AreEqual(ContractRunResult.Returned, controller.Contract.LastRunResult);
+            }
+            finally
+            {
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
+        [Test]
+        public void SettlementSynchronizesContractQuotaAndShortfallFeedback()
+        {
+            var fixture = new GameObject("GameLoopControllerFixture");
+            var holdObject = new GameObject("HubCargoHoldFixture");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                var hold = holdObject.AddComponent<VanCargoHold>();
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Shrine tablet", 760, 6f, 5), out _));
+
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+                SetPrivateField(controller, "hubCargoHold", hold);
+
+                Assert.IsTrue(controller.OperateBongoTerminal());
+
+                Assert.AreEqual(760, controller.Quota.RecoveredValue);
+                Assert.AreEqual(760, controller.Contract.RecoveredQuotaValue);
+                Assert.AreEqual(40, controller.Contract.ShortfallValue);
+                StringAssert.Contains("Quota short: 40", controller.FeedbackMessage);
+
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Brass bell", 50, 1f, 1), out _));
+                Assert.IsTrue(controller.OperateBongoTerminal());
+
+                Assert.AreEqual(810, controller.Quota.RecoveredValue);
+                Assert.AreEqual(0, controller.Contract.ShortfallValue);
+                StringAssert.Contains("Quota cleared", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(holdObject);
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
+        [Test]
+        public void ClearedQuotaTerminalActionClosesContractBeforeDeparting()
+        {
+            var fixture = new GameObject("GameLoopControllerFixture");
+
+            try
+            {
+                var controller = fixture.AddComponent<GameLoopController>();
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+
+                controller.Quota.AddRecoveredValue(830);
+                controller.Contract.SyncQuota(controller.Quota);
+
+                Assert.AreEqual("Close contract day", controller.TerminalActionText());
+                Assert.IsTrue(controller.OperateBongoTerminal());
+
+                Assert.AreEqual(GameMapId.BongoHub, controller.State.CurrentMap);
+                Assert.AreEqual(0, controller.Quota.RecoveredValue);
+                Assert.Greater(controller.Quota.RequiredValue, 800);
+                Assert.AreEqual(1, controller.Contract.CompletedContracts);
+                StringAssert.Contains("Next quota", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
+        [Test]
         public void SettlementStationSettlesPhysicalCargoFromLoadedHold()
         {
             var fixture = new GameObject("SettlementStationFixture");

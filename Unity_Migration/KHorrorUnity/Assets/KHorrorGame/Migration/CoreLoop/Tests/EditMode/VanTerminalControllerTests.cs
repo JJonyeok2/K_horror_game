@@ -32,6 +32,33 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
+        public void TerminalPanelShowsContractDeadlineRunTimerAndShortfall()
+        {
+            var fixture = new TerminalFixture();
+
+            try
+            {
+                Assert.IsTrue(fixture.CargoHold.TryStore(new ArtifactDefinition("Shrine tablet", 760, 6f, 5), out _));
+                Assert.IsTrue(fixture.GameLoop.OperateBongoTerminal());
+                Assert.IsTrue(fixture.GameLoop.OperateBongoTerminal());
+                fixture.GameLoop.State.CompleteBongoTravel();
+                fixture.GameLoop.TickContractRunForTest(80f);
+
+                fixture.Terminal.ManualRefresh(true);
+                fixture.Terminal.ManualTick(20f);
+
+                StringAssert.Contains("DAY: 1", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("DAYS LEFT: 3", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("RUN TIMER: 00:40 WARNING", fixture.Terminal.VisibleBodyText);
+                StringAssert.Contains("QUOTA SHORT: 40", fixture.Terminal.VisibleBodyText);
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
         public void TerminalPanelShowsDepartTravelAndReturnActionStates()
         {
             var fixture = new TerminalFixture();
@@ -81,7 +108,7 @@ namespace KHorrorGame.Migration.Tests
                 fixture.Terminal.ManualTick(0.25f);
                 var partialText = fixture.Terminal.VisibleBodyText;
 
-                fixture.Terminal.ManualTick(40f);
+                fixture.Terminal.ManualTick(80f);
 
                 Assert.Less(partialText.Length, fixture.Terminal.TargetBodyText.Length);
                 Assert.AreEqual(fixture.Terminal.TargetBodyText, fixture.Terminal.VisibleBodyText);
@@ -227,6 +254,8 @@ namespace KHorrorGame.Migration.Tests
                 SetPrivateField(GameLoop, "player", Player);
                 SetPrivateField(GameLoop, "bongoHubRoot", hubRoot);
                 SetPrivateField(GameLoop, "hubCargoHold", CargoHold);
+                SetPrivateField(GameLoop, "estateRunSeconds", 120f);
+                SetPrivateField(GameLoop, "runWarningThresholdSeconds", 45f);
                 InvokePrivate(GameLoop, "Awake");
 
                 var terminalObject = new GameObject("VanTerminalController");
