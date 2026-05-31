@@ -178,10 +178,11 @@
   - Run these checks in batchmode before committing scene generation changes.
   - _Requirements: 2.4, 2.5, 4.6, 9.3_
 
-- [ ] 20. Add PlayMode smoke tests
+- [x] 20. Add PlayMode smoke tests
   - Test player interaction with terminal, gate, pickup, drop, extraction, and settlement.
   - Test enemy territory boundaries for ghost and dokkaebi.
   - Test route collision around the gate and main estate path.
+  - Verified with Task 20 RED/GREEN PlayMode tests and the full PlayMode suite (`2 total / 2 passed / 0 failed`).
   - _Requirements: 1.6, 2.1, 2.2, 3.2, 3.4, 9.1, 9.2_
 
 - [ ] 21. Regenerate and verify the Unity scene
