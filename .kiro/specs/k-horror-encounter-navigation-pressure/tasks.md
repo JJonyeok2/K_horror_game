@@ -20,7 +20,7 @@
   - 완료 증빙: RED 컴파일 실패 `EncounterPacingContext` 미구현 확인, `EncounterPacingDirectorTests` 5/5, `RuntimeThreatSpawnerPacingTests` 2/2, 전체 EditMode 212/212, 전체 PlayMode 8/8, `git diff --check`, 코드 커밋 `d35f22d`, push `origin/unity-conversion`.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 5.1, 5.2_
 
-- [ ] Task 3. 몬스터 route behavior RED/GREEN
+- [x] Task 3. 몬스터 route behavior RED/GREEN
   - `EnemyRouteIntentTests`, `GhostRouteIntentTests`, `DokkaebiRouteIntentTests`를 먼저 작성한다.
   - `EnemyRouteIntent`, `EnemyRouteIntentType`, `EnemyRoutePlanner`를 구현한다.
   - 귀신은 고택 내부 node 기준 stalk/intercept/blocked-by-seal intent를 산출하고, 도깨비는 숲 node 기준 lure/block intent를 산출한다.
@@ -28,6 +28,7 @@
   - 종이문 봉인/찢김 상태에 따른 intent 변화를 테스트한다.
   - 관련 EditMode 테스트와 `git diff --check`를 실행한다.
   - 코드 커밋/푸시 후 문서 체크 커밋/푸시를 분리한다.
+  - 완료 증빙: RED 컴파일 실패 `EnemyRouteIntent` 미구현 확인, `EnemyRouteIntentTests` 4/4, `EnemyRouteIntentIntegrationTests` 2/2, 전체 EditMode 218/218, 전체 PlayMode 8/8, `git diff --check`, 코드 커밋 `972c2be`, push `origin/unity-conversion`.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2_
 
 - [ ] Task 4. 내비게이션 위험 피드백과 증빙 생성
