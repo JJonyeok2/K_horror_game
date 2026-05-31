@@ -55,8 +55,8 @@ namespace KHorrorGame.EditorTools
                 "Timeout maximum threat escalation",
                 GameMapId.JonggaEstate,
                 new Vector3(-7.8f, 1f, 136.5f),
-                new Vector3(-10.4f, 2.6f, 133.2f),
-                new Vector3(-7.6f, 1.65f, 138.7f),
+                new Vector3(-8.0f, 2.2f, 134.8f),
+                new Vector3(-7.2f, 1.4f, 136.2f),
                 "RUN 00:00 TIMEOUT // THREAT 5",
                 ThreatStageProfile.MaxStage,
                 "00:00 TIMEOUT",
@@ -71,8 +71,8 @@ namespace KHorrorGame.EditorTools
                 "Player downed run failure",
                 GameMapId.JonggaEstate,
                 new Vector3(-8f, 1f, 138f),
-                new Vector3(-7.6f, 1.9f, 135.8f),
-                new Vector3(-8f, 0.85f, 138.8f),
+                new Vector3(-7.0f, 1.75f, 135.6f),
+                new Vector3(-7.9f, 0.9f, 137.5f),
                 "RUN FAILED // DROPPED HAND RELIC",
                 ThreatStageProfile.MaxStage,
                 "00:00 TIMEOUT",
@@ -231,6 +231,8 @@ namespace KHorrorGame.EditorTools
                     TerritoryKind.EstateInterior,
                     runTimedOut: true);
             }
+
+            DarkenActiveThreats();
         }
 
         private static void PrepareCargo()
@@ -274,8 +276,7 @@ namespace KHorrorGame.EditorTools
             var renderer = proxy.GetComponent<MeshRenderer>();
             if (renderer != null)
             {
-                var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                material.color = new Color(0.08f, 0.1f, 0.095f, 0.92f);
+                var material = CreateDarkThreatMaterial();
                 renderer.sharedMaterial = material;
             }
 
@@ -286,6 +287,48 @@ namespace KHorrorGame.EditorTools
             }
 
             return proxy;
+        }
+
+        private static void DarkenActiveThreats()
+        {
+            var material = CreateDarkThreatMaterial();
+            foreach (var enemy in Resources.FindObjectsOfTypeAll<EnemyBrain>())
+            {
+                if (enemy == null || EditorUtility.IsPersistent(enemy) || !enemy.gameObject.scene.IsValid())
+                {
+                    continue;
+                }
+
+                if (!enemy.gameObject.activeSelf)
+                {
+                    continue;
+                }
+
+                foreach (var renderer in enemy.GetComponentsInChildren<Renderer>(true))
+                {
+                    renderer.sharedMaterial = material;
+                }
+            }
+        }
+
+        private static Material CreateDarkThreatMaterial()
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit")
+                         ?? Shader.Find("Standard")
+                         ?? Shader.Find("Unlit/Color");
+            var material = new Material(shader);
+            var color = new Color(0.035f, 0.055f, 0.048f, 1f);
+            if (material.HasProperty("_BaseColor"))
+            {
+                material.SetColor("_BaseColor", color);
+            }
+
+            if (material.HasProperty("_Color"))
+            {
+                material.SetColor("_Color", color);
+            }
+
+            return material;
         }
 
         private static int CollectActiveThreatCount()
