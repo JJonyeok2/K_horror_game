@@ -192,6 +192,34 @@ namespace KHorrorGame.Migration
             NotifyStateChanged();
         }
 
+        public void RegisterPaperDoorSealed(string doorName, float remainingSeconds)
+        {
+            var label = string.IsNullOrWhiteSpace(doorName) ? "paper door" : doorName;
+            ShowFeedback(string.Format(
+                "{0} sealed // ghost blocked {1}s",
+                label,
+                Mathf.CeilToInt(Mathf.Max(remainingSeconds, 0f))));
+            RequestAudioCue(KoreanHorrorAudioCueBus.PaperDoorSealed);
+        }
+
+        public void RegisterPaperDoorTorn(string doorName)
+        {
+            var label = string.IsNullOrWhiteSpace(doorName) ? "paper door" : doorName;
+            if (State != null && State.Resentment != null)
+            {
+                var previousStage = State.Resentment.Stage();
+                State.Resentment.AddResentment(1, label + " torn");
+                if (State.Resentment.Stage() > previousStage)
+                {
+                    RequestAudioCue(KoreanHorrorAudioCueBus.ResentmentStageUp);
+                }
+            }
+
+            ShowFeedback(label + " torn // sightline open");
+            RequestAudioCue(KoreanHorrorAudioCueBus.PaperDoorTorn);
+            RequestAudioCue(KoreanHorrorAudioCueBus.ThreatWarningCue);
+        }
+
         public string TerminalScreenText()
         {
             if (State == null)

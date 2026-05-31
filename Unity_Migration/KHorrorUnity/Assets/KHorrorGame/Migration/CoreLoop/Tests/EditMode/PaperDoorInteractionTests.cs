@@ -10,6 +10,8 @@ namespace KHorrorGame.Migration.Tests
         private GameObject enemyObject;
         private GameObject targetObject;
         private GameObject doorObject;
+        private GameObject gameLoopObject;
+        private GameObject audioBusObject;
 
         [TearDown]
         public void TearDown()
@@ -18,6 +20,8 @@ namespace KHorrorGame.Migration.Tests
             DestroyImmediate(enemyObject);
             DestroyImmediate(targetObject);
             DestroyImmediate(doorObject);
+            DestroyImmediate(gameLoopObject);
+            DestroyImmediate(audioBusObject);
         }
 
         [Test]
@@ -57,6 +61,60 @@ namespace KHorrorGame.Migration.Tests
 
             Assert.AreEqual(PaperDoorState.Intact, door.State);
             Assert.IsTrue(door.BlocksLineOfSight);
+        }
+
+        [Test]
+        public void SealedDoorPromptShowsTimerAndGhostBlockState()
+        {
+            var door = CreateDoor(Vector3.zero);
+
+            door.SealForSeconds(8.4f);
+
+            Assert.AreEqual(PaperDoorState.Sealed, door.State);
+            Assert.Greater(door.SealRemainingSeconds, 8f);
+            StringAssert.Contains("sealed", door.InteractionLabel);
+            StringAssert.Contains("ghost blocked", door.InteractionLabel);
+            StringAssert.Contains("9s", door.InteractionLabel);
+        }
+
+        [Test]
+        public void PlayerUsesTalismanReportsSealFeedbackAndCue()
+        {
+            var player = CreatePlayer();
+            var loop = CreateGameLoop(player, out var bus);
+            Assert.IsTrue(player.TryCollectArtifact(new ArtifactDefinition(
+                "Door talisman",
+                0,
+                0.1f,
+                0,
+                new[] { PaperDoorInteraction.TalismanTag },
+                1)));
+            var door = CreateDoor(Vector3.zero);
+            SetPrivateField(door, "gameLoop", loop);
+
+            ((IInteractable)door).Interact(player);
+
+            Assert.AreEqual(PaperDoorState.Sealed, door.State);
+            StringAssert.Contains("sealed", loop.FeedbackMessage);
+            StringAssert.Contains("ghost blocked", loop.FeedbackMessage);
+            CollectionAssert.Contains(bus.CueHistory, KoreanHorrorAudioCueBus.PaperDoorSealed);
+        }
+
+        [Test]
+        public void PlayerTearingDoorRaisesThreatFeedbackCueAndResentment()
+        {
+            var player = CreatePlayer();
+            var loop = CreateGameLoop(player, out var bus);
+            var door = CreateDoor(Vector3.zero);
+            SetPrivateField(door, "gameLoop", loop);
+
+            ((IInteractable)door).Interact(player);
+
+            Assert.AreEqual(PaperDoorState.Torn, door.State);
+            StringAssert.Contains("sightline open", loop.FeedbackMessage);
+            Assert.Greater(loop.Resentment.CurrentValue, 0);
+            CollectionAssert.Contains(bus.CueHistory, KoreanHorrorAudioCueBus.PaperDoorTorn);
+            CollectionAssert.Contains(bus.CueHistory, KoreanHorrorAudioCueBus.ThreatWarningCue);
         }
 
         [Test]
@@ -147,6 +205,27 @@ namespace KHorrorGame.Migration.Tests
             doorObject.transform.position = position;
             doorObject.transform.localScale = new Vector3(0.18f, 2.2f, 3f);
             return doorObject.AddComponent<PaperDoorInteraction>();
+        }
+
+        private GameLoopController CreateGameLoop(UnityPlayerController player, out KoreanHorrorAudioCueBus bus)
+        {
+            audioBusObject = new GameObject("PaperDoorAudioBus");
+            audioBusObject.AddComponent<AudioSource>();
+            bus = audioBusObject.AddComponent<KoreanHorrorAudioCueBus>();
+
+            gameLoopObject = new GameObject("PaperDoorGameLoop");
+            var loop = gameLoopObject.AddComponent<GameLoopController>();
+            SetPrivateField(loop, "player", player);
+            SetPrivateField(loop, "audioCueBus", bus);
+            InvokePrivate(loop, "Awake");
+            return loop;
+        }
+
+        private static void SetPrivateField(object target, string fieldName, object value)
+        {
+            target.GetType()
+                .GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(target, value);
         }
 
         private static void InvokePrivate(object target, string methodName)
