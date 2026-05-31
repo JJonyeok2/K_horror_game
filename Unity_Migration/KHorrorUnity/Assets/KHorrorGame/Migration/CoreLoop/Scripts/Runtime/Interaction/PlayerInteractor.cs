@@ -61,6 +61,18 @@ namespace KHorrorGame.Migration
             RefreshTarget();
         }
 
+        public bool ManualInteractCurrentTargetForTest()
+        {
+            RefreshTarget();
+            if (currentTarget == null || !currentTargetCanInteract)
+            {
+                return false;
+            }
+
+            currentTarget.Interact(actor);
+            return true;
+        }
+
         private void RefreshTarget()
         {
             currentTarget = null;

@@ -69,14 +69,54 @@ namespace KHorrorGame.Migration.PlayModeTests
             yield return DriveRearCompoundRoute();
         }
 
+        public IEnumerator DriveFromShrineToReturnBongo(VanCargoDepositZone depositZone)
+        {
+            Assert.IsNotNull(depositZone, "Return bongo deposit zone should exist before driving back.");
+
+            yield return DriveTo("shrine route exit", new Vector3(-8f, 0f, 137.2f), 1.2f, 160);
+            yield return DriveRearCompoundRouteReverse();
+            yield return DriveNamedRoute("main house interior route reverse", "MainHouseInteriorRouteWaypoint_", 0.35f, 160, true);
+            yield return DriveNamedRoute("courtyard main route reverse", "CourtyardMainRouteWaypoint_", 0.35f, 130, true);
+            yield return DriveTo("front gate inside prompt", new Vector3(0f, 0f, 58.8f), 0.55f, 80);
+
+            for (var i = 0; i < 120 && !GatePortal.CanInteract(Player); i++)
+            {
+                yield return null;
+            }
+
+            Assert.IsTrue(
+                GatePortal.CanInteract(Player),
+                "Front gate should be interactable from the estate side when returning. " + DescribeGatePortalState());
+            GatePortal.Interact(Player);
+            yield return null;
+
+            Assert.Less(Player.transform.position.z, 54f, "Gate exit should move the player outside the estate.");
+            yield return DriveNamedRoute("forest switchback route reverse", "ForestRouteWaypoint_", 0.08f, 180, true);
+            yield return DriveTo("return bongo cargo bay", depositZone.transform.position, 0.9f, 140);
+        }
+
+        public IEnumerator DriveToWorldPoint(string checkpointName, Vector3 target, float stopDistance, int maxSteps)
+        {
+            yield return DriveTo(checkpointName, target, stopDistance, maxSteps);
+        }
+
         private IEnumerator DriveNamedRoute(string routeName, string prefix, float stopDistance, int maxStepsPerWaypoint)
+        {
+            yield return DriveNamedRoute(routeName, prefix, stopDistance, maxStepsPerWaypoint, false);
+        }
+
+        private IEnumerator DriveNamedRoute(string routeName, string prefix, float stopDistance, int maxStepsPerWaypoint, bool reverse)
         {
             var route = FindRoute(prefix);
             Assert.Greater(route.Count, 0, routeName + " should have route waypoints in the scene.");
+            if (reverse)
+            {
+                route.Reverse();
+            }
 
             foreach (var waypoint in route)
             {
-                if (passedCheckpoints.Count == 0 && FlatDistance(Player.transform.position, waypoint.position) <= 0.75f)
+                if (FlatDistance(Player.transform.position, waypoint.position) <= 0.75f)
                 {
                     MarkCheckpoint(routeName + " / " + waypoint.name);
                     continue;
@@ -86,9 +126,28 @@ namespace KHorrorGame.Migration.PlayModeTests
             }
         }
 
+        private IEnumerator DriveRearCompoundRouteReverse()
+        {
+            var route = RearCompoundRoute();
+            for (var i = route.Length - 1; i >= 0; i--)
+            {
+                yield return DriveTo("rear compound return route " + i, route[i], 1.05f, 220);
+            }
+        }
+
         private IEnumerator DriveRearCompoundRoute()
         {
-            var route = new[]
+            var route = RearCompoundRoute();
+
+            for (var i = 0; i < route.Length; i++)
+            {
+                yield return DriveTo("rear compound route " + i, route[i], 1.05f, 220);
+            }
+        }
+
+        private static Vector3[] RearCompoundRoute()
+        {
+            return new[]
             {
                 new Vector3(-8.9f, 0f, 96.2f),
                 new Vector3(-8.9f, 0f, 104.9f),
@@ -97,11 +156,6 @@ namespace KHorrorGame.Migration.PlayModeTests
                 new Vector3(-8.0f, 0f, 123.6f),
                 new Vector3(-8.0f, 0f, 137.2f),
             };
-
-            for (var i = 0; i < route.Length; i++)
-            {
-                yield return DriveTo("rear compound route " + i, route[i], 1.05f, 220);
-            }
         }
 
         private IEnumerator DriveTo(string checkpointName, Vector3 target, float stopDistance, int maxSteps)
@@ -197,6 +251,25 @@ namespace KHorrorGame.Migration.PlayModeTests
 
             names.Sort();
             return string.Join(", ", names);
+        }
+
+        private string DescribeGatePortalState()
+        {
+            var nextAllowed = typeof(EstateGatePortal)
+                .GetField("nextAllowedTime", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                ?.GetValue(GatePortal);
+            var insideSpawn = typeof(EstateGatePortal)
+                .GetField("insideSpawn", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                ?.GetValue(GatePortal) as Transform;
+            var outsideSpawn = typeof(EstateGatePortal)
+                .GetField("outsideSpawn", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                ?.GetValue(GatePortal) as Transform;
+
+            return "player=" + Player.transform.position +
+                   ", time=" + Time.time.ToString("0.000") +
+                   ", nextAllowed=" + nextAllowed +
+                   ", insideSpawn=" + (insideSpawn != null) +
+                   ", outsideSpawn=" + (outsideSpawn != null);
         }
 
         private static void AssertWalkableGroundBelow(Vector3 position, string label)

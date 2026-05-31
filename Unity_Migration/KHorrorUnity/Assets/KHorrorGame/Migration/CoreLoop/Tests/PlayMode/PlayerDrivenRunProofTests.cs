@@ -100,6 +100,112 @@ namespace KHorrorGame.Migration.PlayModeTests
             Assert.Less(harness.PlayerPosition.x, -5.5f, "Rear shrine approach should place the player on the deep left-side shrine route.");
         }
 
+        [UnityTest]
+        public IEnumerator PlayerDrivenThreatCargoAndSettlementLoop()
+        {
+            yield return LoadMainScene();
+
+            var harness = PlayerDrivenRunHarness.CreateFromScene();
+            var player = Require<UnityPlayerController>("Player");
+            var camera = Require<Camera>("MainCamera");
+            var interactor = Require<PlayerInteractor>("MainCamera");
+            var gameLoop = Require<GameLoopController>("Systems");
+            var shrineArtifact = Require<ArtifactPickup>("Artifact_JonggaSpiritTablet");
+            var depositZone = Require<VanCargoDepositZone>("ReturnBongoCargoDepositZone");
+            var estateCargoHold = Require<VanCargoHold>("EstateReturnBongo");
+            var returnTerminal = Require<BongoReturnTerminal>("ReturnBongoReturnLever");
+            var damageReceiver = Require<PlayerDamageReceiver>("Player");
+            var threatSpawner = Require<RuntimeThreatSpawner>("RuntimeThreatSpawner");
+            var hubTerminal = Require<BongoTerminal>("BongoTerminalTablet");
+            var terminalPanel = Object.FindObjectOfType<VanTerminalController>(true);
+
+            yield return harness.DriveFromEstateSpawnToShrine();
+            yield return harness.DriveToWorldPoint(
+                "spirit tablet pickup stance",
+                shrineArtifact.transform.position + new Vector3(0f, 0f, -1.35f),
+                0.45f,
+                120);
+
+            var manualInteract = typeof(PlayerInteractor).GetMethod(
+                "ManualInteractCurrentTargetForTest",
+                BindingFlags.Instance | BindingFlags.Public);
+            Assert.IsNotNull(manualInteract, "PlayerInteractor should expose ManualInteractCurrentTargetForTest for E-key proof harness.");
+
+            AimCameraAt(camera, shrineArtifact.transform.position);
+            Physics.SyncTransforms();
+            interactor.ManualRefreshTarget();
+
+            Assert.IsTrue(
+                (bool)manualInteract.Invoke(interactor, null),
+                "E-key proof path should pick up the shrine tablet through the interactor target. Current label: `" +
+                interactor.CurrentLabel +
+                "`, hits: " +
+                DescribeRayHits(camera));
+            yield return null;
+
+            Assert.AreEqual(1, player.Inventory.Items.Count);
+            AssertHeldView(player, "Held_Jongga spirit tablet");
+            Assert.AreEqual(ThreatStageProfile.MaxStage, gameLoop.Resentment.Stage());
+
+            gameLoop.ThreatGate.Tick(ThreatSpawnGate.ShrineThreatGraceSeconds + 0.25f);
+            threatSpawner.EvaluateThreats(true, gameLoop.Resentment.Stage(), gameLoop.State.CurrentMap, TerritoryKind.EstateInterior);
+            yield return null;
+
+            var activeGhost = ActiveGhostNamed("RuntimeGhostActor") ?? FirstActiveGhost();
+            Assert.IsNotNull(activeGhost, "Maximum shrine threat should activate at least one estate ghost.");
+            AssertThreatActorFeedback(activeGhost);
+
+            var healthBefore = damageReceiver.CurrentHealth;
+            yield return harness.DriveToWorldPoint("ghost contact pressure", activeGhost.transform.position, 1.2f, 120);
+            for (var i = 0; i < 240 && damageReceiver.CurrentHealth >= healthBefore; i++)
+            {
+                threatSpawner.EvaluateThreats(true, gameLoop.Resentment.Stage(), gameLoop.State.CurrentMap, TerritoryKind.EstateInterior);
+                yield return null;
+            }
+
+            Assert.Less(damageReceiver.CurrentHealth, healthBefore, "An active ghost should damage the player when the player enters attack range.");
+            Assert.AreEqual(EnemyKind.Ghost, damageReceiver.LastDamageSource);
+
+            yield return harness.DriveFromShrineToReturnBongo(depositZone);
+            Assert.AreEqual(1, player.Inventory.Items.Count, "The shrine tablet should remain held during the return run.");
+            Assert.IsTrue(player.DropOrDepositCurrentArtifact(), "G-key cargo path should load the held tablet in the return bongo.");
+            yield return null;
+
+            Assert.AreEqual(0, player.Inventory.Items.Count);
+            Assert.AreEqual(1, estateCargoHold.CargoCount);
+            Assert.AreEqual(760, estateCargoHold.TotalCargoValue);
+
+            returnTerminal.Interact(player);
+            gameLoop.State.CompleteBongoTravel();
+            yield return null;
+
+            Assert.AreEqual(GameMapId.BongoHub, gameLoop.State.CurrentMap);
+            Assert.AreEqual(760, gameLoop.LoadedCargoValue);
+            Assert.IsNotNull(terminalPanel, "Van terminal panel should exist for hub settlement.");
+            terminalPanel.ManualRefresh(true);
+            terminalPanel.ManualTick(20f);
+            Assert.AreEqual(VanTerminalVisualState.ReadyToSettle, terminalPanel.VisualState);
+
+            yield return harness.DriveToWorldPoint("hub terminal stance", hubTerminal.transform.position + new Vector3(0f, 0f, -1.25f), 0.35f, 80);
+            AimCameraAt(camera, hubTerminal.transform.position);
+            Physics.SyncTransforms();
+            interactor.ManualRefreshTarget();
+            Assert.IsTrue(
+                (bool)manualInteract.Invoke(interactor, null),
+                "Hub terminal E-key proof path should settle loaded cargo. Current label: `" +
+                interactor.CurrentLabel +
+                "`, hits: " +
+                DescribeRayHits(camera));
+            yield return null;
+
+            terminalPanel.ManualRefresh(true);
+            terminalPanel.ManualTick(20f);
+            Assert.AreEqual(760, gameLoop.Quota.RecoveredValue);
+            Assert.AreEqual(0, gameLoop.LoadedCargoCount);
+            Assert.AreEqual(VanTerminalVisualState.Success, terminalPanel.VisualState);
+            StringAssert.Contains("Settled", gameLoop.FeedbackMessage);
+        }
+
         private static IEnumerator LoadMainScene()
         {
             var operation = SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
@@ -124,6 +230,88 @@ namespace KHorrorGame.Migration.PlayModeTests
 
             Assert.Fail(objectName + " should exist in the PlayMode scene.");
             return null;
+        }
+
+        private static void AimCameraAt(Camera camera, Vector3 worldPosition)
+        {
+            var direction = worldPosition - camera.transform.position;
+            if (direction.sqrMagnitude <= 0.0001f)
+            {
+                return;
+            }
+
+            camera.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+        }
+
+        private static void AssertHeldView(UnityPlayerController player, string expectedName)
+        {
+            var heldViews = player.GetComponentsInChildren<Transform>(true);
+            foreach (var heldView in heldViews)
+            {
+                if (heldView.name == expectedName)
+                {
+                    Assert.IsTrue(heldView.gameObject.activeInHierarchy, expectedName + " should be visible in hand.");
+                    return;
+                }
+            }
+
+            Assert.Fail(expectedName + " should exist under the player hand mounts.");
+        }
+
+        private static EnemyBrain FirstActiveGhost()
+        {
+            var actors = Object.FindObjectsByType<EnemyBrain>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (var actor in actors)
+            {
+                if (actor != null && actor.EnemyKind == EnemyKind.Ghost && actor.gameObject.activeInHierarchy)
+                {
+                    return actor;
+                }
+            }
+
+            return null;
+        }
+
+        private static EnemyBrain ActiveGhostNamed(string actorName)
+        {
+            var actors = Object.FindObjectsByType<EnemyBrain>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            foreach (var actor in actors)
+            {
+                if (actor != null && actor.name == actorName && actor.EnemyKind == EnemyKind.Ghost && actor.gameObject.activeInHierarchy)
+                {
+                    return actor;
+                }
+            }
+
+            return null;
+        }
+
+        private static void AssertThreatActorFeedback(EnemyBrain actor)
+        {
+            Assert.IsTrue(actor.gameObject.activeInHierarchy, actor.name + " should be active.");
+            Assert.IsNotNull(actor.GetComponentInChildren<Renderer>(), actor.name + " should have visible renderer feedback.");
+            var collider = actor.GetComponent<Collider>();
+            Assert.IsNotNull(collider, actor.name + " should have a threat presence collider.");
+            Assert.IsTrue(collider.enabled, actor.name + " collider should be enabled.");
+            Assert.IsNotNull(actor.GetComponent<ThreatAudioOcclusion>(), actor.name + " should have audio occlusion feedback.");
+        }
+
+        private static string DescribeRayHits(Camera camera)
+        {
+            var hits = Physics.RaycastAll(camera.transform.position, camera.transform.forward, 5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+            if (hits.Length == 0)
+            {
+                return "none";
+            }
+
+            System.Array.Sort(hits, (left, right) => left.distance.CompareTo(right.distance));
+            var names = new string[hits.Length];
+            for (var i = 0; i < hits.Length; i++)
+            {
+                names[i] = hits[i].collider != null ? hits[i].collider.name : "<missing>";
+            }
+
+            return string.Join(", ", names);
         }
 
         private static void AssertWalkableGroundBelow(Vector3 position, string label)
