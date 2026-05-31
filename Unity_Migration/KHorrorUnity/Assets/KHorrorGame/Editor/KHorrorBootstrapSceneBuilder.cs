@@ -228,11 +228,13 @@ namespace KHorrorGame.Editor
             var mainHouseRoot = CreateZoneRoot(parent, "MainHouse");
             var backRouteRoot = CreateZoneRoot(parent, "BackRoute");
             var shrineRoot = CreateZoneRoot(parent, "Shrine");
+            parent.gameObject.AddComponent<RouteThreatGraphProvider>();
 
             CreateTerritoryVolume("ForestApproachTerritoryVolume", forestRoot, TerritoryKind.ForestApproach, new Vector3(0f, 1.5f, 31f), new Vector3(24f, 5f, 46f), 10);
             CreateTerritoryVolume("EstateInteriorTerritoryVolume", parent, TerritoryKind.EstateInterior, new Vector3(0f, 1.5f, 101.5f), new Vector3(24f, 5f, 93f), 0);
             CreateTerritoryVolume("ShrineTerritoryVolume", shrineRoot, TerritoryKind.EstateInterior, new Vector3(ShrineX, 1.5f, ShrineZ), new Vector3(8f, 5f, 14f), 5);
             CreateColliderOnlyBox("FrontGateAIBoundaryBlocker", gateRoot, new Vector3(0f, 1.5f, 54.05f), new Vector3(7.2f, 3f, 0.35f), false);
+            CreateRouteThreatMarkers(parent);
 
             CreateCube("ApproachRoad_MuddyCenter", forestRoot, new Vector3(0f, 0f, 34f), new Vector3(7f, 0.2f, 36f), Materials.Road);
             CreateCube("ApproachRoad_GrassLeft", forestRoot, new Vector3(-5.5f, 0.02f, 34f), new Vector3(4f, 0.16f, 36f), Materials.Grass);
@@ -256,6 +258,159 @@ namespace KHorrorGame.Editor
             CreateEstateArtifacts(parent, gameLoop);
             CreateRuntimeThreatSpawner(parent, gameLoop, player, audioCueBus);
             return CreateEstateReturnBongo(parent, gameLoop, audioCueBus);
+        }
+
+        private static void CreateRouteThreatMarkers(Transform parent)
+        {
+            var root = new GameObject("RouteThreatGraph");
+            root.transform.SetParent(parent);
+            root.transform.localPosition = Vector3.zero;
+            root.transform.localRotation = Quaternion.identity;
+            root.transform.localScale = Vector3.one;
+
+            CreateRouteThreatMarker(
+                root.transform,
+                "bongo_hub",
+                "Bongo hub terminal",
+                TerritoryKind.BongoHub,
+                new Vector3(0f, 0.55f, -3f),
+                RouteThreatTag.Extraction,
+                1,
+                "return_bongo");
+            CreateRouteThreatMarker(
+                root.transform,
+                "return_bongo",
+                "Return bongo cargo bay",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 4.28f),
+                RouteThreatTag.Extraction | RouteThreatTag.MainRoute,
+                1,
+                "estate_spawn");
+            CreateRouteThreatMarker(
+                root.transform,
+                "estate_spawn",
+                "Estate drop-off",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 18f),
+                RouteThreatTag.Forest | RouteThreatTag.MainRoute,
+                1,
+                "forest_approach");
+            CreateRouteThreatMarker(
+                root.transform,
+                "forest_approach",
+                "Muddy forest approach",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 34f),
+                RouteThreatTag.Forest | RouteThreatTag.MainRoute | RouteThreatTag.Lure,
+                1,
+                "front_gate_choke",
+                "forest_jangseung");
+            CreateRouteThreatMarker(
+                root.transform,
+                "forest_jangseung",
+                "Jangseung warning bend",
+                TerritoryKind.ForestApproach,
+                new Vector3(-3.8f, 0.55f, 44f),
+                RouteThreatTag.Forest | RouteThreatTag.SideRoute | RouteThreatTag.Lure,
+                3);
+            CreateRouteThreatMarker(
+                root.transform,
+                "front_gate_choke",
+                "Front gate choke",
+                TerritoryKind.ForestApproach,
+                new Vector3(0f, 0.55f, 53f),
+                RouteThreatTag.Gate | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                2,
+                "courtyard_main");
+            CreateRouteThreatMarker(
+                root.transform,
+                "courtyard_main",
+                "Outer courtyard",
+                TerritoryKind.EstateInterior,
+                new Vector3(0f, 0.55f, 65f),
+                RouteThreatTag.Courtyard | RouteThreatTag.MainRoute,
+                2,
+                "main_house_entry");
+            CreateRouteThreatMarker(
+                root.transform,
+                "main_house_entry",
+                "Main house entry",
+                TerritoryKind.EstateInterior,
+                new Vector3(0f, 0.8f, 79.2f),
+                RouteThreatTag.MainHouse | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                2,
+                "main_house_paper_door");
+            CreateRouteThreatMarker(
+                root.transform,
+                "main_house_paper_door",
+                "Main house paper door",
+                TerritoryKind.EstateInterior,
+                new Vector3(-1.2f, 0.85f, 84.8f),
+                RouteThreatTag.MainHouse | RouteThreatTag.PaperDoor | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                3,
+                "kitchen_talisman",
+                "rear_hanok_gate_first");
+            CreateRouteThreatMarker(
+                root.transform,
+                "kitchen_talisman",
+                "Kitchen talisman room",
+                TerritoryKind.EstateInterior,
+                new Vector3(-3.4f, 0.72f, 90.4f),
+                RouteThreatTag.MainHouse | RouteThreatTag.SideRoute,
+                2);
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_hanok_gate_first",
+                "Rear hanok gate first",
+                TerritoryKind.EstateInterior,
+                new Vector3(-8.9f, 0.8f, 100.3f),
+                RouteThreatTag.RearRoute | RouteThreatTag.Choke | RouteThreatTag.SightlineBreak | RouteThreatTag.MainRoute,
+                4,
+                "rear_garden_turn");
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_garden_turn",
+                "Rear garden turn",
+                TerritoryKind.EstateInterior,
+                new Vector3(4f, 0.8f, 116f),
+                RouteThreatTag.RearRoute | RouteThreatTag.SightlineBreak | RouteThreatTag.MainRoute,
+                4,
+                "rear_hanok_gate_second");
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_hanok_gate_second",
+                "Rear hanok gate second",
+                TerritoryKind.EstateInterior,
+                new Vector3(4f, 0.8f, 116.6f),
+                RouteThreatTag.RearRoute | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                4,
+                "rear_hanok_gate_third");
+            CreateRouteThreatMarker(
+                root.transform,
+                "rear_hanok_gate_third",
+                "Rear hanok gate third",
+                TerritoryKind.EstateInterior,
+                new Vector3(-8f, 0.8f, 133.4f),
+                RouteThreatTag.RearRoute | RouteThreatTag.Choke | RouteThreatTag.SightlineBreak | RouteThreatTag.MainRoute,
+                5,
+                "shrine_threshold");
+            CreateRouteThreatMarker(
+                root.transform,
+                "shrine_threshold",
+                "Shrine threshold",
+                TerritoryKind.EstateInterior,
+                new Vector3(ShrineX, 0.8f, ShrineZ - 3.4f),
+                RouteThreatTag.Shrine | RouteThreatTag.Choke | RouteThreatTag.MainRoute,
+                5,
+                "shrine_altar");
+            CreateRouteThreatMarker(
+                root.transform,
+                "shrine_altar",
+                "Jongga shrine altar",
+                TerritoryKind.EstateInterior,
+                new Vector3(ShrineX, 0.9f, ShrineZ),
+                RouteThreatTag.Shrine | RouteThreatTag.MainRoute,
+                5);
         }
 
         private static void CreateEstateArtifacts(Transform parent, GameLoopController gameLoop)
@@ -1973,6 +2128,23 @@ namespace KHorrorGame.Editor
             marker.position = position;
             marker.rotation = rotation;
             return marker;
+        }
+
+        private static RouteThreatMarker CreateRouteThreatMarker(
+            Transform parent,
+            string id,
+            string displayName,
+            TerritoryKind territory,
+            Vector3 position,
+            RouteThreatTag tags,
+            int riskScore,
+            params string[] connectedIds)
+        {
+            var marker = CreateMarker("RouteThreat_" + id, position, Quaternion.identity, parent);
+            var routeMarker = marker.gameObject.AddComponent<RouteThreatMarker>();
+            routeMarker.Configure(id, displayName, territory, tags, riskScore, connectedIds);
+            EditorUtility.SetDirty(routeMarker);
+            return routeMarker;
         }
 
         private static Transform CreateZoneRoot(Transform parent, string name)
