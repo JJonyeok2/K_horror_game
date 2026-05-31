@@ -34,6 +34,11 @@ namespace KHorrorGame.Migration
                 return false;
             }
 
+            if (TotalWeight() + item.Weight > MaxWeight)
+            {
+                return false;
+            }
+
             _items.Add(item);
             return true;
         }

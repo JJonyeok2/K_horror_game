@@ -6,7 +6,7 @@ namespace KHorrorGame.Migration.Tests
 {
     public sealed class PlayerInteractorPromptTests
     {
-        private const string PickupPrompt = "[E] \uBB3C\uAC74 \uC90D\uAE30 - Ledger";
+        private const string PickupPromptPrefix = "[E] \uBB3C\uAC74 \uC90D\uAE30 - Ledger";
 
         [Test]
         public void FullHandsStillShowsPickupPromptWithInvalidReason()
@@ -46,8 +46,9 @@ namespace KHorrorGame.Migration.Tests
                 Physics.SyncTransforms();
                 InvokePrivate(interactor, "RefreshTarget");
 
-                Assert.AreEqual(PickupPrompt, interactor.CurrentLabel);
-                Assert.AreEqual("Hands full", GetAutoProperty(interactor, "CurrentInvalidReason"));
+                StringAssert.StartsWith(PickupPromptPrefix, interactor.CurrentLabel);
+                StringAssert.Contains("Value 230", interactor.CurrentLabel);
+                Assert.AreEqual("Need 1 free hand slots", GetAutoProperty(interactor, "CurrentInvalidReason"));
             }
             finally
             {
@@ -91,7 +92,8 @@ namespace KHorrorGame.Migration.Tests
                 Physics.SyncTransforms();
 
                 Assert.IsFalse(interactor.ManualInteractCurrentTargetForTest());
-                Assert.AreEqual(PickupPrompt, interactor.CurrentLabel);
+                StringAssert.StartsWith(PickupPromptPrefix, interactor.CurrentLabel);
+                StringAssert.Contains("Value 230", interactor.CurrentLabel);
                 Assert.AreEqual("Cannot interact while downed", GetAutoProperty(interactor, "CurrentInvalidReason"));
                 Assert.AreEqual(0, actor.Inventory.Items.Count);
             }
