@@ -17,10 +17,11 @@
   - EditMode 테스트와 `git diff --check`를 실행한 뒤 커밋/푸시한다.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] Task 3. Godot 메시 검증 및 저사양 모드 이관 베이스
+- [x] Task 3. Godot 메시 검증 및 저사양 모드 이관 베이스
   - Godot `test_estate_mesh_integrity.gd` 검사 항목을 Unity EditMode 테스트 목록으로 옮긴다.
   - 대문 하단, 대문-담장 접합부, 안채/신당 진입로, 장식 박힘 검사를 추가한다.
   - `UnityQualityModeMapper` 에디터 베이스 코드와 설정 매핑 문서를 작성한다.
   - 실패 메시지에 오브젝트명과 월드 좌표를 포함한다.
   - 전체 EditMode 테스트와 `git diff --check`를 실행한 뒤 커밋/푸시한다.
+  - 검증: `TestResults-LethalLoopTask3-FullEditMode.xml` 158/158 pass, `TestResults-LethalLoopTask3-FullPlayMode.xml` 2/2 pass, `git diff --check` pass.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
