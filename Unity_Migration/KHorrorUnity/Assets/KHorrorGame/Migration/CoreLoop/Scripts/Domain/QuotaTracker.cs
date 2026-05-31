@@ -9,6 +9,10 @@ namespace KHorrorGame.Migration
         public int RecoveredValue { get; private set; }
         public int Debt { get; private set; }
         public int FailedQuotaChecks { get; private set; }
+        public int RemainingValue
+        {
+            get { return Math.Max(RequiredValue - RecoveredValue, 0); }
+        }
 
         public QuotaTracker(int startingRequiredValue = 1000)
         {
@@ -35,6 +39,12 @@ namespace KHorrorGame.Migration
             Debt += RequiredValue - RecoveredValue;
             FailedQuotaChecks += 1;
             return false;
+        }
+
+        public void StartNextContract(int requiredValue)
+        {
+            RequiredValue = Math.Max(requiredValue, 0);
+            RecoveredValue = 0;
         }
 
         public bool IsContractEnded()
