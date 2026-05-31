@@ -18,12 +18,13 @@
   - 완료 증빙: RED에서 `EndDay` 비활성/실패 명령 확인, `GameLoopControllerTests` 15/15, `VanTerminalControllerTests` 11/11, `ContractRunStateTests` 5/5, `git diff --check`, 코드 commit `6e26f62`, push `origin/unity-conversion`.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 5.1, 5.2, 5.3, 5.4_
 
-- [ ] Task 3. 화물 목록과 선택 정산/보관 RED/GREEN
+- [x] Task 3. 화물 목록과 선택 정산/보관 RED/GREEN
   - 여러 화물의 manifest가 이름, 가치, 무게, 손 슬롯을 표시하는 RED 테스트를 작성한다.
   - 특정 화물만 정산하면 나머지 화물이 물리 화물칸에 남는 RED 테스트를 작성한다.
   - 사라진 화물 또는 잘못된 인덱스 정산 실패 테스트를 작성한다.
   - `VanCargoHold` 선택 소비 API와 `GameLoopController.SellCargoAt()`를 구현한다.
   - 관련 EditMode 테스트, 전체 PlayMode 스모크, `git diff --check` 실행 후 코드 커밋/푸시와 문서 체크 커밋/푸시를 분리한다.
+  - 완료 증빙: RED에서 `CargoManifestText`/`TryConsumeCargoAt`/`SellCargoAt` 누락 확인, `VanCargoHoldTests` 12/12, `GameLoopControllerTests` 17/17, `VanTerminalControllerTests` 12/12, 전체 PlayMode 8/8, `git diff --check`, 코드 commit `161b479`, push `origin/unity-conversion`.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2, 5.3, 5.4_
 
 - [ ] Task 4. 귀환 후 계약 경제 증빙 생성과 전체 검증
