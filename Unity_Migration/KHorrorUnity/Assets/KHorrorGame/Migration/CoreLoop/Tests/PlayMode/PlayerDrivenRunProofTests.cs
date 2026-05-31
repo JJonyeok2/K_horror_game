@@ -85,6 +85,21 @@ namespace KHorrorGame.Migration.PlayModeTests
             AssertWalkableGroundBelow(player.transform.position, "player after jump landing");
         }
 
+        [UnityTest]
+        public IEnumerator PlayerDrivenRouteReachesGateAndShrineCheckpoints()
+        {
+            yield return LoadMainScene();
+
+            var harness = PlayerDrivenRunHarness.CreateFromScene();
+            yield return harness.DriveFromEstateSpawnToShrine();
+
+            Assert.GreaterOrEqual(harness.PassedCheckpointCount, 8);
+            StringAssert.Contains("대문", harness.LastGatePrompt);
+            Assert.AreEqual(GameMapId.JonggaEstate, harness.GameLoop.State.CurrentMap);
+            Assert.Greater(harness.PlayerPosition.z, 132f, "Player-driven route should reach the rear shrine approach.");
+            Assert.Less(harness.PlayerPosition.x, -5.5f, "Rear shrine approach should place the player on the deep left-side shrine route.");
+        }
+
         private static IEnumerator LoadMainScene()
         {
             var operation = SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
