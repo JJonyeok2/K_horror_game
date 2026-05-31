@@ -7,6 +7,7 @@ namespace KHorrorGame.Migration
     {
         [Header("Player")]
         [SerializeField] private UnityPlayerController player;
+        [SerializeField] private PlayerDamageReceiver playerHealth;
         [SerializeField] private Transform bongoHubSpawn;
         [SerializeField] private Transform estateSpawn;
         [SerializeField] private Transform settlementSpawn;
@@ -26,6 +27,7 @@ namespace KHorrorGame.Migration
         [SerializeField] private int contractDays = 3;
         [SerializeField] private float estateRunSeconds = 480f;
         [SerializeField] private float runWarningThresholdSeconds = 60f;
+        [SerializeField] private float deathRecoverySeconds = 2f;
         [SerializeField] private float travelSeconds = BongoRunStateMachine.DefaultTravelSeconds;
         [SerializeField] private float feedbackSeconds = 2f;
 
@@ -34,6 +36,7 @@ namespace KHorrorGame.Migration
 
         private Inventory fallbackInventory;
         private float feedbackRemainingSeconds;
+        private float runFailureRecoveryRemainingSeconds;
 
         public event Action<GameLoopController> StateChanged;
 
@@ -56,6 +59,7 @@ namespace KHorrorGame.Migration
             }
 
             ResolveAudioCueBus();
+            ResolvePlayerHealth();
 
             fallbackInventory = new Inventory(12f, 2);
             ThreatGate = new ThreatSpawnGate();
@@ -71,6 +75,11 @@ namespace KHorrorGame.Migration
             State.TravelStarted += OnTravelStarted;
             State.TravelCompleted += OnTravelCompleted;
             State.StateChanged += NotifyStateChanged;
+
+            if (playerHealth != null)
+            {
+                playerHealth.Downed += OnPlayerDowned;
+            }
         }
 
         private void Start()
@@ -84,8 +93,17 @@ namespace KHorrorGame.Migration
         {
             State.TickTravel(Time.deltaTime);
             TickContractRun(Time.deltaTime);
+            TickRunFailureRecovery(Time.deltaTime);
             ThreatGate.Tick(Time.deltaTime);
             TickFeedback(Time.deltaTime);
+        }
+
+        private void OnDestroy()
+        {
+            if (playerHealth != null)
+            {
+                playerHealth.Downed -= OnPlayerDowned;
+            }
         }
 
         public bool OperateBongoTerminal()
@@ -112,6 +130,11 @@ namespace KHorrorGame.Migration
         public void TickContractRunForTest(float deltaSeconds)
         {
             TickContractRun(deltaSeconds);
+        }
+
+        public void TickRunFailureRecoveryForTest(float deltaSeconds)
+        {
+            TickRunFailureRecovery(deltaSeconds);
         }
 
         public bool ExtractPlayerInventory()
@@ -275,7 +298,10 @@ namespace KHorrorGame.Migration
             if (args.Destination == GameMapId.BongoHub)
             {
                 TransferEstateCargoToHub();
-                Contract.EndRun(ContractRunResult.Returned);
+                if (Contract.LastRunResult != ContractRunResult.Downed)
+                {
+                    Contract.EndRun(ContractRunResult.Returned);
+                }
             }
 
             if (args.Destination == GameMapId.JonggaEstate)
@@ -412,6 +438,19 @@ namespace KHorrorGame.Migration
             }
         }
 
+        private void ResolvePlayerHealth()
+        {
+            if (playerHealth == null && player != null)
+            {
+                playerHealth = player.GetComponent<PlayerDamageReceiver>();
+            }
+
+            if (playerHealth == null)
+            {
+                playerHealth = FindObjectOfType<PlayerDamageReceiver>();
+            }
+        }
+
         private void RequestAudioCue(string cueKey)
         {
             ResolveAudioCueBus();
@@ -486,6 +525,71 @@ namespace KHorrorGame.Migration
         {
             var totalSeconds = Mathf.Max(0, Mathf.CeilToInt(seconds));
             return string.Format("{0:00}:{1:00}", totalSeconds / 60, totalSeconds % 60);
+        }
+
+        private void OnPlayerDowned(PlayerDamageReceiver receiver, EnemyKind damageSource)
+        {
+            if (State == null || Contract == null)
+            {
+                return;
+            }
+
+            if (State.CurrentMap == GameMapId.BongoHub)
+            {
+                if (receiver != null)
+                {
+                    receiver.ResetHealth(receiver.MaxHealth);
+                }
+
+                ShowFeedback("Safe zone // threat damage ignored");
+                return;
+            }
+
+            var droppedItems = player != null ? player.DropHeldArtifactsForRunLoss() : 0;
+            if (player != null)
+            {
+                player.SetRunInputLocked(true);
+            }
+
+            Contract.EndRun(ContractRunResult.Downed);
+            ShowFeedback(string.Format("Run failed // Dropped {0} item(s)", droppedItems));
+
+            if (State.CurrentMap == GameMapId.JonggaEstate)
+            {
+                State.ReturnToBongoHub();
+                State.CompleteBongoTravel();
+            }
+
+            runFailureRecoveryRemainingSeconds = Mathf.Max(deathRecoverySeconds, 0.01f);
+            RequestAudioCue(KoreanHorrorAudioCueBus.TerminalDenied);
+            NotifyStateChanged();
+        }
+
+        private void TickRunFailureRecovery(float deltaSeconds)
+        {
+            if (runFailureRecoveryRemainingSeconds <= 0f)
+            {
+                return;
+            }
+
+            runFailureRecoveryRemainingSeconds -= Mathf.Max(deltaSeconds, 0f);
+            if (runFailureRecoveryRemainingSeconds > 0f)
+            {
+                return;
+            }
+
+            if (playerHealth != null)
+            {
+                playerHealth.ResetHealth(playerHealth.MaxHealth);
+            }
+
+            if (player != null)
+            {
+                player.SetRunInputLocked(false);
+            }
+
+            ShowFeedback(string.Format("Recovered in van // Cargo preserved: {0}", LoadedCargoValue));
+            NotifyStateChanged();
         }
 
         private void MovePlayerTo(GameMapId mapId)

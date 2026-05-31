@@ -100,6 +100,13 @@ namespace KHorrorGame.Migration
 
             currentTarget = target;
             CurrentLabel = target.InteractionLabel;
+            if (actor != null && actor.IsInputLocked)
+            {
+                currentTargetCanInteract = false;
+                CurrentInvalidReason = "Cannot interact while downed";
+                return;
+            }
+
             currentTargetCanInteract = target.CanInteract(actor);
             if (!currentTargetCanInteract)
             {

@@ -216,6 +216,114 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
+        public void DownedEstateRunDropsHeldItemReturnsHubAndPreservesLoadedCargo()
+        {
+            var fixture = new GameObject("RunFailureFixture");
+            var playerObject = new GameObject("RunFailurePlayer");
+            var holdObject = new GameObject("HubCargoHoldFixture");
+
+            try
+            {
+                playerObject.AddComponent<CharacterController>();
+                var player = playerObject.AddComponent<UnityPlayerController>();
+                var health = playerObject.AddComponent<PlayerDamageReceiver>();
+                typeof(UnityPlayerController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(player, null);
+                typeof(PlayerDamageReceiver)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(health, null);
+
+                var controller = fixture.AddComponent<GameLoopController>();
+                var hold = holdObject.AddComponent<VanCargoHold>();
+                SetPrivateField(controller, "player", player);
+                SetPrivateField(controller, "playerHealth", health);
+                SetPrivateField(controller, "hubCargoHold", hold);
+                SetPrivateField(controller, "deathRecoverySeconds", 1f);
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+
+                Assert.IsTrue(controller.OperateBongoTerminal());
+                controller.State.CompleteBongoTravel();
+                Assert.AreEqual(GameMapId.JonggaEstate, controller.State.CurrentMap);
+                Assert.IsTrue(hold.TryStore(new ArtifactDefinition("Loaded ledger", 230, 1.5f, 1), out _));
+                Assert.IsTrue(player.TryCollectArtifact(new ArtifactDefinition("Hand relic", 120, 1f, 1)));
+
+                Assert.IsTrue(health.ApplyDamage(999, EnemyKind.Ghost));
+
+                Assert.AreEqual(ContractRunResult.Downed, controller.Contract.LastRunResult);
+                Assert.AreEqual(GameMapId.BongoHub, controller.State.CurrentMap);
+                Assert.IsTrue(player.IsInputLocked);
+                Assert.AreEqual(0, player.Inventory.Items.Count);
+                Assert.AreEqual(1, hold.CargoCount);
+                Assert.AreEqual(230, hold.TotalCargoValue);
+                Assert.IsNotNull(GameObject.Find("DroppedArtifact"));
+                StringAssert.Contains("Run failed", controller.FeedbackMessage);
+
+                controller.TickRunFailureRecoveryForTest(1f);
+
+                Assert.IsFalse(player.IsInputLocked);
+                Assert.IsFalse(health.IsDowned);
+                Assert.AreEqual(health.MaxHealth, health.CurrentHealth);
+                StringAssert.Contains("Cargo preserved: 230", controller.FeedbackMessage);
+            }
+            finally
+            {
+                var dropped = GameObject.Find("DroppedArtifact");
+                if (dropped != null)
+                {
+                    Object.DestroyImmediate(dropped);
+                }
+
+                Object.DestroyImmediate(holdObject);
+                Object.DestroyImmediate(playerObject);
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
+        [Test]
+        public void HubDamageDoesNotCreateRunFailureOrLockPlayer()
+        {
+            var fixture = new GameObject("SafeHubDamageFixture");
+            var playerObject = new GameObject("SafeHubPlayer");
+
+            try
+            {
+                playerObject.AddComponent<CharacterController>();
+                var player = playerObject.AddComponent<UnityPlayerController>();
+                var health = playerObject.AddComponent<PlayerDamageReceiver>();
+                typeof(UnityPlayerController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(player, null);
+                typeof(PlayerDamageReceiver)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(health, null);
+
+                var controller = fixture.AddComponent<GameLoopController>();
+                SetPrivateField(controller, "player", player);
+                SetPrivateField(controller, "playerHealth", health);
+                typeof(GameLoopController)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+
+                Assert.AreEqual(GameMapId.BongoHub, controller.State.CurrentMap);
+                Assert.IsTrue(health.ApplyDamage(999, EnemyKind.Ghost));
+
+                Assert.AreEqual(GameMapId.BongoHub, controller.State.CurrentMap);
+                Assert.AreEqual(ContractRunResult.None, controller.Contract.LastRunResult);
+                Assert.IsFalse(player.IsInputLocked);
+                Assert.IsFalse(health.IsDowned);
+                StringAssert.Contains("Safe zone", controller.FeedbackMessage);
+            }
+            finally
+            {
+                Object.DestroyImmediate(playerObject);
+                Object.DestroyImmediate(fixture);
+            }
+        }
+
+        [Test]
         public void SettlementStationSettlesPhysicalCargoFromLoadedHold()
         {
             var fixture = new GameObject("SettlementStationFixture");

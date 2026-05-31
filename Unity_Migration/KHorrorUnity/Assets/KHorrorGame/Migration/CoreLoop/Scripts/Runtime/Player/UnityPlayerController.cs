@@ -44,6 +44,7 @@ namespace KHorrorGame.Migration
         private float verticalVelocity;
         private float cameraPitch;
         private bool isExhausted;
+        private bool inputLocked;
         private static Material heldArtifactMaterial;
         private static readonly Vector3 LeftHandHeldLocalPosition = new Vector3(-0.30f, -0.22f, 0.43f);
         private static readonly Vector3 RightHandHeldLocalPosition = new Vector3(0.30f, -0.22f, 0.43f);
@@ -67,6 +68,10 @@ namespace KHorrorGame.Migration
         public float StaminaSeconds { get; private set; }
         public float StaminaRatio => maxStaminaSeconds <= 0f ? 0f : Mathf.Clamp01(StaminaSeconds / maxStaminaSeconds);
         public bool IsSprinting { get; private set; }
+        public bool IsInputLocked
+        {
+            get { return inputLocked; }
+        }
 
         private void Awake()
         {
@@ -120,6 +125,15 @@ namespace KHorrorGame.Migration
             }
         }
 
+        public void SetRunInputLocked(bool locked)
+        {
+            inputLocked = locked;
+            if (inputLocked)
+            {
+                IsSprinting = false;
+            }
+        }
+
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             if (characterController == null)
@@ -147,6 +161,11 @@ namespace KHorrorGame.Migration
 
         public bool DropCurrentArtifact()
         {
+            if (inputLocked)
+            {
+                return false;
+            }
+
             var item = Inventory.PopLastItem();
             if (item == null)
             {
@@ -160,6 +179,11 @@ namespace KHorrorGame.Migration
 
         public bool DropOrDepositCurrentArtifact()
         {
+            if (inputLocked)
+            {
+                return false;
+            }
+
             var depositZone = ResolveCargoDepositZone();
             if (depositZone != null)
             {
@@ -167,6 +191,21 @@ namespace KHorrorGame.Migration
             }
 
             return DropCurrentArtifact();
+        }
+
+        public int DropHeldArtifactsForRunLoss()
+        {
+            var dropped = 0;
+            var item = Inventory.PopLastItem();
+            while (item != null)
+            {
+                SpawnDroppedArtifact(item);
+                dropped += 1;
+                item = Inventory.PopLastItem();
+            }
+
+            RefreshHeldItemViews();
+            return dropped;
         }
 
         public void ManualMoveForTest(Vector2 moveInput, bool sprintHeld, bool jumpPressed, float deltaSeconds)
@@ -190,7 +229,8 @@ namespace KHorrorGame.Migration
                 return;
             }
 
-            var effectiveMoveInput = movementEnabled ? moveInput : Vector2.zero;
+            var canMove = movementEnabled && !inputLocked;
+            var effectiveMoveInput = canMove ? moveInput : Vector2.zero;
             var moveDirection = transform.right * effectiveMoveInput.x + transform.forward * effectiveMoveInput.y;
             if (moveDirection.sqrMagnitude > 1f)
             {
@@ -199,7 +239,7 @@ namespace KHorrorGame.Migration
 
             var weightRatio = Mathf.Clamp01(Inventory.TotalWeight() / Mathf.Max(Inventory.MaxWeight, 0.001f));
             var speed = Mathf.Lerp(baseSpeed, baseSpeed * 0.55f, weightRatio);
-            var wantsSprint = movementEnabled && moveDirection.sqrMagnitude > 0f && sprintHeld;
+            var wantsSprint = canMove && moveDirection.sqrMagnitude > 0f && sprintHeld;
             var recoveryRate = maxStaminaSeconds / Mathf.Max(staminaRecoverySeconds, 0.001f);
 
             if (wantsSprint && !isExhausted && StaminaSeconds > 0f)
@@ -234,7 +274,7 @@ namespace KHorrorGame.Migration
                 verticalVelocity = -1f;
             }
 
-            if (movementEnabled && grounded && jumpPressed)
+            if (canMove && grounded && jumpPressed)
             {
                 verticalVelocity = jumpVelocity;
             }
@@ -280,7 +320,7 @@ namespace KHorrorGame.Migration
 
         private void UpdateLook()
         {
-            if (!movementEnabled || playerCamera == null)
+            if (!movementEnabled || inputLocked || playerCamera == null)
             {
                 return;
             }

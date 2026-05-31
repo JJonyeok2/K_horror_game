@@ -24,6 +24,7 @@ namespace KHorrorGame.Migration
         }
 
         public EnemyKind? LastDamageSource { get; private set; }
+        public event Action<PlayerDamageReceiver, EnemyKind> Downed;
 
         private void Awake()
         {
@@ -54,6 +55,11 @@ namespace KHorrorGame.Migration
 
             currentHealth = Math.Max(0, currentHealth - amount);
             LastDamageSource = source;
+            if (currentHealth <= 0)
+            {
+                Downed?.Invoke(this, source);
+            }
+
             return true;
         }
     }
