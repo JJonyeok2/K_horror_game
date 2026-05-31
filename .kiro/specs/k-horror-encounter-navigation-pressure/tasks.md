@@ -31,7 +31,7 @@
   - 완료 증빙: RED 컴파일 실패 `EnemyRouteIntent` 미구현 확인, `EnemyRouteIntentTests` 4/4, `EnemyRouteIntentIntegrationTests` 2/2, 전체 EditMode 218/218, 전체 PlayMode 8/8, `git diff --check`, 코드 커밋 `972c2be`, push `origin/unity-conversion`.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 5.1, 5.2_
 
-- [ ] Task 4. 내비게이션 위험 피드백과 증빙 생성
+- [x] Task 4. 내비게이션 위험 피드백과 증빙 생성
   - `EncounterNavigationPressureProofTests`와 proof capture RED 테스트를 먼저 작성한다.
   - route pressure event를 HUD/terminal/debug report가 읽을 수 있는 cue log로 남긴다.
   - audio occlusion/behind-door cue와 도깨비 lure cue를 route node 기준으로 기록한다.
@@ -39,4 +39,8 @@
   - 전체 EditMode, 전체 PlayMode, `git diff --check`를 실행한다.
   - 코드/증빙/문서 커밋을 논리 단위별로 나눠 push한다.
   - Unity Editor를 열어 사용자 테스트 가능 상태로 둔 뒤 이번 Spec 작업을 중단한다.
+  - 완료 증빙: RED `forest_dokkaebi_lure` proof-report assertion 실패 확인 후 lure cue coverage 추가, targeted proof capture 1/1 GREEN.
+  - 완료 증빙: 최종 전체 EditMode 223/223, 전체 PlayMode 8/8, `git diff --check` exit 0.
+  - 완료 증빙: 코드 커밋 `0066f63`, proof capture 커밋 `f66768f`, 증빙 커밋 `93d5019`, 모두 `origin/unity-conversion` push.
+  - 완료 증빙: `Unity_Migration/KHorrorUnity/Artifacts/Reports/encounter-navigation-pressure-proof.md` 및 `Unity_Migration/KHorrorUnity/Artifacts/Screenshots/encounter-navigation-pressure/` 생성.
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4_
