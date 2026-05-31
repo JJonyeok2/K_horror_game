@@ -304,6 +304,7 @@ namespace KHorrorGame.EditorTools
                     continue;
                 }
 
+                enemy.transform.localScale = Vector3.one * 0.42f;
                 foreach (var renderer in enemy.GetComponentsInChildren<Renderer>(true))
                 {
                     renderer.sharedMaterial = material;
