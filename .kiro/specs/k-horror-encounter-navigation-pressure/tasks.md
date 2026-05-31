@@ -1,12 +1,13 @@
 # Implementation Plan
 
-- [ ] Task 1. 루트 위협 그래프 RED/GREEN
+- [x] Task 1. 루트 위협 그래프 RED/GREEN
   - `RouteThreatGraphTests`를 먼저 작성해 봉고, 숲길, 대문, 마당, 본채, 종이문, 후원, 신당, 복귀 지점 node와 연결성을 요구한다.
   - `RouteThreatNode`, `RouteThreatEdge`, `RouteThreatGraph`, `RouteThreatTag`를 구현한다.
   - `RouteThreatMarker`와 `RouteThreatGraphProvider`를 추가하고 bootstrap scene builder에 marker 생성을 연결한다.
   - `RouteThreatSceneIntegrityTests`로 `KHorror_Main`에 신당까지 긴 경로와 막힌 우회 검증 marker가 있는지 확인한다.
   - 관련 EditMode 테스트, 필요한 PlayMode/scene integrity 테스트, `git diff --check`를 실행한다.
   - 코드 커밋/푸시 후 문서 체크 커밋/푸시를 분리한다.
+  - 완료 증빙: RED 컴파일 실패 `RouteThreatTag`/`RouteThreatGraph` 미구현 확인, `RouteThreatGraphTests` 3/3, `RouteThreatSceneIntegrityTests` 3/3, 전체 EditMode 205/205, `git diff --check`, 코드 커밋 `63fb482`, push `origin/unity-conversion`.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 5.1, 5.2_
 
 - [ ] Task 2. 위협 페이싱 디렉터 RED/GREEN
