@@ -1602,6 +1602,11 @@ namespace KHorrorGame.Editor
             return material;
         }
 
+        private static Material CreateDoubleSidedMaterial(string name, Color color, float smoothness)
+        {
+            return MakeDoubleSided(CreateMaterial(name, color, smoothness));
+        }
+
         private static Material CreateEmissionMaterial(string name, Color color, float intensity)
         {
             var material = CreateMaterial(name, color, 0.7f);
@@ -1610,6 +1615,17 @@ namespace KHorrorGame.Editor
             {
                 material.SetColor("_EmissionColor", emission);
                 material.EnableKeyword("_EMISSION");
+            }
+
+            return material;
+        }
+
+        private static Material MakeDoubleSided(Material material)
+        {
+            if (material != null && material.HasProperty("_Cull"))
+            {
+                material.SetFloat("_Cull", 0f);
+                material.doubleSidedGI = true;
             }
 
             return material;
@@ -2117,12 +2133,12 @@ namespace KHorrorGame.Editor
             public static readonly Material Courtyard = LoadAmbientMaterial("Ground103", "Mat_CourtyardPackedEarth_PBR", new Color(0.39f, 0.32f, 0.23f, 1f), new Vector2(8f, 8f), 0.25f);
             public static readonly Material Wood = LoadAmbientMaterial("Wood095", "Mat_AgedWood_PBR", new Color(0.55f, 0.34f, 0.19f, 1f), new Vector2(4f, 2f), 0.25f);
             public static readonly Material Plaster = LoadAmbientMaterial("Plaster001", "Mat_StainedPlaster_PBR", new Color(0.63f, 0.58f, 0.48f, 1f), new Vector2(3.5f, 3f), 0.22f);
-            public static readonly Material DoorPaper = CreateMaterial("Mat_DirtyHanjiPaper", new Color(0.62f, 0.56f, 0.42f, 1f), 0.18f);
-            public static readonly Material TalismanPaper = CreateMaterial("Mat_FadedTalismanPaper", new Color(0.78f, 0.62f, 0.23f, 1f), 0.16f);
-            public static readonly Material TalismanInk = CreateMaterial("Mat_DriedRedInk", new Color(0.42f, 0.03f, 0.02f, 1f), 0.2f);
-            public static readonly Material Rope = CreateMaterial("Mat_StrawRope", new Color(0.48f, 0.39f, 0.20f, 1f), 0.18f);
-            public static readonly Material FadedRedCloth = CreateMaterial("Mat_FadedRedCloth", new Color(0.42f, 0.04f, 0.035f, 1f), 0.12f);
-            public static readonly Material FadedWhiteCloth = CreateMaterial("Mat_FadedWhiteCloth", new Color(0.62f, 0.58f, 0.48f, 1f), 0.12f);
+            public static readonly Material DoorPaper = CreateDoubleSidedMaterial("Mat_DirtyHanjiPaper", new Color(0.62f, 0.56f, 0.42f, 1f), 0.18f);
+            public static readonly Material TalismanPaper = CreateDoubleSidedMaterial("Mat_FadedTalismanPaper", new Color(0.78f, 0.62f, 0.23f, 1f), 0.16f);
+            public static readonly Material TalismanInk = CreateDoubleSidedMaterial("Mat_DriedRedInk", new Color(0.42f, 0.03f, 0.02f, 1f), 0.2f);
+            public static readonly Material Rope = CreateDoubleSidedMaterial("Mat_StrawRope", new Color(0.48f, 0.39f, 0.20f, 1f), 0.18f);
+            public static readonly Material FadedRedCloth = CreateDoubleSidedMaterial("Mat_FadedRedCloth", new Color(0.42f, 0.04f, 0.035f, 1f), 0.12f);
+            public static readonly Material FadedWhiteCloth = CreateDoubleSidedMaterial("Mat_FadedWhiteCloth", new Color(0.62f, 0.58f, 0.48f, 1f), 0.12f);
             public static readonly Material Jar = CreateMaterial("Mat_DarkOnggiJar", new Color(0.22f, 0.10f, 0.055f, 1f), 0.58f);
             public static readonly Material JarLid = CreateMaterial("Mat_OnggiLid", new Color(0.12f, 0.065f, 0.045f, 1f), 0.48f);
             public static readonly Material Artifact = CreateMaterial("Mat_BrassArtifact", new Color(0.68f, 0.42f, 0.13f, 1f), 0.54f);
@@ -2137,7 +2153,7 @@ namespace KHorrorGame.Editor
             public static readonly Material Tire = CreateMaterial("Mat_WornTireRubber", new Color(0.018f, 0.018f, 0.016f, 1f), 0.34f);
             public static readonly Material Terminal = CreateMaterial("Mat_TerminalCase", new Color(0.012f, 0.045f, 0.036f, 1f), 0.46f);
             public static readonly Material ScreenGlow = CreateEmissionMaterial("Mat_ScreenGlow", new Color(0.1f, 0.85f, 0.55f, 1f), 1.6f);
-            public static readonly Material LanternPaper = CreateMaterial("Mat_AgedLanternPaper", new Color(0.86f, 0.50f, 0.28f, 1f), 0.24f);
+            public static readonly Material LanternPaper = CreateDoubleSidedMaterial("Mat_AgedLanternPaper", new Color(0.86f, 0.50f, 0.28f, 1f), 0.24f);
             public static readonly Material LanternGlow = CreateEmissionMaterial("Mat_LanternGlow", new Color(1f, 0.43f, 0.18f, 1f), 1.9f);
             public static readonly Material CandleWax = CreateMaterial("Mat_CandleWax", new Color(0.82f, 0.73f, 0.55f, 1f), 0.28f);
             public static readonly Material RustedMetal = CreateMaterial("Mat_RustedIron", new Color(0.18f, 0.12f, 0.08f, 1f), 0.38f);
