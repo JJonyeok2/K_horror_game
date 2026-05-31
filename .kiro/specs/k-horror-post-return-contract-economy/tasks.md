@@ -9,12 +9,13 @@
   - 완료 증빙: RED 컴파일 실패 `VanTerminalCommand`/`VanTerminalCommandType` 누락 확인, `GameLoopControllerTests` 13/13, `VanTerminalControllerTests` 10/10, `MainSceneCompletesPhysicalCargoReturnAndSettlementLoop` 1/1, `git diff --check`, 코드 commit `166aac7`, push `origin/unity-conversion`.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 5.1, 5.2, 5.3, 5.4_
 
-- [ ] Task 2. 쿼터 부족 하루 마감과 부채 압박 RED/GREEN
+- [x] Task 2. 쿼터 부족 하루 마감과 부채 압박 RED/GREEN
   - 쿼터 부족 상태에서 `EndDay` 명령이 남은 일수를 줄이는 RED 테스트를 작성한다.
   - 마지막 날 쿼터 부족 마감이 부채와 실패 카운트를 증가시키는 RED 테스트를 작성한다.
   - 쿼터 달성 마감이 다음 계약으로 넘어가고 단말기에 다음 쿼터를 표시하는 테스트를 작성한다.
   - `GameLoopController.EndContractDay()`와 단말기 피드백/본문 표시를 구현한다.
   - 관련 EditMode 테스트, `git diff --check` 실행 후 코드 커밋/푸시와 문서 체크 커밋/푸시를 분리한다.
+  - 완료 증빙: RED에서 `EndDay` 비활성/실패 명령 확인, `GameLoopControllerTests` 15/15, `VanTerminalControllerTests` 11/11, `ContractRunStateTests` 5/5, `git diff --check`, 코드 commit `6e26f62`, push `origin/unity-conversion`.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 5.1, 5.2, 5.3, 5.4_
 
 - [ ] Task 3. 화물 목록과 선택 정산/보관 RED/GREEN
