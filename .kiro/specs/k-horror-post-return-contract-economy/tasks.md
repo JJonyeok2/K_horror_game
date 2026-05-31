@@ -1,11 +1,12 @@
 # Implementation Plan
 
-- [ ] Task 1. 귀환 후 단말기 선택 메뉴 RED/GREEN
+- [x] Task 1. 귀환 후 단말기 선택 메뉴 RED/GREEN
   - `VanTerminalCommand` 값 객체와 선택지 목록 테스트를 먼저 작성한다.
   - 봉고 허브에서 적재 화물이 있을 때 `OperateBongoTerminal()`이 자동 정산하지 않고 화물 검토 피드백을 띄우는 RED 테스트를 작성한다.
   - `GameLoopController.AvailableTerminalCommands()`와 `ExecuteTerminalCommand()`를 구현한다.
   - `VanTerminalController` 본문에 선택지와 비활성 사유가 표시되는지 검증한다.
   - 관련 EditMode 테스트, `git diff --check` 실행 후 코드 커밋/푸시와 문서 체크 커밋/푸시를 분리한다.
+  - 완료 증빙: RED 컴파일 실패 `VanTerminalCommand`/`VanTerminalCommandType` 누락 확인, `GameLoopControllerTests` 13/13, `VanTerminalControllerTests` 10/10, `MainSceneCompletesPhysicalCargoReturnAndSettlementLoop` 1/1, `git diff --check`, 코드 commit `166aac7`, push `origin/unity-conversion`.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 5.1, 5.2, 5.3, 5.4_
 
 - [ ] Task 2. 쿼터 부족 하루 마감과 부채 압박 RED/GREEN
