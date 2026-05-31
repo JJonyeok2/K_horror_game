@@ -3,7 +3,7 @@
 ## Source
 
 - Branch: `codex/unity-migration-phase1`
-- Commit: `7f914fa`
+- Commit: `60a33ec`
 - Scene: `Assets/Scenes/KHorror_Main.unity`
 - Generated: `2026-05-31 21:14:53 UTC`
 
