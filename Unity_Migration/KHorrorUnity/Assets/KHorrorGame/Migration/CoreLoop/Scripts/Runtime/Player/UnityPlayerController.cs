@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -45,10 +46,10 @@ namespace KHorrorGame.Migration
         private float cameraPitch;
         private bool isExhausted;
         private bool inputLocked;
-        private static Material heldArtifactMaterial;
+        private static readonly Dictionary<string, Material> heldArtifactMaterials = new Dictionary<string, Material>();
         private static readonly Vector3 LeftHandHeldLocalPosition = new Vector3(-0.30f, -0.22f, 0.43f);
         private static readonly Vector3 RightHandHeldLocalPosition = new Vector3(0.30f, -0.22f, 0.43f);
-        private static readonly Vector3 TwoHandHeldLocalPosition = new Vector3(0f, -0.24f, 0.42f);
+        private static readonly Vector3 TwoHandHeldLocalPosition = new Vector3(0f, -0.30f, 0.42f);
         private static readonly Vector3 OneHandHeldScale = new Vector3(0.46f, 0.34f, 0.28f);
         private static readonly Vector3 TwoHandHeldScale = new Vector3(1.18f, 0.72f, 0.42f);
 
@@ -583,7 +584,7 @@ namespace KHorrorGame.Migration
             var renderer = held.GetComponent<Renderer>();
             if (renderer != null)
             {
-                renderer.sharedMaterial = HeldArtifactMaterial();
+                renderer.sharedMaterial = HeldArtifactMaterial(item);
             }
 
             var collider = held.GetComponent<Collider>();
@@ -591,20 +592,167 @@ namespace KHorrorGame.Migration
             {
                 DestroyHeldObject(collider);
             }
+
+            if (item.HandSlots >= 2)
+            {
+                AddLargeHeldDetailPieces(held.transform, item);
+            }
         }
 
-        private static Material HeldArtifactMaterial()
+        private static Material HeldArtifactMaterial(ArtifactDefinition item)
         {
-            if (heldArtifactMaterial == null)
+            var key = HeldMaterialKey(item);
+            if (!heldArtifactMaterials.TryGetValue(key, out var material) || material == null)
             {
-                heldArtifactMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                heldArtifactMaterial.name = "RuntimeHeldArtifactMaterial";
-                heldArtifactMaterial.color = new Color(0.86f, 0.76f, 0.52f, 1f);
-                heldArtifactMaterial.SetColor("_EmissionColor", new Color(0.22f, 0.18f, 0.08f, 1f));
-                heldArtifactMaterial.EnableKeyword("_EMISSION");
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Standard");
+                }
+
+                material = new Material(shader);
+                material.name = "RuntimeHeldArtifactMaterial_" + key;
+                material.color = HeldArtifactColor(item);
+                material.SetColor("_EmissionColor", HeldArtifactEmission(item));
+                material.EnableKeyword("_EMISSION");
+                heldArtifactMaterials[key] = material;
             }
 
-            return heldArtifactMaterial;
+            return material;
+        }
+
+        private static string HeldMaterialKey(ArtifactDefinition item)
+        {
+            if (item == null)
+            {
+                return "default";
+            }
+
+            if (item.HasTag("shrine") || item.HasTag("tablet") || item.DisplayName.ToLowerInvariant().Contains("tablet"))
+            {
+                return "shrine_tablet";
+            }
+
+            if (item.HasTag("metal") || item.DisplayName.ToLowerInvariant().Contains("brass"))
+            {
+                return "aged_metal";
+            }
+
+            if (item.HasTag("paper") || item.DisplayName.ToLowerInvariant().Contains("ledger"))
+            {
+                return "aged_paper";
+            }
+
+            return item.HandSlots >= 2 ? "large_wood" : "small_wood";
+        }
+
+        private static Color HeldArtifactColor(ArtifactDefinition item)
+        {
+            var key = HeldMaterialKey(item);
+            switch (key)
+            {
+                case "shrine_tablet":
+                    return new Color(0.42f, 0.31f, 0.18f, 0.96f);
+                case "aged_metal":
+                    return new Color(0.62f, 0.46f, 0.19f, 1f);
+                case "aged_paper":
+                    return new Color(0.58f, 0.51f, 0.38f, 1f);
+                case "large_wood":
+                    return new Color(0.50f, 0.34f, 0.22f, 1f);
+                default:
+                    return new Color(0.48f, 0.38f, 0.28f, 1f);
+            }
+        }
+
+        private static Color HeldArtifactEmission(ArtifactDefinition item)
+        {
+            var key = HeldMaterialKey(item);
+            switch (key)
+            {
+                case "shrine_tablet":
+                    return new Color(0.08f, 0.035f, 0.015f, 1f);
+                case "aged_metal":
+                    return new Color(0.05f, 0.035f, 0.01f, 1f);
+                default:
+                    return new Color(0.03f, 0.02f, 0.012f, 1f);
+            }
+        }
+
+        private static void AddLargeHeldDetailPieces(Transform heldRoot, ArtifactDefinition item)
+        {
+            CreateHeldDetail(
+                heldRoot,
+                "HeldDetail_TopTrim",
+                new Vector3(0f, 0.53f, -0.51f),
+                new Vector3(0.95f, 0.06f, 0.035f),
+                new Color(0.16f, 0.08f, 0.04f, 1f));
+            CreateHeldDetail(
+                heldRoot,
+                "HeldDetail_BottomTrim",
+                new Vector3(0f, -0.53f, -0.51f),
+                new Vector3(0.95f, 0.06f, 0.035f),
+                new Color(0.16f, 0.08f, 0.04f, 1f));
+            CreateHeldDetail(
+                heldRoot,
+                "HeldDetail_Talisman",
+                new Vector3(0.27f, 0.05f, -0.54f),
+                new Vector3(0.16f, 0.46f, 0.03f),
+                new Color(0.64f, 0.54f, 0.30f, 1f));
+            CreateHeldDetail(
+                heldRoot,
+                "HeldDetail_TabletFace",
+                new Vector3(-0.18f, 0.02f, -0.545f),
+                new Vector3(0.22f, 0.34f, 0.032f),
+                new Color(0.10f, 0.055f, 0.035f, 1f));
+        }
+
+        private static void CreateHeldDetail(
+            Transform parent,
+            string name,
+            Vector3 localPosition,
+            Vector3 localScale,
+            Color color)
+        {
+            var detail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            detail.name = name;
+            detail.transform.SetParent(parent, false);
+            detail.transform.localPosition = localPosition;
+            detail.transform.localRotation = Quaternion.identity;
+            detail.transform.localScale = localScale;
+
+            var renderer = detail.GetComponent<Renderer>();
+            if (renderer != null)
+            {
+                renderer.sharedMaterial = DetailMaterial(name, color);
+            }
+
+            var collider = detail.GetComponent<Collider>();
+            if (collider != null)
+            {
+                DestroyHeldObject(collider);
+            }
+        }
+
+        private static Material DetailMaterial(string name, Color color)
+        {
+            var key = "detail_" + name;
+            if (!heldArtifactMaterials.TryGetValue(key, out var material) || material == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Standard");
+                }
+
+                material = new Material(shader);
+                material.name = "RuntimeHeldArtifactMaterial_" + key;
+                material.color = color;
+                material.SetColor("_EmissionColor", new Color(color.r * 0.08f, color.g * 0.08f, color.b * 0.08f, 1f));
+                material.EnableKeyword("_EMISSION");
+                heldArtifactMaterials[key] = material;
+            }
+
+            return material;
         }
 
         private static void DestroyHeldObject(Object target)

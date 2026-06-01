@@ -170,9 +170,51 @@ namespace KHorrorGame.Migration.Tests
                 Assert.AreEqual("TwoHandHeldMount", mount.name);
                 Assert.LessOrEqual(Mathf.Abs(mount.localPosition.x), 0.05f, "Two-hand cargo should sit near the center of the view.");
                 Assert.GreaterOrEqual(mount.localPosition.y, -0.32f, "Two-hand cargo should be high enough to block the lower view.");
+                Assert.LessOrEqual(mount.localPosition.y, -0.28f, "Two-hand cargo should sit low enough that the center prompt remains readable.");
                 Assert.LessOrEqual(mount.localPosition.z, 0.5f, "Two-hand cargo should be close to the camera, not floating far ahead.");
                 Assert.GreaterOrEqual(held.transform.localScale.x, 1.05f, "Large cargo needs enough width to visibly cover the center view.");
                 Assert.GreaterOrEqual(held.transform.localScale.y, 0.62f, "Large cargo needs enough height to obscure the lower view.");
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
+        public void LargeHeldArtifactUsesMutedMaterialAndReadableDetailPieces()
+        {
+            var fixture = new CargoDepositFixture(true);
+
+            try
+            {
+                Assert.IsTrue(fixture.Actor.TryCollectArtifact(new ArtifactDefinition(
+                    "Jongga Spirit Tablet",
+                    760,
+                    4.5f,
+                    5,
+                    new[] { "shrine", "tablet" },
+                    2)));
+
+                var held = GameObject.Find("Held_Jongga Spirit Tablet");
+                Assert.IsNotNull(held);
+
+                var renderer = held.GetComponent<Renderer>();
+                Assert.IsNotNull(renderer);
+                var color = renderer.sharedMaterial.color;
+                Assert.LessOrEqual(Mathf.Max(color.r, color.g, color.b), 0.72f, "The carried shrine tablet should not bloom into a flat white rectangle.");
+                Assert.GreaterOrEqual(color.a, 0.82f, "The carried object should stay legible instead of becoming a transparent placeholder.");
+
+                var detailCount = 0;
+                for (var i = 0; i < held.transform.childCount; i++)
+                {
+                    if (held.transform.GetChild(i).name.StartsWith("HeldDetail_"))
+                    {
+                        detailCount += 1;
+                    }
+                }
+
+                Assert.GreaterOrEqual(detailCount, 3, "Large carried artifacts need visible trim/talisman/detail pieces so they read as props, not boxes.");
             }
             finally
             {
@@ -201,6 +243,34 @@ namespace KHorrorGame.Migration.Tests
                 Assert.Greater(rightHeld.transform.parent.localPosition.x, 0.18f);
                 Assert.GreaterOrEqual(leftHeld.transform.localScale.x, 0.42f, "One-hand cargo should not be a tiny placeholder cube.");
                 Assert.GreaterOrEqual(rightHeld.transform.localScale.x, 0.42f, "One-hand cargo should not be a tiny placeholder cube.");
+            }
+            finally
+            {
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
+        public void SmallHeldArtifactsUseDistinctReadableMaterials()
+        {
+            var fixture = new CargoDepositFixture(true);
+
+            try
+            {
+                Assert.IsTrue(fixture.Actor.TryCollectArtifact(new ArtifactDefinition("Ledger", 230, 1.5f, 1, new[] { "paper" }, 1)));
+                Assert.IsTrue(fixture.Actor.TryCollectArtifact(new ArtifactDefinition("Brass Bowl", 180, 1.2f, 1, new[] { "metal" }, 1)));
+
+                var leftHeld = GameObject.Find("Held_Ledger");
+                var rightHeld = GameObject.Find("Held_Brass Bowl");
+                Assert.IsNotNull(leftHeld);
+                Assert.IsNotNull(rightHeld);
+
+                var leftColor = leftHeld.GetComponent<Renderer>().sharedMaterial.color;
+                var rightColor = rightHeld.GetComponent<Renderer>().sharedMaterial.color;
+
+                Assert.AreNotEqual(leftColor, rightColor, "Different one-hand artifacts should not share the same flat placeholder material.");
+                Assert.LessOrEqual(Mathf.Max(leftColor.r, leftColor.g, leftColor.b), 0.78f);
+                Assert.LessOrEqual(Mathf.Max(rightColor.r, rightColor.g, rightColor.b), 0.78f);
             }
             finally
             {

@@ -111,6 +111,48 @@ namespace KHorrorGame.Migration.Tests
         }
 
         [Test]
+        public void LargeStoredCargoRepickupRestoresDetailedTwoHandHeldView()
+        {
+            var fixture = new CargoHoldFixture();
+            var actor = CreateActor("LargeCargoRepickupActor");
+            VanCargoItem cargoItem = null;
+
+            try
+            {
+                var tablet = new ArtifactDefinition(
+                    "Jongga Spirit Tablet",
+                    760,
+                    4.5f,
+                    5,
+                    new[] { "shrine", "tablet" },
+                    2);
+                Assert.IsTrue(fixture.Hold.TryStore(tablet, out cargoItem));
+
+                ((IInteractable)cargoItem).Interact(actor);
+
+                var held = GameObject.Find("Held_Jongga Spirit Tablet");
+                Assert.IsNotNull(held);
+                Assert.AreEqual("TwoHandHeldMount", held.transform.parent.name);
+                Assert.LessOrEqual(Mathf.Max(
+                    held.GetComponent<Renderer>().sharedMaterial.color.r,
+                    held.GetComponent<Renderer>().sharedMaterial.color.g,
+                    held.GetComponent<Renderer>().sharedMaterial.color.b), 0.72f);
+                Assert.GreaterOrEqual(held.transform.childCount, 3, "Re-picked large shrine cargo should keep the detailed carried prop treatment.");
+                Assert.AreEqual(0, fixture.Hold.CargoCount);
+            }
+            finally
+            {
+                DestroyActor(actor);
+                if (cargoItem != null)
+                {
+                    Object.DestroyImmediate(cargoItem.gameObject);
+                }
+
+                fixture.Destroy();
+            }
+        }
+
+        [Test]
         public void StoredCargoPickupFailsWhenHandsAreFull()
         {
             var fixture = new CargoHoldFixture();
