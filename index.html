@@ -13,8 +13,8 @@
 html,body{height:100%;overscroll-behavior:none;position:fixed;inset:0;width:100%;touch-action:none}#hud,#menu,#end,#view{--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);--t:env(safe-area-inset-top)}#hud{inset:var(--t) var(--r) var(--b) var(--l)!important}
 body{margin:0;background:#000;color:var(--paper);color-scheme:dark;font:500 16px/1.6 "Noto Sans KR","Noto Sans CJK KR",sans-serif;overflow:hidden;word-break:keep-all;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font:inherit;min-height:48px;padding:10px 20px;border:2px solid var(--y);background:#000c;color:var(--y);cursor:pointer;touch-action:manipulation}
-button.main{background:var(--y);color:#000;font-weight:900}
+button{font:inherit;min-height:48px;padding:10px 20px;border:1.5px solid #e9e2d0a0;background:#000a;color:var(--paper);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--y);border-color:var(--y);color:#000;font-weight:900}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.45;cursor:wait}
 [hidden]{display:none!important}
@@ -29,12 +29,12 @@ small{font-size:14px;color:#b9b29f}
 #goal b{display:block;font-weight:900;font-size:24px;color:var(--y);font-variant-numeric:tabular-nums;line-height:1.3}
 #bat{position:absolute;right:20px;top:20px;width:120px;text-align:right;font-size:14px}
 .bar{height:12px;border:2px solid var(--paper);padding:2px;margin-top:4px}.bar i{display:block;height:100%;background:var(--paper)}
-#run{height:3px;background:var(--y);margin:6px 0 0 auto;width:100%}
+#run{height:3px;background:#e9e2d0a0;margin:6px 0 0 auto;width:100%}
 #bat.low{color:#ff5a3c}#bat.low .bar{border-color:#ff5a3c}#bat.low .bar i{background:#ff5a3c}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fff9}
 #cap{position:absolute;left:50%;top:38%;font-weight:900;font-size:clamp(26px,5vw,44px);color:var(--y);transform:translate(-50%,-50%);opacity:0;white-space:nowrap}
 #cap::after{content:attr(data-t);position:absolute;left:5px;top:6px;opacity:.4}
-#use{position:absolute;left:50%;top:76%;transform:translateX(-50%);pointer-events:auto;white-space:nowrap}
+#use{background:#d9d0b6;color:#1c1a14;border:0;border-left:3px double #a2291a;font-weight:900;box-shadow:0 2px 0 #0008;position:absolute;left:50%;top:76%;transform:translateX(-50%);pointer-events:auto;white-space:nowrap}
 #tip{position:absolute;left:0;right:0;top:67%;text-align:center;padding:0 20px;transition:opacity .6s;opacity:0;text-shadow:0 0 8px #000,0 0 3px #000}
 #boss{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(380px,44vw);text-align:center;text-shadow:0 0 8px #000}
 #boss b{font-weight:900;font-size:clamp(38px,8vw,64px);line-height:1;color:var(--y);font-variant-numeric:tabular-nums}#boss.nm b{font-size:22px}#boss .bar{margin-top:6px;border-color:var(--y)}#boss .bar i{background:var(--y)}
@@ -51,15 +51,17 @@ small{font-size:14px;color:#b9b29f}
 #tog{right:42px;bottom:180px;width:62px;height:62px;font-size:13px!important}
 #tog.on{background:#ffefb8!important;color:#000}
 .p1 #tog{right:28px;bottom:70px;width:84px;height:84px;font-size:15px!important}
-/* 페이즈 2: 명부 종이와 正자 */
-.p2 #goal{background:#d9d0b6;color:#1c1a14;text-shadow:none;padding:5px 16px 7px 12px;max-width:min(330px,46vw);transform:rotate(-1.1deg);font:400 23px/1.15 "Nanum Pen Script","Noto Sans KR",cursive;box-shadow:0 2px 0 #0008;background-image:linear-gradient(transparent calc(100% - 1px),#a3977899 0);background-size:100% 27px}
-.p2 #goal b{color:#a2291a;font:900 14px/1.5 "Noto Sans KR",sans-serif}
+/* 명부 종이와 正자. 두 페이즈가 같이 쓴다
+   종이: 읽을 것(할 일, 대화, 설명, 수첩). 노랑: 제목, 수, 쏠 곳. 빨강: 피할 것 */
+.p1 #goal{filter:brightness(.86)}
+#goal{background:#d9d0b6;color:#1c1a14;text-shadow:none;padding:5px 16px 7px 12px;max-width:min(330px,46vw);transform:rotate(-1.1deg);font:400 23px/1.15 "Nanum Pen Script","Noto Sans KR",cursive;box-shadow:0 2px 0 #0008;background-image:linear-gradient(transparent calc(100% - 1px),#a3977899 0);background-size:100% 27px}
+#goal b{color:#a2291a;font:900 14px/1.5 "Noto Sans KR",sans-serif}
 .tally{font-weight:900;letter-spacing:.06em;color:var(--y);font-size:clamp(19px,3vw,27px);line-height:1.15;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap}
 #boss .bar{display:none}#boss{width:auto}#boss b{font-size:clamp(30px,5vw,46px)}#boss.nm b{font:400 34px/1.1 "Nanum Pen Script","Noto Sans KR",cursive;color:var(--paper)}#boss.nm .tally{color:#ff5a3c}
 #life .tally{color:var(--paper);font-size:44px;line-height:1}#life .tally.low{color:#ff5a3c}
 #chap{position:absolute;left:50%;top:25%;background:#d9d0b6;color:#1c1a14;padding:8px 34px 10px 26px;font:400 clamp(30px,5vw,46px)/1.15 "Nanum Pen Script","Noto Sans KR",cursive;opacity:0;white-space:nowrap;transform:translate(-50%,-50%) rotate(-1.6deg);border-left:3px double #a2291a}
 #chap small{display:block;font:500 13px/1.5 "Noto Sans KR",sans-serif;color:#5b5340}
-#sub{display:block;font:500 13.5px/1.45 "Noto Sans KR",sans-serif;color:#d8d0bb;max-width:25em;margin-top:2px}.p2 #sub{color:#4b4534}
+#sub{display:block;font:500 13.5px/1.45 "Noto Sans KR",sans-serif;color:#d8d0bb;max-width:25em;margin-top:2px}#sub{color:#4b4534}
 #tip{font-size:17px}#tip:not(:empty)::before{content:""}
 #how{position:absolute;left:50%;top:21%;transform:translateX(-50%);opacity:0;background:#000b;color:var(--paper);padding:5px 16px;text-align:center;white-space:nowrap;font-size:16px}
 #how b{color:#ff7a5c;margin-right:10px;font-weight:900}
@@ -69,6 +71,7 @@ small{font-size:14px;color:#b9b29f}
 #mark i{position:absolute;left:-9px;top:-10px;border:9px solid transparent;border-top:13px solid currentColor;border-bottom:0;filter:drop-shadow(0 0 2px #000)}#mark span{position:absolute;left:-30px;width:60px;text-align:center;top:-31px}#mark.foe{color:#ff5a3c}
 #how em,#nbody em{font-style:normal;font-weight:900}#how em.r,#nbody em.r{color:#c4180c}#how em.y,#nbody em.y{background:#ffd400;color:#1c1a14;padding:0 5px}#how:not(.big) em.r{color:#ff6a58}
 .diff{display:flex;align-items:center;gap:6px;font-size:14px}.diff span{margin-right:4px}.diff button{min-height:40px;padding:4px 14px;border:1.5px solid #e9e2d088;color:var(--paper);background:#0008;font-size:14px}.diff button[aria-pressed=true]{background:var(--paper);color:#000;border-color:var(--paper);font-weight:900}#note .diff button{background:none;color:#1c1a14;border-color:#1c1a1488}#note .diff button[aria-pressed=true]{background:#1c1a14;color:#f2ead4}#end .diff{justify-content:center}
+.slip{background:#d9d0b6;color:#1c1a14;border-left:4px double #a2291a;padding:16px 40px 20px 32px;transform:rotate(-1.2deg);text-align:left;font-size:16px;line-height:1.5}.slip span{font:400 clamp(38px,7vw,58px)/1.15 "Nanum Pen Script","Noto Sans KR",cursive}.slip p{margin:4px 0 0}
 #aim.dark::before,#aim.dark::after{opacity:.3}
 #nb{position:absolute;right:20px;top:78px;pointer-events:auto;min-height:36px;padding:3px 12px;font-size:14px;border:1.5px solid #e9e2d088;color:var(--paper);background:#0008}
 .touch #nb{right:156px;top:8px;min-height:44px}.touch.ing #full{right:232px}
@@ -81,15 +84,15 @@ small{font-size:14px;color:#b9b29f}
 .touch #pad{display:block}
 #stick{position:absolute;left:24px;bottom:28px;width:124px;height:124px;border-radius:50%;border:2px solid #e9e2d066}
 #stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#e9e2d088}
-#talk{position:fixed;left:50%;bottom:max(3vh,14px);transform:translateX(-50%);width:min(720px,calc(100vw - 28px));background:#000e;border:2px solid var(--y);padding:14px 20px 16px;cursor:pointer}
-#talk b{color:var(--y);font-weight:900}#talk p{margin:2px 0 0;min-height:3.2em;font-size:17px}
+#talk{position:fixed;left:50%;bottom:max(3vh,14px);transform:translateX(-50%);width:min(720px,calc(100vw - 28px));background:#d9d0b6;color:#1c1a14;border-left:4px double #a2291a;box-shadow:0 3px 0 #0008;padding:10px 24px 16px;cursor:pointer}
+#talk b{color:#a2291a;font:400 30px/1.2 "Nanum Pen Script","Noto Sans KR",cursive}#talk p{margin:2px 0 0;min-height:3.2em;font-size:17px}#talk small{color:#5b5340}#talk button{background:none;color:#1c1a14;border-color:#1c1a14;text-align:left}#talk button:hover,#talk button:focus-visible{background:#1c1a14;color:#f2ead4;outline-color:#a2291a}
 #talk .row{margin-top:10px}#talk small{float:right}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;display:grid;place-items:center;text-align:center;padding:24px;font-size:18px;white-space:pre-line;line-height:2}
 #end{position:fixed;inset:0;display:grid;gap:16px;align-content:center;justify-items:center;text-align:center;background:#000;padding:24px}
 #end h2{font-weight:900;font-size:clamp(44px,12vw,88px);line-height:1.05;color:var(--y);margin:0}
-#end p{margin:0;max-width:30em;white-space:pre-line}
+#end p{margin:0;max-width:30em;white-space:pre-line}#end h2{text-shadow:none}
 #view{position:fixed;left:20px;right:20px;bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:14px}
-@media(max-height:480px){#end{gap:8px;padding:10px 20px}#end h2{font-size:42px}#end p{font-size:14.5px;line-height:1.4}#sub{font-size:12px;max-width:21em}#how{top:17%;font-size:14px}#how.big{font-size:15px;padding:6px 16px 9px;width:min(440px,52vw)}#how.big b{font-size:26px}.touch #nb{top:6px;min-height:38px}#nbody{font-size:14.5px}#note h2{font-size:28px}#tip{top:auto;bottom:14px;padding:0 230px 0 170px;font-size:14px;line-height:1.4}#goal b{font-size:19px}#goal{left:12px;top:8px;font-size:14px}#boss{top:6px}#boss b{font-size:32px}#bat{top:10px;right:14px}.touch #ammo{top:64px;right:14px;font-size:24px}.touch #life{top:118px;left:14px}#life .tally{font-size:32px}.p2 #goal{font-size:19px;padding:2px 12px 4px 10px;background-size:100% 23px}.p2 #goal b{font-size:12px}#boss b{font-size:26px!important}.tally{font-size:17px}#menu p{font-size:14px;line-height:1.45}#menu .tape{height:8px}#talk{padding:8px 16px 10px}#talk p{font-size:15px;line-height:1.45}#talk .row button{min-height:42px;padding:6px 14px}#menu{padding-top:20px;gap:8px}#menu h1{font-size:44px}#menu small{font-size:13px}#use{top:58%}#talk p{min-height:0}}
+@media(max-height:480px){#end{gap:8px;padding:10px 20px}#end h2{font-size:42px}#end p{font-size:14.5px;line-height:1.4}#sub{font-size:12px;max-width:21em}#how{top:17%;font-size:14px}#how.big{font-size:15px;padding:6px 16px 9px;width:min(440px,52vw)}#how.big b{font-size:26px}.touch #nb{top:6px;min-height:38px}#nbody{font-size:14.5px}#note h2{font-size:28px}#tip{top:auto;bottom:14px;padding:0 230px 0 170px;font-size:14px;line-height:1.4}#goal b{font-size:19px}#goal{left:12px;top:8px;font-size:14px}#boss{top:6px}#boss b{font-size:32px}#bat{top:10px;right:14px}.touch #ammo{top:64px;right:14px;font-size:24px}.touch #life{top:118px;left:14px}#life .tally{font-size:32px}#goal{font-size:19px;padding:2px 12px 4px 10px;background-size:100% 23px}#goal b{font-size:12px}#boss b{font-size:26px!important}.tally{font-size:17px}#menu p{font-size:14px;line-height:1.45}#menu .tape{height:8px}#talk{padding:8px 16px 10px}#talk p{font-size:15px;line-height:1.45}#talk .row button{min-height:42px;padding:6px 14px}#menu{padding-top:20px;gap:8px}#menu h1{font-size:44px}#menu small{font-size:13px}#use{top:58%}#talk p{min-height:0}}
 @media(orientation:portrait){.p2 #boss{top:92px}.ing #full{right:auto;left:14px;top:auto;bottom:176px}.touch #life{top:150px}.touch #nb{top:112px;right:12px}#how{top:30%}.touch #ammo{top:70px}#tip{top:56%}}
 #slit{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#050505 0 4.5vh,transparent 4.5vh 11vh)}
 </style>
@@ -290,7 +293,7 @@ function world(){const s=G.step;lamps.forEach(l=>{l.on=true;l.dim=0;l.fail=0});
 function place(){const[a,b,c]=START[G.step];Object.assign(P,{x:a,z:b,yaw:c,pitch:0,sp:1,hid:null});$('slit').hidden=true;cut=null}
 const togUI=()=>{const b=$('tog');if(b.dataset.s!=G.on){b.dataset.s=G.on;b.classList.toggle('on',G.on);b.textContent='손전등 '+(G.on?'끄기':'켜기');b.setAttribute('aria-pressed',G.on)}};
 const torch=on=>{if(!G.flash||mode!='play'||on&&G.bat<=0)return;if(G.on!=on){G.on=on;hit(.25,0,2600,.04)}};
-const setStep=s=>{G.help=0;$('tip').style.opacity=0;G.step=s;goal();G.save={step:s,bat:Math.max(70,G.bat)}};
+const setStep=s=>{G.help=0;if(P1C[s])chap('명부 '+P1C[s][0],P1C[s][1]);$('tip').style.opacity=0;G.step=s;goal();G.save={step:s,bat:Math.max(70,G.bat)}};
 
 /* ---------- 대화 ---------- */
 let D=null;
@@ -328,7 +331,7 @@ function rise(){G.black=1.5;N.ji.g.visible=false;lamps[2].on=false;setStep(3);G.
 const callIn=()=>say([['인터폰','...반장님? 반장님 맞죠? 살아 있는 사람이 또 있었네.'],['인터폰','이름은 말 안 할게요. 그게 듣고 있어요. 잡아먹은 사람 모습으로 나타나거든요.'],['인터폰','불 밑으로는 못 들어와요. 빛을 계속 비추면 물러나고요. 배터리가 없으면 캐비닛에 숨어요. 멀리 있을 때요, 코앞에서 말고.'],['인터폰','문을 열려면 퓨즈가 있어야 해요. 선로 쪽 노란 선 근처에서 봤어요. 끝에 있는 배전반에 꽂으면 돼요.'],['인터폰','방폭문 앞에서 만나요. 그런데 나만 나오진 않을 거예요. 나인 척하는 것도 같이 나와요.'],['인터폰','눈을 보면 알 수 있어요. 대신 그것도 반장님을 봐요. 그러니까 아까 우리가 한 얘기, 기억해 둬요.']],()=>setStep(5));
 function usePanel(){say([['','퓨즈를 꽂고 차단기를 올렸다.'],['','멀리서 방폭문 잠금장치가 풀리는 소리가 났다. 그리고 비상등이 전부 꺼졌다.']],()=>{G.black=3;G.who=null;setStep(7);lamps[2].on=false;panelM.emissive.set(0x22ff55);panelL.color.set(0x30ff60);G.on=false;hit(.9,0,180,1.2,'lowpass');tone(70,30,2,.25);M.st='off';M.t=3.5;gk.visible=false;setTimeout(()=>{if(mode=='play'&&G.step==7)cap('마흔여덟.')},1500)})}
 function ending(n){mode='cine';$('hud').hidden=true;G.cine=0;G.c1=0;G.ok=n.k==G.who;G.took=n;G.left=G.ok?N[Object.keys(N).find(k=>N[k]!=n)]:N[G.who];cut=null;G.on=false;hit(.8,0,160,1.4,'lowpass')}
-const fade=(a,t='')=>{$('fade').style.opacity=a;$('fade').textContent=t};
+const fade=(a,t='')=>{$('fade').style.opacity=a;const f=$('fade'),[a1,b1]=t.split('\n\n');f.replaceChildren();if(b1){const c=document.createElement('div');c.className='slip';for(const[k,x]of[['span',a1],['p',b1]]){const e=document.createElement(k);e.textContent=x;c.append(e)}f.append(c)}else f.textContent=t};
 function finish(h,p,b,f){mode='end';document.exitPointerLock?.();$('hud').hidden=true;$('slit').hidden=true;$('end').hidden=false;$('end').children[0].textContent=h;$('end').children[1].textContent=p;$('again').textContent=b;$('again').onclick=f;fade(0);$('again').focus({preventScroll:true})}
 
 /* ---------- 조작 대상 ---------- */
@@ -628,7 +631,7 @@ function pack3(dt){gk.visible=false;if(BS.end>0&&(BS.end-=dt)<=0)return merge();
   for(const q of minis)if(q!=m&&q.hp>0&&!m.st){const e=hyp(m.x-q.x,m.z-q.z)||.1;if(e<1.7){m.x+=(m.x-q.x)/e*dt*3;m.z+=(m.z-q.z)/e*dt*3}}
   rollS(m,m.g,m.s,m.x-ox,m.z-oz,dt,.62);m.g.position.set(m.x+(m.fl>0?rnd(-.05,.05):0),m.y,m.z);thump(m.x,m.z,2.4,dt)})}
 /* ==================== 일과: 철책 안에서 차례로 벌어지는 일 ==================== */
-const QN=['등불 셋','불씨','','덫','','점호',''],QR=['첫째 줄','열두째 줄','스물셋째 줄','서른째 줄','서른아홉째 줄','마흔일곱째 줄'],QC=[360,367,374,384,393,403,408,999];
+const QN=['등불 셋','불씨','','덫','','점호',''],QR=['열째 줄','열여섯째 줄','스물셋째 줄','서른째 줄','서른아홉째 줄','마흔일곱째 줄'],P1C={4:['다섯째 줄','인터폰'],5:['여섯째 줄','퓨즈'],6:['일곱째 줄','배전반'],7:['여덟째 줄','방폭문']},QC=[360,367,374,384,393,403,408,999];
 const isF=()=>G.step==10&&G.q==6;
 /* ---------- 실: 객귀가 사람과 물건을 부리는 줄 ---------- */
 const thM=new T.MeshBasicMaterial({color:0x8a1408,fog:true}),thG=new T.CylinderGeometry(1,1,1,4,1,true),TH=Array.from({length:30},()=>{const m=new T.Mesh(thG,thM);m.visible=false;m.frustumCulled=false;S.add(m);return m});let thN=0;
@@ -957,7 +960,7 @@ addEventListener('orientationchange',()=>setTimeout(size,250));visualViewport?.a
 let wake;const awake=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch{}};
 const show=()=>{if(touch){full();awake()}fsUI();$('menu').hidden=$('end').hidden=$('view').hidden=true;$('hud').hidden=false;fade(0)};
 function begin(){audio();lock();reset();G.c1=0;place();for(const k in N)N[k].ry=-1;murmur(1);show();$('bat').hidden=$('tog').hidden=true;G.save={step:0,bat:100};
- mode='cine0';$('hud').hidden=true;fade(1,'페이즈 1. 점호\n\n새벽 2시 54분. 공습경보가 울린 지 41분째.');setTimeout(()=>{if(mode!='cine0')return;fade(0);mode='play';$('hud').hidden=false;tip(touch?'왼쪽 아래를 밀어 걷습니다':'WASD로 걷고, 가까이 가서 E를 누릅니다',6)},2600)}
+ mode='cine0';$('hud').hidden=true;fade(1,'페이즈 1. 점호\n\n새벽 2시 54분. 공습경보가 울린 지 41분째.');setTimeout(()=>{if(mode!='cine0')return;fade(0);mode='play';$('hud').hidden=false;chap('명부 첫째 줄','점호');tip(touch?'왼쪽 아래를 밀어 걷습니다':'WASD로 걷고, 가까이 가서 E를 누릅니다',6)},2600)}
 function retry(){audio();lock();const s=G.save||{step:0,bat:100};Object.assign(G,{dead:0,on:false,bat:s.bat,step:s.step,black:0,c1:0,sawHide:0});if(s.step<9)G.who=null;G.eyed=0;world();place();if(s.step==3){M.st='rise';M.t=2.4;M.x=19.5;M.z=-3;P.x=14.5;G.on=true}if(s.step==7)M.t=3;show();mode='play';s.step<10&&tip(OBJ[s.step]);if(s.step>=10){miniUp();fight(s.hp,s.q)}}
 function menu(){document.exitPointerLock?.();trig=0;G.step=0;world();mode='menu';lamps.forEach(l=>{l.on=true;l.dim=0});for(const k in N)N[k].g.visible=true;crowd.forEach(o=>o.visible=false);for(const k in N)N[k].g.visible=false;murmur(0);$('menu').hidden=false;$('hud').hidden=$('end').hidden=$('view').hidden=$('talk').hidden=$('slit').hidden=$('note').hidden=true;D=null;cut=null;fade(0);fsUI()}
 function viewer(){audio();mode='view';$('menu').hidden=true;$('view').hidden=false;for(const k in N)N[k].g.visible=false;Object.assign(O,{a:0,b:.08,d:innerWidth<innerHeight?4.4:3.4})}
