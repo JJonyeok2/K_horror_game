@@ -1,0 +1,1 @@
+{"name": "마흔여덟", "short_name": "마흔여덟", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#000000", "theme_color": "#000000", "lang": "ko", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
