@@ -61,11 +61,14 @@ small{font-size:14px;color:#b9b29f}small a{color:inherit}
 #life .tally{color:var(--paper);font-size:44px;line-height:1}#life .tally.low{color:#ff5a3c}
 #chap{position:absolute;left:50%;top:25%;background:#d9d0b6;color:#1c1a14;padding:8px 34px 10px 26px;font:400 clamp(30px,5vw,46px)/1.15 "Nanum Pen Script","Noto Sans KR",cursive;opacity:0;white-space:nowrap;transform:translate(-50%,-50%) rotate(-1.6deg);border-left:3px double #a2291a}
 #chap small{display:block;font:500 13px/1.5 "Noto Sans KR",sans-serif;color:#5b5340}
-#sub{display:block;font:500 13.5px/1.45 "Noto Sans KR",sans-serif;color:#d8d0bb;max-width:25em;margin-top:2px}#sub{color:#4b4534}
+#sub.fold{display:none!important}#sub{display:block;font:500 13.5px/1.45 "Noto Sans KR",sans-serif;color:#d8d0bb;max-width:25em;margin-top:2px}#sub{color:#4b4534}
 #tip{font-size:17px}#tip:not(:empty)::before{content:""}
 #how{position:absolute;left:50%;top:21%;transform:translateX(-50%);opacity:0;background:#000b;color:var(--paper);padding:5px 16px;text-align:center;white-space:nowrap;font-size:16px}
 #how b{color:#ff7a5c;margin-right:10px;font-weight:900}
 #how.big{background:#d9d0b6;color:#1c1a14;white-space:normal;width:min(520px,calc(100vw - 32px));padding:10px 22px 14px;font-size:18px;line-height:1.5;border-left:3px double #a2291a}
+/* 설명은 아래쪽에 띄워 적과 표시를 가리지 않는다. 그동안 조작 버튼은 치운다 */
+#how.big{top:auto!important;bottom:22px;z-index:3}.hold #pad,.hold #tip,.hold #use,.hold #ammo,.hold #life,.hold #aim,.hold #nb{visibility:hidden}
+#how small{display:none}#how.big small{display:block;margin-top:8px;color:#5b5340;font-size:14px;font-weight:900}#how b:empty{display:none}#how.big{box-shadow:0 2px 0 #0008}
 #how.big b{display:block;margin:0;color:#c4180c;font:400 34px/1.15 "Nanum Pen Script","Noto Sans KR",cursive}
 #mark{position:absolute;left:0;top:0;width:0;height:0;color:#fff;text-shadow:0 0 5px #000,0 0 2px #000;font-weight:900;font-size:13px}
 #mark i{position:absolute;left:-9px;top:-10px;border:9px solid transparent;border-top:13px solid currentColor;border-bottom:0;filter:drop-shadow(0 0 2px #000)}#mark span{position:absolute;left:-30px;width:60px;text-align:center;top:-31px}#mark.foe{color:#ff5a3c}
@@ -93,7 +96,7 @@ small{font-size:14px;color:#b9b29f}small a{color:inherit}
 #end p{margin:0;max-width:30em;white-space:pre-line}#end h2{text-shadow:none}
 #view{position:fixed;left:20px;right:20px;bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:14px}
 @media(max-height:480px){#end{gap:8px;padding:10px 20px}#end h2{font-size:42px}#end p{font-size:14.5px;line-height:1.4}#sub{font-size:12px;max-width:21em}#how{top:17%;font-size:14px}#how.big{font-size:15px;padding:6px 16px 9px;width:min(440px,52vw)}#how.big b{font-size:26px}.touch #nb{top:6px;min-height:38px}#nbody{font-size:14.5px}#note h2{font-size:28px}#tip{top:auto;bottom:14px;padding:0 230px 0 170px;font-size:14px;line-height:1.4}#goal b{font-size:19px}#goal{left:12px;top:8px;font-size:14px}#boss{top:6px}#boss b{font-size:32px}#bat{top:10px;right:14px}.touch #ammo{top:64px;right:14px;font-size:24px}.touch #life{top:118px;left:14px}#life .tally{font-size:32px}#goal{font-size:19px;padding:2px 12px 4px 10px;background-size:100% 23px}#goal b{font-size:12px}#boss b{font-size:26px!important}.tally{font-size:17px}#menu p{font-size:14px;line-height:1.45}#menu .tape{height:8px}#talk{padding:8px 16px 10px}#talk p{font-size:15px;line-height:1.45}#talk .row button{min-height:42px;padding:6px 14px}#menu{padding-top:20px;gap:8px}#menu h1{font-size:44px}#menu small{font-size:13px}#use{top:58%}#talk p{min-height:0}}
-@media(orientation:portrait){.p2 #boss{top:92px}.ing #full{right:auto;left:14px;top:auto;bottom:176px}.touch #life{top:150px}.touch #nb{top:112px;right:12px}#how{top:30%}.touch #ammo{top:70px}#tip{top:56%}}
+@media(orientation:portrait){.touch.ing #full,.ing #full{right:auto;left:14px;top:auto;bottom:176px}#goal{max-width:54vw;left:12px;top:10px}#sub{font-size:12px}.touch #ammo{top:62px}.touch #nb{top:106px;right:14px}.touch #life{top:140px;left:14px}#life .tally{font-size:32px}#boss{top:140px!important}#boss b{font-size:30px}.tally{font-size:18px}#tip{top:54%}#how{top:212px}#how.big{width:calc(100vw - 24px);font-size:17px;padding:14px 20px 18px}#chap{top:31%}}
 #slit{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#050505 0 4.5vh,transparent 4.5vh 11vh)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -105,12 +108,12 @@ small{font-size:14px;color:#b9b29f}small a{color:inherit}
   <h1>마흔여덟</h1><div class="tape"></div>
   <p>공습경보가 울린 밤, 당신은 지하철 대피소의 반장이다. 명부는 마흔일곱인데 점호를 하면 마흔여덟이 대답한다.</p>
   <div class="row"><button class="main" id="play" disabled>불러오는 중 0%</button><button id="p2" disabled>페이즈 2부터</button><button id="look" disabled>객귀 보기</button></div>
-  <div class="diff" role="group" aria-label="난이도"><span>난이도</span><button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button></div><small id="keys"></small><small id="ios" hidden>아이폰에서 전체 화면으로 하려면 사파리 공유 버튼에서 "홈 화면에 추가"를 누르고, 생긴 아이콘으로 여세요.</small>
+  <div class="diff" role="group" aria-label="난이도"><span>난이도</span><button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button></div><small id="keys"></small><button id="ext" hidden>사파리나 크롬으로 열기</button><small id="ios" hidden>아이폰에서 전체 화면으로 하려면 사파리 공유 버튼에서 "홈 화면에 추가"를 누르고, 생긴 아이콘으로 여세요.</small>
   <small>의상 모델: Mindfront (CC BY 4.0), punkduck (CC BY 4.0, 3.0), Elvaerwyn (CC BY), 일부 수정. <a href="https://github.com/JJonyeok2/K_horror_game/blob/gh-pages/CREDITS.md" target="_blank" rel="noopener">전체 출처</a></small>
 </section>
 <div id="hud" hidden>
   <div id="goal"><b id="clock">05:00</b><span id="obj"></span><small id="sub"></small></div>
-  <div id="mark" hidden><i></i><span></span></div><div id="how"><b></b><span></span></div><button id="nb">수첩</button>
+  <div id="mark" hidden><i></i><span></span></div><div id="how" aria-live="polite"><b></b><span></span><small></small></div><button id="nb">수첩</button>
   <div id="bat" hidden>배터리<div class="bar"><i></i></div><div id="run"></div></div>
   <div id="dot"></div><div id="aim" hidden></div>
   <div id="boss" hidden><b>48</b><div class="tally"></div></div><div id="ammo" hidden></div><div id="life" hidden></div><div id="cap"></div><div id="chap"><small></small><span></span></div><div id="tip"></div>
@@ -273,7 +276,11 @@ const CM=i=>{const[h,m]=CLK[i].split(':');return h*60+ +m};
 const showClock=()=>{const m=Math.floor(G.min);$('clock').textContent=String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const runClock=dt=>{const s=G.step,top=s==10?QC[(G.q||0)+1]-.01:s>=8?CM(8)+1.9:CM(s+1)-.01;if(G.min<top){G.min=Math.min(top,G.min+dt*(s>=10?.1:.5));showClock()}};
 const goal=()=>{$('obj').textContent=OBJ[G.step];G.min=CM(G.step);showClock()};
-const tip=(t,s=4)=>{$('tip').textContent=t;$('tip').style.opacity=1;G.tip=s};
+/* 자막: 글이 길수록 오래 띄우고, 읽는 중에 새 글이 오면 줄을 세운다. 2초 이하로 부른 짧은 말은 가운데에 바로 띄운다 */
+const readS=t=>clamp(2.4+t.length*.14,3.2,11);
+const showTip=(t,s)=>{$('tip').textContent=t;$('tip').style.opacity=1;G.tip=G.tipN=Math.max(s,readS(t));if(/^오세진|^문소현|^배순자|^유지호/.test(t)){G.log=(G.log||[]).filter(x=>x!=t);G.log.push(t);if(G.log.length>6)G.log.shift()}};
+const tip=(t,s=4)=>{if(s<=2)return brief(t);if(G.tip>0&&$('tip').textContent==t){G.tip=G.tipN;return}if(G.tip>G.tipN*.2){G.tq??=[];if(!G.tq.includes(t)){G.tq.push(t);if(G.tq.length>6)G.tq.shift()}return}showTip(t,s)};
+const tipOff=()=>{G.tq=[];G.tip=0;$('tip').style.opacity=0};
 const cap=(t,ms=1700)=>{const e=$('cap');e.textContent=e.dataset.t=t;e.getAnimations().forEach(a=>a.cancel());e.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.6},{opacity:0}],ms)};
 const put=(k,x,z)=>{const n=N[k];n.x=x;n.z=z;n.g.visible=true;n.g.position.set(x,0,z)};
 function reset(){Object.assign(G,{step:0,flash:false,on:false,bat:100,dead:0,who:null,talked:{},tip:0,black:0,saw:0,eyed:0});world()}
@@ -293,7 +300,7 @@ function world(){const s=G.step;lamps.forEach(l=>{l.on=true;l.dim=0;l.fail=0});
 function place(){const[a,b,c]=START[G.step];Object.assign(P,{x:a,z:b,yaw:c,pitch:0,sp:1,hid:null});$('slit').hidden=true;cut=null}
 const togUI=()=>{const b=$('tog');if(b.dataset.s!=G.on){b.dataset.s=G.on;b.classList.toggle('on',G.on);b.textContent='손전등 '+(G.on?'끄기':'켜기');b.setAttribute('aria-pressed',G.on)}};
 const torch=on=>{if(!G.flash||mode!='play'||on&&G.bat<=0)return;if(G.on!=on){G.on=on;hit(.25,0,2600,.04)}};
-const setStep=s=>{G.help=0;if(P1C[s])chap('명부 '+P1C[s][0],P1C[s][1]);$('tip').style.opacity=0;G.step=s;goal();G.save={step:s,bat:Math.max(70,G.bat)}};
+const setStep=s=>{G.help=0;if(P1C[s])chap('명부 '+P1C[s][0],P1C[s][1]);tipOff();G.step=s;goal();G.save={step:s,bat:Math.max(70,G.bat)}};
 
 /* ---------- 대화 ---------- */
 let D=null;
@@ -512,7 +519,7 @@ function boomAt(x,z,y){flashL.position.set(x,1.6,z);flashL.intensity=260;ashBurs
  if(hyp(P.x-x,P.z-z)<3.2)hurt(x,z,'drum');drums.forEach(e=>{if(e.on&&hyp(e.x-x,e.z-z)<4)setTimeout(()=>boom(e),180)});hudGun()}
 
 function meet(){loadLate();say([['오세진','비켜요! 문에서 떨어져!'],['오세진','상병 오세진입니다. 위에서 계단이 무너져서 굴러떨어졌습니다. 올라가는 길은 없습니다.'],[NP[G.who].n,G.who=='bae'?'그럼 저거랑 같이 여기 갇힌 거야?':'그럼 저거랑 같이 여기 갇힌 거예요?'],['오세진','선로 끝 비상구로 나가면 우리 부대 철책 안입니다. 거기로 끌어냅시다. 여긴 좁아서 피할 데가 없습니다.'],['오세진','저거, 빛을 받고 있을 때만 맞습니다. 맞으면 한 명씩 떨어져 나갑니다. 마흔여덟입니다. 제가 세어 봤습니다.'],['오세진','저는 팔이 나가서 못 쏩니다. 망루에서 서치라이트로 비춰 드리겠습니다. 쏘는 건 반장님이 하세요.'],['','소총을 받았다. 총에 손전등을 묶었다.'],['오세진','철책 밖은 지뢰밭입니다. 저것도, 우리도 못 나갑니다.']],()=>{setStep(10);G.q=0;G.save={step:10,bat:100,hp:48,q:0};card()})}
-function card(){mode='cine0';$('hud').hidden=true;fade(1,'페이즈 2. 철책 안\n\n마흔여덟. 하나도 남기지 않는다.');hit(.8,0,140,1.6,'lowpass');const t0=Date.now(),go=()=>{if(mode!='cine0')return;if(!rigOK||Date.now()-t0<2300)return setTimeout(go,150);miniUp();world();place();fade(0);mode='play';$('hud').hidden=false;G.el=null;G.min=0;fight(48,0)};loadLate().catch(()=>{$('fade').textContent='불러오지 못했습니다. 새로고침 해 주세요'});go()}
+function card(){mode='cine0';$('hud').hidden=true;fade(1,'페이즈 2. 철책 안\n\n마흔여덟. 하나도 남기지 않는다.');hit(.8,0,140,1.6,'lowpass');const t0=Date.now(),go=()=>{if(mode!='cine0')return;if(!rigOK||Date.now()-t0<3800)return setTimeout(go,150);miniUp();world();place();fade(0);mode='play';$('hud').hidden=false;G.el=null;G.min=0;fight(48,0)};loadLate().catch(()=>{$('fade').textContent='불러오지 못했습니다. 새로고침 해 주세요'});go()}
 const BSC=1.6;
 /* 正자 세기: 한 획이 하나 */
 const jeong=n=>'正'.repeat(Math.floor(n/5))+['','一','丅','下','止'][n%5];
@@ -522,8 +529,8 @@ const total=()=>BS.stage==2?minis.reduce((a,m)=>a+Math.max(0,m.hp),0)+8:BS.hp;
 const pull=()=>{if(mode=='play'&&G.step==10)W.buf=.3};
 function reload(){if(mode!='play'||G.step!=10||W.rel>0||W.mag>=30||W.res<=0)return;W.rel=1.4;hit(.25,0,1500,.08);setTimeout(()=>hit(.25,0,2300,.06),700);hudGun()}
 const inLight=(x,z,d)=>SL.on&&hyp(x-SL.x,z-SL.z)<3.6||floods.some(f=>f.on&&hyp(x-f.x,z-f.z)<f.r)||FLR.some(f=>f.lit>0&&hyp(x-f.x,z-f.z)<7)||G.on&&d<26&&!wall2(P.x,P.z,x,z)&&Math.cos(Math.atan2(z-P.z,x-P.x)-P.yaw)>.84;
-function dash(){if(mode!='play'||G.step!=10||W.dcd>0)return;let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+(K.sy||0),r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+(K.sx||0);if(hyp(f,r)<.2){f=-1;r=0}const m=hyp(f,r),c=Math.cos(P.yaw),s=Math.sin(P.yaw);W.dx=(c*f-s*r)/m;W.dz=(s*f+c*r)/m;W.dash=.3;W.dcd=.95;G.slow=0;hit(.3,0,420,.22)}
-function hurt(x,z,by){if(BS.inv>0||W.dash>0||mode!='play')return;BS.inv=LV('inv');W.life--;G.by=blame(x,z,by);G.slow=0;if(W.life>0&&met.has(G.by)){const h=HOW[G.by];tip(`${h[0]}에 맞았다. ${fill(h[1])}`,3.5)}else if(W.life>0)how(G.by);const d=hyp(P.x-x,P.z-z)||1;[P.x,P.z]=pushOut(P.x+(P.x-x)/d*1.8,P.z+(P.z-z)/d*1.8,.35);hit(1,0,260,.5,'lowpass');G.shake=.8;$('hurt').getAnimations().forEach(a=>a.cancel());$('hurt').animate([{opacity:1},{opacity:0}],900);navigator.vibrate?.(200);hudGun();if(W.life<=0){M.x=x;M.z=z;trig=0;clearHaz();minis.forEach(m=>m.g.visible=false);gk.scale.setScalar(CFG.scale);die()}}
+function dash(){if(mode!='play'||G.step!=10||W.dcd>0)return;let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+(K.sy||0),r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+(K.sx||0);if(hyp(f,r)<.2){f=-1;r=0}const m=hyp(f,r),c=Math.cos(P.yaw),s=Math.sin(P.yaw);W.dx=(c*f-s*r)/m;W.dz=(s*f+c*r)/m;W.dash=.3;W.dcd=.95;hit(.3,0,420,.22)}
+function hurt(x,z,by){if(BS.inv>0||W.dash>0||mode!='play')return;BS.inv=LV('inv');W.life--;G.by=blame(x,z,by);if(W.life>0&&met.has(G.by)){const h=HOW[G.by];tip(`${h[0]}에 맞았다. ${fill(h[1])}`,3.5)}else if(W.life>0)how(G.by);const d=hyp(P.x-x,P.z-z)||1;[P.x,P.z]=pushOut(P.x+(P.x-x)/d*1.8,P.z+(P.z-z)/d*1.8,.35);hit(1,0,260,.5,'lowpass');G.shake=.8;$('hurt').getAnimations().forEach(a=>a.cancel());$('hurt').animate([{opacity:1},{opacity:0}],900);navigator.vibrate?.(200);hudGun();if(W.life<=0){M.x=x;M.z=z;trig=0;clearHaz();minis.forEach(m=>m.g.visible=false);gk.scale.setScalar(CFG.scale);die()}}
 /* 사격 */
 const RO=new T.Vector3(),RD=new T.Vector3(),TO=new T.Vector3();
 const ray=(c,r)=>{TO.copy(c).sub(RO);const b=TO.dot(RD);if(b<0)return null;const d2=TO.lengthSq()-b*b;return d2<r*r?{b,d:Math.sqrt(d2)}:null};
@@ -549,7 +556,7 @@ function fire(){if(W.mag<=0){trig=0;W.bq=0;hit(.2,0,3200,.04);if(W.res>0)reload(
   else{ashBurst(p,1,.5);$('aim').className='dark';W.hit=.25;if(!G.dk||G.dk<time-5){G.dk=time;tip(fill(G.on?'빛이 닿지 않아 안 맞는다. 더 가까이 가거나 불빛 안으로 끌어낸다.':'어두워서 안 맞는다. {F}로 손전등을 켠다.'),3.5)}}}
  else if(wd<40)ashBurst(RO.clone().addScaledVector(RD,wd),2,.7);hudGun()}
 function count(p){if(!isF())return;const n=Math.ceil(Math.max(0,total()));while(BS.shown>n){BS.shown--;shed(p)}
- const up=(s,hp,c,t)=>{BS.stage=s;G.save={step:10,bat:100,hp,q:6};cap(c,2200);tip(t,5);clearHaz();letGo()};
+ const up=(s,hp,c,t)=>{BS.stage=s;G.save={step:10,bat:100,hp,q:6};cap(c,2200);tip(t,6);clearHaz();letGo()};
  if(BS.stage==0&&BS.hp<=32){up(1,32,'서른둘.','오세진: 움직임이 바뀌었습니다! 철책 쪽도 조심하십시오!');BS.st='retreat';BS.t=1.4;if(G.el&&!E.on){spawnE(G.el[0],M.x,M.z,4,1);ashBurst({x:M.x,y:1,z:M.z},30,1.6)}}
  else if(BS.stage==1&&BS.hp<=16){up(2,16,'열여섯.','셋으로 갈라졌다.');if(E.on)hitE(99);HK.forEach(slay);for(let i=0;i<8;i++)shed(gk.position);split(gk.position)}
  else if(BS.stage==2&&!(BS.end>0)&&minis.every(m=>m.hp<=0))BS.end=1.2;
@@ -741,12 +748,12 @@ function works(add){if(G.q==1&&!G.pow)add(GEN[0],GEN[1],2.6,G.work?`시동 거�
  if(G.q==3)FLR.forEach((f,i)=>{if(!f.set)add(f.x,f.z,2.2,G.work?`설치하는 중 ${Math.round(G.work.p*100)}%`:'조명지뢰 설치',()=>G.work||work(f.x,f.z,1.9,()=>{f.set=1;f.b.visible=true;hit(.5,0,1700,.1);around(i==1?3:2)}))})}
 const work=(x,z,d,f)=>{G.work={x,z,d,f,p:0,l:W.life};hit(.3,0,900,.2)};
 function power(on){G.pow=on;floods.forEach(f=>f.on=on);if(on){hit(.9,0,90,1.6,'lowpass');tone(48,60,2.4,.2)}}
-const chap=(a,b)=>{const e=$('chap');e.children[0].textContent=a;e.children[1].textContent=b;e.getAnimations().forEach(x=>x.cancel());e.animate([{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)',offset:.18},{opacity:1,clipPath:'inset(0 0 0 0)',offset:.82},{opacity:0,clipPath:'inset(0 0 0 0)'}],3000)};
-const radio=l=>{G.rq=[...l];G.rt=0};
+const chap=(a,b)=>{const e=$('chap');e.children[0].textContent=a;e.children[1].textContent=b;e.getAnimations().forEach(x=>x.cancel());e.animate([{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)',offset:.18},{opacity:1,clipPath:'inset(0 0 0 0)',offset:.86},{opacity:0,clipPath:'inset(0 0 0 0)'}],4600)};
+const radio=l=>l.forEach(x=>tip(x,4));
 const ob=(t,x,z)=>{G.ob=x==null?{t}:{t,x,z};G.obt=0};
 
 /* ---------- 차례 ---------- */
-function clean(){LT=[];G.slow=0;$('how').getAnimations().forEach(a=>a.cancel());clearHaz();clearJunk();offE();G.lan=null;HK.forEach(h=>{h.st=0;h.g.visible=false});TG.forEach(t=>{t.up=0;t.g.visible=false});FLR.forEach(f=>{f.g.visible=false;f.lit=0});minis.forEach(m=>{m.g.visible=false;m.hp=0});limbs.forEach(l=>{l.on=0;l.g.position.y=-9});trHome();SL.red=0;G.work=null;G.rq=[];gk.visible=false;BS.st='off';BS.end=0;BS.stage=0}
+function clean(){LT=[];G.hq=[];if(G.hold)letOn();$('how').getAnimations().forEach(a=>a.cancel());tipOff();clearHaz();clearJunk();offE();G.lan=null;HK.forEach(h=>{h.st=0;h.g.visible=false});TG.forEach(t=>{t.up=0;t.g.visible=false});FLR.forEach(f=>{f.g.visible=false;f.lit=0});minis.forEach(m=>{m.g.visible=false;m.hp=0});limbs.forEach(l=>{l.on=0;l.g.position.y=-9});trHome();SL.red=0;G.work=null;G.rq=[];gk.visible=false;BS.st='off';BS.end=0;BS.stage=0}
 /* 죽은 뒤 다시 할 때와 처음 들어올 때 */
 function fight(hp,q=6){clean();Object.assign(W,{bq:0,buf:0,tp:0,mag:30,res:q==0?60:120,cd:0,rel:0,life:LV('life'),dash:0,dcd:0});BS.seen??={};BS.inv=0;trig=0;G.bat=100;G.on=G.flash=true;G.shake=0;packs.forEach(p=>{p.t=0;p.g.visible=true});drums.forEach(d=>{d.on=1;d.g.visible=true});SL.on=true;SL.x=-15;SL.z=4;SL.o=1;power(false);G.pow=q>1;floods.forEach(f=>f.on=G.pow);FLR.forEach(f=>f.set=q>3?1:0);G.el??=Object.keys(N).filter(k=>k!=G.who).sort(()=>Math.random()-.5);$('bat').hidden=$('tog').hidden=false;beginQ(q,hp)}
 const nextQ=()=>{G.help=0;W.life=Math.min(LV('life'),W.life+2);W.res=Math.min(180,W.res+60);G.bat=100;beginQ(G.q+1)};
@@ -763,7 +770,6 @@ function roll(){const w=NP[G.who].n;say([['오세진','셋이면 셋이라고 �
 /* 매 프레임: 지금 차례가 끝났는지 본다 */
 function duty(dt){G.qt+=dt;const q=G.q;for(const l of LT.splice(0)){if((l.s-=dt)<=0){if(G.q==q&&mode=='play')l.f()}else LT.push(l)}if(mode!='play')return;
  if(G.work){const w=G.work;if(hyp(P.x-w.x,P.z-w.z)>3||W.life<w.l){G.work=null;tip('손을 놓쳤다.',1.5)}else{w.p+=dt/w.d/LV('ts');w.h=(w.h||0)-dt;if(w.h<=0){w.h=.3;hit(.3,0,rnd(500,900),.12)}if(w.p>=1){G.work=null;w.f()}}}
- if(G.rq?.length&&(G.rt-=dt)<=0){tip(G.rq.shift(),4.2);G.rt=4.4}
  if(q==0){if(G.qs==0&&TG.every(t=>!t.up)){G.qs=1;G.qw=1.6;cap('셋.',1200)}else if(G.qs==1&&(G.qw-=dt)<=0){G.qs=2;const a=P.yaw;for(const r of[8,6,10,5]){const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(Math.abs(x)<YX-1&&Math.abs(z)<YZ-1){raise(x,z);break}}if(!alive().length)raise(0,-3);ob('네 번째 등불');G.lan=alive()[0];radio(['오세진: 등불은 셋이었습니다. 반장님, 그럼 저 네 번째는 누가 들고 있는 겁니까?'])}else if(G.qs==2&&!alive().length&&G.qt>2){G.qs=3;G.qw=1.6;cap('넷.',1200)}else if(G.qs==3&&(G.qw-=dt)<=0)nextQ()}
  if(q==1&&G.pow&&G.qt>3){if(!G.qs){G.qs=1;G.qw=2;ob('남은 것들을 쓰러뜨린다')}else if((G.qw-=dt)<=0&&!alive().length)nextQ()}
  if(q==3){M.a+=dt*.42;const ox=M.x,oz=M.z;M.x=Math.cos(M.a)*33.5;M.z=Math.sin(M.a)*27;M.y=1.6;gk.visible=true;gk.scale.setScalar(BSC);rollS(M,gk,spin,M.x-ox,M.z-oz,dt,BSC);thump(M.x,M.z,3,dt);const n=FLR.filter(f=>f.set).length;if(n!=G.qs){G.qs=n;tip(`조명지뢰 ${n}/3`,1.6)}const nx=FLR.filter(f=>!f.set).sort((a,b)=>hyp(a.x-P.x,a.z-P.z)-hyp(b.x-P.x,b.z-P.z))[0];if(nx){if(G.ob.x!=nx.x)ob(`조명지뢰를 묻는다 ${jeong(n)}`,nx.x,nx.z);if((G.hw=(G.hw??5)-dt)<=0){G.hw=7;if(alive().length<2)around(1)}}else{if(G.ob.x!=null){ob('남은 것들을 쓰러뜨린다');G.qw=2}if((G.qw-=dt)<=0&&!alive().length){gk.visible=false;nextQ()}}}
@@ -834,16 +840,24 @@ const fill=t=>t.replace(/\{(\w)\}(로|를|을)?/g,(_,k,j)=>{const w=key()[k];if(
 /* 글에서도 같은 색을 쓴다 */
 const tint=s=>s.replace(/빨간 (원|길|빛|고리|색)/g,'<em class="r">빨간 $1</em>').replace(/노란 (표시|색)/g,'<em class="y">노란 $1</em>');
 const met=new Set();
-/* 처음 보는 공격은 시간을 늦추고 크게, 다음부터는 짧게 */
-function how(k){const h=HOW[k];if(!h)return;const e=$('how'),first=!met.has(k);met.add(k);e.className=first?'big':'';e.children[0].textContent=h[0];e.children[1].innerHTML=tint(fill(first?h[2]:h[1]));e.getAnimations().forEach(a=>a.cancel());
- e.animate([{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.88},{opacity:0}],first?6500:2200);if(first){G.slow=3.2;G.rq=[];$('tip').style.opacity=0;$('cap').getAnimations().forEach(a=>a.cancel())}}
+/* 처음 보는 공격은 게임을 멈추고 설명한다. 읽고 넘겨야 이어진다. 다음부터는 짧게 */
+const anim=ms=>{const e=$('how');e.getAnimations().forEach(a=>a.cancel());e.style.opacity=0;e.animate([{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.85},{opacity:0}],ms)};
+function how(k){const h=HOW[k],e=$('how');if(!h)return;if(G.hold){if(!met.has(k)&&!G.hq.includes(k))G.hq.push(k);return}
+ const first=!met.has(k);met.add(k);e.className=first?'big':'';e.children[0].textContent=h[0];e.children[1].innerHTML=tint(fill(first?h[2]:h[1]));e.children[2].textContent=first?(touch?'멈춤. 다 읽었으면 화면을 누르세요':'멈춤. 다 읽었으면 클릭 또는 E'):'';
+ if(!first)return anim(3600);
+ e.getAnimations().forEach(a=>a.cancel());e.style.opacity=1;G.hold=performance.now();document.body.classList.add('hold');K.sx=K.sy=K.srun=0;for(const q in K)K[q]=0;Q.clear();$('stick').firstChild.style.transform='';G.hq??=[];trig=0;W.buf=W.bq=0;$('tip').style.opacity=0;$('cap').getAnimations().forEach(a=>a.cancel());$('chap').getAnimations().forEach(a=>a.cancel())}
+function brief(x){if(G.hold)return;const e=$('how');e.className='';e.children[0].textContent='';e.children[1].textContent=x;e.children[2].textContent='';anim(2400)}
+/* 설명을 넘긴다. 쏘던 손에 바로 넘어가지 않게 처음 0.9초는 받지 않는다 */
+function letOn(){G.hold=0;document.body.classList.remove('hold');$('how').style.opacity=0;$('how').className='';if(G.tip>0)$('tip').style.opacity=1;const k=G.hq?.shift();if(k)how(k)}
+const holdKey=e=>{if(!G.hold||mode!='play')return;if(e.type=='pointerdown')setInput(e.pointerType!='mouse');if(e.type=='keydown'&&/^(Key[WASD]|Arrow|Shift)/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat||performance.now()-G.hold<900)return;if(e.type=='keydown'&&!/^(KeyE|Space|Enter|NumpadEnter|Escape)$/.test(e.code))return;letOn();if(e.type=='pointerdown'&&e.pointerType=='mouse')lock()};
+addEventListener('pointerdown',holdKey,true);addEventListener('keydown',holdKey,true);
 /* 무엇에 맞았는지 */
 const blame=(x,z,by)=>{if(by)return by;if(isF()){if(BS.stage==2)return'minis';if(BS.st=='pat')return BS.pat;return hyp(M.x-x,M.z-z)<3?'touch':BS.last||'touch'}if(E.on)return E.st=='pat'?E.pat:hyp(E.x-x,E.z-z)<2?'touch':E.last||'touch';return'husk'};
 /* 할 일마다 붙는 한 줄 */
 const P1HINT={0:'객귀는 불 밑으로 들어오지 못한다. 막히면 가까운 비상등으로 뛴다.',3:'뒤돌아보지 말고 가운데 비상등까지 달린다. 불 밑은 안전하다.',5:'객귀가 보이면 손전등을 계속 비춘다. 2초쯤이면 물러난다.\n멀리 있을 때는 캐비닛에 숨어도 된다.',6:'객귀가 보이면 손전등을 계속 비춘다. 2초쯤이면 물러난다.\n배터리가 적으면 불 밑에서 채우고 간다.',7:'가운데 불은 13초 뒤에 꺼진다. 배터리만 채우고 바로 방폭문으로 뛴다.',8:'가짜의 눈을 보면 잡힌다. 눈을 보기 전에 이야기부터 들어 본다.'};
 const SUB=['가까이 가면 말 거는 버튼이 뜬다. 나중에 쓰이니 잘 들어 둔다','왼쪽 벽에 붙은 흰 종이','천천히 뒤돌아본다','빛을 비추면 멈칫한다. 불 밑으로는 못 들어온다','벽에서 붉은 불이 깜빡이는 곳','노란 선 근처 바닥. 객귀가 오면 계속 비추거나 불 밑, 캐비닛으로','승강장 맨 끝, 붉은 불이 켜진 상자','가운데 불은 들어가면 13초 뒤에 꺼진다. 오래 쉬지 않는다','처음에 나눈 이야기를 맞게 말하는 사람이 진짜다. 수첩에 적어 두었다','문 쪽에 선 군인'];
 const QSUB=['{S} 한 번에 세 발. 노란 표시에 조준점을 맞춘다','앞에 서서 {U}를 세 번. 일하는 동안 맞거나 멀어지면 처음부터','머리의 노란 표시를 쏜다. 흐리면 손전등으로 비춘다','깃발 앞에 서서 {U}. 2초쯤 걸린다','머리의 노란 표시를 쏜다. 흐리면 손전등으로 비춘다','화살표가 가리키는 곳까지 걸어간다','빛 안에서만 맞는다. 벽에 박거나 지뢰를 밟아 멈췄을 때 더 많이 깎인다'];
-function subUI(){const t=G.step==10?fill(QSUB[G.q||0]):SUB[G.step]||'';if($('sub').dataset.t!=t)$('sub').dataset.t=$('sub').textContent=t}
+function subUI(){const t=G.step==10?fill(QSUB[G.q||0]):SUB[G.step]||'';if($('sub').dataset.t!=t){$('sub').dataset.t=$('sub').textContent=t;G.subT=14}else if(G.subT>0)G.subT-=.1;$('sub').classList.toggle('fold',touch&&!(G.subT>0))}
 /* 가리킬 곳: [x, 높이, z, 적인가] */
 function aimAt(){const s=G.step,near=l=>l.sort((a,b)=>hyp(a.x-P.x,a.z-P.z)-hyp(b.x-P.x,b.z-P.z))[0];
  if(s<9)G.stuck=(G.stuckS==s?G.stuck||0:0)+.1,G.stuckS=s;
@@ -876,6 +890,7 @@ let noteAt=0;
 function note(on){if(on){if(mode!='play')return;mode='note';noteAt=performance.now();trig=0;for(const k in K)K[k]=0;document.exitPointerLock?.();const L=(h,l)=>l.length?`<h3>${h}</h3><ul>${l.map(x=>`<li>${tint(x)}</li>`).join('')}</ul>`:'',p2=G.step>=10,k=key();
   $('nbody').innerHTML=L('지금 할 일',[`<b>${$('obj').textContent}</b>`,$('sub').textContent].filter(Boolean))
    +(!p2?L('들은 이야기',Object.keys(G.talked||{}).map(q=>FACT[q])):'')
+   +L('지나간 말',p2?(G.log||[]).slice().reverse():[])
    +L('알아 둘 것',p2?['빛을 받고 있는 것만 총에 맞는다. 손전등, 서치라이트, 켜진 조명 모두 된다.','빨간색은 피할 것. 바닥에 빨간 원이나 빨간 길이 뜨면 그 자리에 공격이 온다.','노란 표시는 쏠 곳. 흐리면 빛이 닿지 않아 안 맞는다.','구르는 동안에는 맞지 않는다.','흰 띠 상자는 탄약, 초록 띠 상자는 붕대. 시간이 지나면 다시 생긴다.','드럼통은 쏘면 터진다. 적이 옆에 있으면 노란 표시가 뜬다.','왼쪽의 正 한 획이 목숨 하나다.']:['불 밑으로는 객귀가 못 들어온다. 배터리도 찬다.','빛을 2초쯤 계속 비추면 물러난다.','멀리 있을 때 캐비닛에 숨으면 지나간다. 눈앞에서 숨으면 들킨다.'])
    +L('만난 공격',[...met].filter(q=>HOW[q]&&p2&&q!='color').map(q=>`<b>${HOW[q][0]}</b> ${fill(HOW[q][2])}`))
    +L('조작',(touch?['왼쪽 아래를 밀어 걷기, 끝까지 밀면 달리기','나머지 화면을 끌어 둘러보기']:['WASD 걷기, Shift 달리기, 마우스 둘러보기']).concat([`말 걸기와 줍기: ${k.U}`,`손전등: ${k.F}`],p2?[`쏘기: ${k.S}, 한 번에 세 발`,`장전: ${k.L}`,`구르기: ${touch?'구르기 버튼':'스페이스'}`]:[]));$('nbody').scrollTop=0;$('note').hidden=false;$('hud').hidden=true;$('nclose').focus({preventScroll:true})}
@@ -899,7 +914,7 @@ function move(dt){if(P.hid){P.yaw=clamp(P.yaw,Math.PI/2-.9,Math.PI/2+.9);return}
  for(const k in N){const n=N[k];if(!n.g.visible)continue;const q=hyp(x-n.x,z-n.z);if(q<.75){x=n.x+(x-n.x)/(q||1)*.75;z=n.z+(z-n.z)/(q||1)*.75}}
  P.x=x;P.z=z;P.bob+=v*3.4;P.foot-=v;if(P.foot<0){P.foot=run?1.1:.8;hit(run?.13:.06,0,rnd(160,240),.09,'lowpass')}}
 function play(dt){runClock(dt);move(dt);if(G.step==10)gunTick(dt);const safe=safeAt(P.x,P.z);
- if(G.tip>0&&(G.tip-=dt)<=0)$('tip').style.opacity=0;
+ if(G.tip>0&&(G.tip-=dt)<=0){if(G.tq?.length)showTip(G.tq.shift(),3);else $('tip').style.opacity=0}
  if(G.black>0)G.black-=dt;
  if(G.flash){if(G.on){G.bat-=(MAP==2?.9:CFG.drain)*(M.lit?CFG.litDrain:1)*LV('bat')*dt;if(G.bat<=0){G.bat=0;torch(false);tip(MAP==2?'배터리가 다 됐다. 불빛 안에서 다시 찬다.':'배터리가 다 됐다. 불 밑으로 가거나 숨어야 한다.')}}if(safe||MAP==2&&SL.on&&hyp(P.x-SL.x,P.z-SL.z)<4||MAP==2&&!G.on)G.bat=Math.min(100,G.bat+CFG.charge*dt)}
  const s0=G.step;if(s0==2&&!G.saw){const e=Math.atan2(Math.sin(P.yaw),Math.cos(P.yaw));if(Math.abs(e)<1){G.saw=1;G.hush=0;tone(55,48,3,.2);hit(.35,.4,900,.06);$('obj').textContent='아무도 없다. 떨어진 손전등을 줍는다'}}
@@ -923,7 +938,7 @@ function cine(dt){const t=G.cine+=dt,n=G.left;/* 문을 등지고 남긴 사람�
   if(t>4.6)finish('마흔여덟.',`${NP[n.k].p} 안에서 문을 두드렸다. 사람이 두드리는 소리였다.\n\n계단참 거울에 비친 당신의 눈 속에서 손이 움직였다.`,'다시 고르기',retry)}}
 
 let last0=performance.now(),fr=0;
-function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last0)/1000);if(ready)adapt(n-last0);last0=n;if(!ready)return;{const q=mode=='play'&&G.slow>0;if(q)G.slow-=dt;tick(q?dt*.16:dt)}if(lite){R.shadowMap.autoUpdate=false;if(fr++%3==0)R.shadowMap.needsUpdate=true}R.render(S,cam)}
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last0)/1000);if(ready)adapt(n-last0);last0=n;if(!ready)return;tick(mode=='play'&&G.hold?1e-6:dt);if(lite){R.shadowMap.autoUpdate=false;if(fr++%3==0)R.shadowMap.needsUpdate=true}R.render(S,cam)}
 const RC=new T.Raycaster(),V3=new T.Vector3(),F=new T.Vector3();
 function tick(dt){time+=dt;U.t.value=time;U.w.value=mode=='dead'?.12:M.lit?.085:.05;rim.intensity=0;
  if(mode=='play')play(dt);else if(mode=='cine')cine(dt);
@@ -955,12 +970,15 @@ function tick(dt){time+=dt;U.t.value=time;U.w.value=mode=='dead'?.12:M.lit?.085:
 const DE=document.documentElement,fsReq=DE.requestFullscreen||DE.webkitRequestFullscreen,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,alone=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone;
 const full=async()=>{if(!fsReq||fsOn())return;try{await fsReq.call(DE,{navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}};
 const fsUI=()=>{document.body.classList.toggle('ing',$('menu').hidden&&$('end').hidden);$('full').hidden=!fsReq||!!fsOn()||alone||!(document.fullscreenEnabled??document.webkitFullscreenEnabled)||mode=='play'&&!touch;setTimeout(size,120)};
-for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fsUI);$('full').onclick=full;$('ios').hidden=!(touch&&!fsReq&&!alone);
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fsUI);$('full').onclick=full;/* 카카오톡, 네이버, 인스타그램 안에서 열면 화면이 좁고 전체 화면이 안 된다 */
+const UA=navigator.userAgent,inKakao=/KAKAOTALK/i.test(UA),inApp=inKakao||/NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(UA),HERE=location.origin+location.pathname;
+if(inApp){$('ios').textContent=inKakao?'카카오톡 안에서는 화면이 좁습니다. 위 버튼으로 열면 더 넓게 할 수 있습니다.':'앱 안에서는 화면이 좁습니다. 메뉴에서 "다른 브라우저로 열기"를 누르면 더 넓게 할 수 있습니다.';$('ext').hidden=!(inKakao||/Android/i.test(UA));$('ext').onclick=()=>{location.href=inKakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(HERE):'intent://'+HERE.replace(/^https?:\/\//,'')+'#Intent;scheme=https;end'}}
+$('ios').hidden=!inApp&&!(touch&&!fsReq&&!alone);
 addEventListener('orientationchange',()=>setTimeout(size,250));visualViewport?.addEventListener('resize',size);for(const e of['gesturestart','dblclick','contextmenu'])document.addEventListener(e,q=>q.preventDefault());document.addEventListener('touchmove',q=>{if(!q.target.closest?.('#nbody'))q.preventDefault()},{passive:false});
 let wake;const awake=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch{}};
 const show=()=>{if(touch){full();awake()}fsUI();$('menu').hidden=$('end').hidden=$('view').hidden=true;$('hud').hidden=false;fade(0)};
 function begin(){audio();lock();reset();G.c1=0;place();for(const k in N)N[k].ry=-1;murmur(1);show();$('bat').hidden=$('tog').hidden=true;G.save={step:0,bat:100};
- mode='cine0';$('hud').hidden=true;fade(1,'페이즈 1. 점호\n\n새벽 2시 54분. 공습경보가 울린 지 41분째.');setTimeout(()=>{if(mode!='cine0')return;fade(0);mode='play';$('hud').hidden=false;chap('명부 첫째 줄','점호');tip(touch?'왼쪽 아래를 밀어 걷습니다':'WASD로 걷고, 가까이 가서 E를 누릅니다',6)},2600)}
+ mode='cine0';$('hud').hidden=true;fade(1,'페이즈 1. 점호\n\n새벽 2시 54분. 공습경보가 울린 지 41분째.');setTimeout(()=>{if(mode!='cine0')return;fade(0);mode='play';$('hud').hidden=false;chap('명부 첫째 줄','점호');tip(touch?'왼쪽 아래를 밀어 걷습니다':'WASD로 걷고, 가까이 가서 E를 누릅니다',6)},3800)}
 function retry(){audio();lock();const s=G.save||{step:0,bat:100};Object.assign(G,{dead:0,on:false,bat:s.bat,step:s.step,black:0,c1:0,sawHide:0});if(s.step<9)G.who=null;G.eyed=0;world();place();if(s.step==3){M.st='rise';M.t=2.4;M.x=19.5;M.z=-3;P.x=14.5;G.on=true}if(s.step==7)M.t=3;show();mode='play';s.step<10&&tip(OBJ[s.step]);if(s.step>=10){miniUp();fight(s.hp,s.q)}}
 function menu(){document.exitPointerLock?.();trig=0;G.step=0;world();mode='menu';lamps.forEach(l=>{l.on=true;l.dim=0});for(const k in N)N[k].g.visible=true;crowd.forEach(o=>o.visible=false);for(const k in N)N[k].g.visible=false;murmur(0);$('menu').hidden=false;$('hud').hidden=$('end').hidden=$('view').hidden=$('talk').hidden=$('slit').hidden=$('note').hidden=true;D=null;cut=null;fade(0);fsUI()}
 function viewer(){audio();mode='view';$('menu').hidden=true;$('view').hidden=false;for(const k in N)N[k].g.visible=false;Object.assign(O,{a:0,b:.08,d:innerWidth<innerHeight?4.4:3.4})}
