@@ -17,7 +17,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| index.html | 게임 전체 코드. 난이도는 페이즈 1은 `CFG`, 페이즈 2는 `FX`에서 바꿉니다 |
+| index.html | 게임 전체 코드. 쉬움, 보통, 어려움의 세기는 `DIFF`에서 바꿉니다 |
 | gaekgwi.glb | 괴물 객귀 |
 | platform.glb | 승강장과 방폭문 |
 | moon.glb, bae.glb, ji.glb | 문소현, 배순자, 유지호 |
