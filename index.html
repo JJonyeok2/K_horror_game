@@ -105,8 +105,9 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),rnd=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot;
-const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('touch');
-$('next').textContent=touch?'눌러서 계속':'클릭 또는 E';$('keys').textContent=(touch?'왼쪽 아래를 밀어 걷고(끝까지 밀면 달리기), 나머지 화면을 끌어 둘러봅니다.':'WASD 걷기, Shift 달리기, 마우스로 둘러보기, E 말 걸기와 숨기, F 손전등. 페이즈 2에서는 클릭 한 번에 세 발, R 장전, 스페이스 구르기.')+' 이어폰을 권합니다. 갑자기 나타나는 화면과 큰 소리가 있습니다.';
+/* lite: 휴대폰용 가벼운 그림(들어올 때 한 번 정함). touch: 지금 쓰는 입력(손가락이면 켜짐, 키보드나 마우스면 꺼짐) */
+const lite=matchMedia('(pointer:coarse)').matches;let touch=lite;
+const inputUI=()=>{document.body.classList.toggle('touch',touch);$('next').textContent=touch?'눌러서 계속':'클릭 또는 E';$('keys').textContent=(touch?'왼쪽 아래를 밀어 걷고(끝까지 밀면 달리기), 나머지 화면을 끌어 둘러봅니다.':'WASD 걷기, Shift 달리기, 마우스로 둘러보기, E 말 걸기와 숨기, F 손전등. 페이즈 2에서는 클릭 한 번에 세 발, R 장전, 스페이스 구르기.')+' 이어폰을 권합니다. 갑자기 나타나는 화면과 큰 소리가 있습니다.';};inputUI();
 
 /* ---------- 조절값 ---------- */
 const CFG={walk:2.5,run:4.3,drain:2.6,litDrain:2,charge:16,hold:1.6,range:11,cone:.36,lampR:3.3,scale:1.15,catchR:1.55,
@@ -114,16 +115,16 @@ const CFG={walk:2.5,run:4.3,drain:2.6,litDrain:2,charge:16,hold:1.6,range:11,con
 const INFO={"moon":{"eyes":[[0.0327,1.6415,0.1727],[-0.0319,1.6414,0.1726]],"tips":[[0.1788,0.8637,0.1388],[0.2412,0.7702,0.1331],[0.2513,0.7579,0.1127],[0.2582,0.7705,0.0865],[0.2617,0.7895,0.0597],[-0.1774,0.8633,0.1369],[-0.2416,0.7716,0.131],[-0.2507,0.7586,0.1092],[-0.2571,0.7711,0.0833],[-0.2628,0.7897,0.0568]]},"bae":{"eyes":[[0.0313,1.6404,0.1881],[-0.0316,1.6404,0.1881]],"tips":[[0.1838,0.8705,0.1532],[0.246,0.782,0.1529],[0.2584,0.7701,0.1317],[0.2664,0.7809,0.1082],[0.2711,0.8001,0.0808],[-0.1839,0.8701,0.1554],[-0.2463,0.7816,0.1551],[-0.2573,0.769,0.1343],[-0.2651,0.7808,0.1099],[-0.2719,0.7993,0.0827]]},"ji":{"eyes":[[0.0332,1.6059,0.2198],[-0.0342,1.6055,0.22]],"tips":[[0.1366,0.8366,0.2061],[0.1934,0.7543,0.2024],[0.203,0.7436,0.1827],[0.2093,0.7522,0.1601],[0.2143,0.7687,0.1355],[-0.1334,0.8374,0.2051],[-0.1922,0.7538,0.2017],[-0.1989,0.7443,0.1815],[-0.2087,0.7524,0.1595],[-0.212,0.7679,0.1359]]}};
 
 /* ---------- 화면 ---------- */
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:!touch,powerPreference:'high-performance'});
-R.shadowMap.enabled=true;R.shadowMap.type=touch?T.PCFShadowMap:T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:!lite,powerPreference:'high-performance'});
+R.shadowMap.enabled=true;R.shadowMap.type=lite?T.PCFShadowMap:T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 const S=new T.Scene();S.background=new T.Color(0);S.fog=new T.FogExp2(0,.03);
 const cam=new T.PerspectiveCamera(66,1,.05,70);S.add(cam);
 /* 느린 기기에서는 해상도를 스스로 낮춘다 */
-let PR=Math.min(devicePixelRatio,touch?1.35:1.6),slow=0,fast=0;
+let PR=Math.min(devicePixelRatio,lite?1.35:1.6),slow=0,fast=0;
 const adapt=ms=>{if(ms>200)return;if(ms>27){slow++;fast=0}else{fast++;slow=Math.max(0,slow-.5)}if(slow>25&&PR>.6){PR=Math.max(.6,PR*.84);slow=0;size()}};
-const size=()=>{const w=innerWidth,h=innerHeight;/* 휴대폰은 전체 화소 수를 묶어 둔다 */R.setPixelRatio(touch?Math.min(PR,Math.sqrt(7.5e5/(w*h))):PR);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?78:touch?70:64;cam.updateProjectionMatrix()};
+const size=()=>{const w=innerWidth,h=innerHeight;/* 휴대폰은 전체 화소 수를 묶어 둔다 */R.setPixelRatio(lite?Math.min(PR,Math.sqrt(7.5e5/(w*h))):PR);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?78:lite?70:64;cam.updateProjectionMatrix()};
 addEventListener('resize',size);size();
-const fl=new T.SpotLight(0xffeccc,0,45,CFG.cone,.5,1.7);fl.castShadow=true;fl.shadow.mapSize.setScalar(touch?512:1024);fl.shadow.bias=-.0006;fl.shadow.normalBias=.02;fl.shadow.camera.near=.25;S.add(fl,fl.target);
+const fl=new T.SpotLight(0xffeccc,0,45,CFG.cone,.5,1.7);fl.castShadow=true;fl.shadow.mapSize.setScalar(lite?512:1024);fl.shadow.bias=-.0006;fl.shadow.normalBias=.02;fl.shadow.camera.near=.25;S.add(fl,fl.target);
 const hemi=new T.HemisphereLight(0x9fb0c8,0x6e5c4a,.05);S.add(hemi);
 const exit=new T.PointLight(0x29ff7a,2.4,7,1.8);exit.position.set(-21.3,2.9,-2.2);S.add(exit);
 const rim=new T.PointLight(0x9fb8ff,0,12,1.6);S.add(rim);
@@ -199,7 +200,7 @@ function dress(o,main,chest){const n=o.material.name.split('.')[0],src=o.materia
  const m=new T.MeshStandardMaterial({map:src.map,normalMap:src.normalMap,roughness:n=='skin'?.62:n=='card'||n=='strand'?.55:n=='eye'?.25:.88,side:flat?T.FrontSide:T.DoubleSide,alphaTest:n=='card'?.42:n=='thin'?.35:n=='eye'?.5:0,vertexColors:!!o.geometry.attributes.color});
  if(n=='skin')m.color.set(0xe6d6cc);if(m.map)m.map.anisotropy=4;
  if(main){m.customProgramCacheKey=()=>'br'+n+chest;m.onBeforeCompile=s=>{s.uniforms.t=U.t;s.vertexShader='uniform float t;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat bq=exp(-pow((position.y-'+chest.toFixed(3)+')*8.,2.));transformed.z+=bq*.007*sin(t*1.5);')}}
- o.material=m;o.castShadow=main&&n!='thin'&&n!='eye'&&!(touch&&n=='strand');o.receiveShadow=true}
+ o.material=m;o.castShadow=main&&n!='thin'&&n!='eye'&&!(lite&&n=='strand');o.receiveShadow=true}
 function person(k,root){const g=new T.Group(),B=BALL[k],irs=[];
  root.traverse(o=>{if(o.isMesh)dress(o,1,B[2]*.76)});
  g.add(root);
@@ -384,7 +385,7 @@ function fx(dt){flashL.intensity*=Math.exp(-dt*28);for(let k=0;k<PN;k++){const v
 const shotSound=v=>{hit(v,0,1700,.11);hit(v*.9,0,190,.22,'lowpass')};
 /* 작은 객귀 셋 */
 const minis=[0,1,2].map(()=>({g:new T.Group(),s:new T.Group(),x:0,z:0,hp:0,ph:0}));
-function miniUp(){minis.forEach(m=>{if(m.s.children.length)return;m.s.add(spin.children[0].clone());m.s.traverse(o=>{if(o.isMesh){o.castShadow=!touch;o.customDepthMaterial=depth;o.frustumCulled=false}});m.g.add(m.s);m.g.scale.setScalar(.52);S.add(m.g);m.g.visible=false})}
+function miniUp(){minis.forEach(m=>{if(m.s.children.length)return;m.s.add(spin.children[0].clone());m.s.traverse(o=>{if(o.isMesh){o.castShadow=!lite;o.customDepthMaterial=depth;o.frustumCulled=false}});m.g.add(m.s);m.g.scale.setScalar(.52);S.add(m.g);m.g.visible=false})}
 /* 탄창과 붕대 */
 const packs=[[-17,-4],[-5,3.5],[3,-9],[9,7],[16,-13],[-10,13],[19,3]].map(([x,z],i)=>{const g=new T.Group(),kit=i==1||i==4;box(.46,.28,.3,new T.MeshStandardMaterial({color:kit?0xe8e2d4:0x4b5230,roughness:.8,emissive:kit?0x3a342a:0x1d2210}),0,.14,0,g);box(.47,.06,.07,new T.MeshStandardMaterial({color:kit?0xc2281c:0xd9b23a,emissive:kit?0x8a1a0c:0x7a5f10}),0,.17,.13,g);g.position.set(x,0,z);g.visible=false;S.add(g);return{g,x,z,kit,t:0}});
 
@@ -400,8 +401,8 @@ const SL={x:0,z:0,on:true},slL=new T.SpotLight(0xe8f0ff,0,70,.1,.35,1.1),beam=ne
 const SLP=new T.Vector3(-18.1,6.15,-13.5);
 const floods=[{x:-8.5,z:-12.5,r:6,px:-12,pz:-17,on:true},{x:1,z:10.5,r:6,px:-3,pz:17.5,on:true}];
 const moon=new T.DirectionalLight(0x9db4e4,1.15);
-let snow;const SN=touch?380:800;
-function yardUp(root){limbs.forEach(l=>{const m=new T.Mesh(LG[l.i%3],ashM);m.castShadow=!touch;m.position.y=-.35;l.g.add(m)});YD.add(root);const tk=[];root.traverse(o=>{if(o.isMesh){const n=o.material.name.split('.')[0];if(/^T_/.test(o.name))tk.push(o);o.material=yardM(n);o.receiveShadow=n!='ridge'&&n!='pine';o.castShadow=!['ridge','pine','bark','glass','white'].includes(n);if(n=='drum')o.visible=false,drums.src=o}});
+let snow;const SN=lite?380:800;
+function yardUp(root){limbs.forEach(l=>{const m=new T.Mesh(LG[l.i%3],ashM);m.castShadow=!lite;m.position.y=-.35;l.g.add(m)});YD.add(root);const tk=[];root.traverse(o=>{if(o.isMesh){const n=o.material.name.split('.')[0];if(/^T_/.test(o.name))tk.push(o);o.material=yardM(n);o.receiveShadow=n!='ridge'&&n!='pine';o.castShadow=!['ridge','pine','bark','glass','white'].includes(n);if(n=='drum')o.visible=false,drums.src=o}});
  tk.forEach(o=>TR.g.add(o));YD.add(TR.g,flL,lanL);TR.lamp=new T.Group();for(const z of[-.68,.68]){const m=new T.Mesh(new T.SphereGeometry(.17,12,8),new T.MeshBasicMaterial({color:0xffe9c0,fog:false}));m.position.set(3.72,1.2,z);TR.lamp.add(m)}TR.g.add(TR.lamp);TR.lamp.visible=false;JK.forEach(j=>{if(j.drum){const m=drums.src.clone();m.visible=true;m.position.y=-.45;j.g.add(m)}});
  drums.forEach(d=>{d.g=drums.src.clone();d.g.visible=true;d.g.position.set(d.x,0,d.z);YD.add(d.g)});
  const g=new T.Mesh(new T.PlaneGeometry(190,190),new T.MeshStandardMaterial({color:0xffffff,roughness:.93}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;g.material.customProgramCacheKey=()=>'snowg';
@@ -412,7 +413,7 @@ function yardUp(root){limbs.forEach(l=>{const m=new T.Mesh(LG[l.i%3],ashM);m.cas
  const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.strokeStyle='#aab0b4';q.lineWidth=7;for(const k of[-128,0,128]){q.beginPath();q.moveTo(k,0);q.lineTo(k+128,128);q.moveTo(k+128,0);q.lineTo(k,128);q.stroke()}
  const wire=(w,x,z,ry)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/.34,8);t.anisotropy=8;t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,2.75),new T.MeshStandardMaterial({map:t,transparent:true,alphaTest:.28,side:2,roughness:.6,metalness:.2,color:0xb4bac0,emissive:0x1a1f26}));m.position.set(x,1.62,z);m.rotation.y=ry;YD.add(m)};
  wire(56,0,-22,0);wire(56,0,22,0);wire(44,-28,0,Math.PI/2);wire(44,28,0,Math.PI/2);
- const st=touch?.55:.36,pos=[];for(let x=-28;x<28;x+=st)pos.push([x,-22,0],[x,22,0]);for(let z=-22;z<22;z+=st)pos.push([-28,z,1],[28,z,1]);
+ const st=lite?.55:.36,pos=[];for(let x=-28;x<28;x+=st)pos.push([x,-22,0],[x,22,0]);for(let z=-22;z<22;z+=st)pos.push([-28,z,1],[28,z,1]);
  const im=new T.InstancedMesh(new T.TorusGeometry(.38,.014,3,13),new T.MeshStandardMaterial({color:0xc0c8ce,roughness:.45,metalness:.25,emissive:0x1c222a}),pos.length),o=new T.Object3D();pos.forEach(([x,z,k],i)=>{o.position.set(x,3.5+rnd(-.03,.03),z);o.rotation.set(rnd(-.15,.15),(k?0:Math.PI/2)+(i%4<2?.45:-.45),0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.frustumCulled=false;YD.add(im);
  const sign=(t,x,z,ry,bg,fg)=>{const m=sheetMesh(t,.95,.6,x,1.75,z,bg,fg,t.length>1?190:300);m.rotation.y=ry;m.material.side=2;YD.attach(m)};
  for(const x of[-20,-6,10,22]){sign(['지뢰','MINE'],x,-21.93,0,'#b3221a','#f4e9d2');sign(['지뢰','MINE'],x-3,21.93,Math.PI,'#b3221a','#f4e9d2')}sign(['접근금지'],27.93,-9,-Math.PI/2,'#d9a900','#111');sign(['접근금지'],-27.93,12,Math.PI/2,'#d9a900','#111');
@@ -446,9 +447,9 @@ const joinArms=list=>{let n=0;list.forEach(g=>n+=g.attributes.position.count);co
 const setG=(g,[p,q,c])=>{g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));g.setAttribute('color',new T.BufferAttribute(c,3));g.computeBoundingSphere()};
 const LG=[0,1,2].map(()=>new T.BufferGeometry());
 function armsUp(root){root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh)ARM.push(o.geometry.clone().applyMatrix4(o.matrixWorld).toNonIndexed())});AG.forEach((g,k)=>{const l=[];for(let i=0;i<7;i++){const a=i/6*6.28+rnd(-.3,.3),d=i?rnd(.28,.75):0,s=rnd(1.9,2.9),m=new T.Matrix4().compose(new T.Vector3(Math.cos(a)*d,-.1,Math.sin(a)*d),new T.Quaternion().setFromEuler(new T.Euler(Math.sin(a)*rnd(.1,.45),rnd(0,6.28),-Math.cos(a)*rnd(.1,.45))),new T.Vector3(s,s,s));l.push(ARM[(i+k)%3].clone().applyMatrix4(m))}setG(g,joinArms(l))});LG.forEach((g,k)=>{const q=ARM[k].clone().applyMatrix4(new T.Matrix4().makeScale(1.7,1.7,1.7));setG(g,joinArms([q]));g.attributes.color.array.fill(.8)})}
-const hands=Array.from({length:24},(_,i)=>{const m=new T.Mesh(AG[i%3],ashM);m.visible=false;m.castShadow=!touch;S.add(m);return{m,t:0}});
+const hands=Array.from({length:24},(_,i)=>{const m=new T.Mesh(AG[i%3],ashM);m.visible=false;m.castShadow=!lite;S.add(m);return{m,t:0}});
 const erupt=(x,z,s=1)=>{const h=hands.find(q=>q.t<=0)||hands[0];h.t=1.15;h.s=s;h.m.visible=true;h.m.position.set(x,-2,z);h.m.rotation.y=rnd(0,6);h.m.scale.setScalar(s);ashBurst({x,y:.2,z},7,1.3);hit(clamp(2.2/(hyp(x-P.x,z-P.z)+1.5),.08,.5),0,330,.2)};
-const bolts=Array.from({length:12},(_,i)=>{const m=new T.Mesh(AG[i%3],ashM);m.visible=false;m.castShadow=!touch;S.add(m);return{m,t:0}});
+const bolts=Array.from({length:12},(_,i)=>{const m=new T.Mesh(AG[i%3],ashM);m.visible=false;m.castShadow=!lite;S.add(m);return{m,t:0}});
 const wave=new T.Mesh(new T.RingGeometry(.93,1,64),new T.MeshBasicMaterial({color:0xff5a30,transparent:true,side:2,depthWrite:false,fog:false}));wave.rotation.x=-Math.PI/2;wave.visible=false;S.add(wave);const WV={r:0,on:0};
 const lob=(tx,tz,t=1.05)=>{const b=bolts.find(q=>q.t<=0);if(!b)return;Object.assign(b,{t,d:t,x0:M.x,y0:M.y+1,z0:M.z,x1:tx,z1:tz});b.m.visible=true;b.m.scale.setScalar(.8);mark(tx,tz,1.6,t,()=>{b.m.visible=false;erupt(tx,tz,.9);if(hyp(P.x-tx,P.z-tz)<1.6)hurt(tx,tz)})};
 function haz(dt){for(const d of decs)if(d.t>0){d.t-=dt;const k=1-d.t/d.d;d.m.position.set(d.x,.04,d.z);d.m.scale.setScalar(d.r*(1.02+.05*Math.sin(time*18)));d.m.material.opacity=.3+.7*k;if(d.t<=0){d.m.visible=false;const c=d.cb;d.cb=null;c&&c()}}
@@ -590,12 +591,12 @@ const isF=()=>G.step==10&&G.q==6;
 /* ---------- 실: 객귀가 사람과 물건을 부리는 줄 ---------- */
 const thM=new T.MeshBasicMaterial({color:0x8a1408,fog:true}),thG=new T.CylinderGeometry(1,1,1,4,1,true),TH=Array.from({length:30},()=>{const m=new T.Mesh(thG,thM);m.visible=false;m.frustumCulled=false;S.add(m);return m});let thN=0;
 const tA=new T.Vector3(),tB=new T.Vector3(),UP=new T.Vector3(0,1,0);
-const thr=(ax,ay,az,bx,by,bz,r=.011)=>{if(thN>=TH.length)return;const m=TH[thN++];tA.set(ax,ay,az);tB.set(bx-ax,by-ay,bz-az);const l=tB.length();m.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);{const k=(touch?1.7:1)*r*clamp(Math.min(hyp(ax-P.x,az-P.z),hyp(bx-P.x,bz-P.z),hyp((ax+bx)/2-P.x,(az+bz)/2-P.z))/5,.18,1);m.scale.set(k,l,k)}m.quaternion.setFromUnitVectors(UP,tB.normalize());m.visible=true};
+const thr=(ax,ay,az,bx,by,bz,r=.011)=>{if(thN>=TH.length)return;const m=TH[thN++];tA.set(ax,ay,az);tB.set(bx-ax,by-ay,bz-az);const l=tB.length();m.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);{const k=(lite?1.7:1)*r*clamp(Math.min(hyp(ax-P.x,az-P.z),hyp(bx-P.x,bz-P.z),hyp((ax+bx)/2-P.x,(az+bz)/2-P.z))/5,.18,1);m.scale.set(k,l,k)}m.quaternion.setFromUnitVectors(UP,tB.normalize());m.visible=true};
 /* ---------- 뼈대가 든 사람들 ---------- */
-const RG={};let late=null,rigOK=false;const RK=touch?['w1','w2','w3','w4']:['w1','w2','w3','w4','w1','w3'];
+const RG={};let late=null,rigOK=false;const RK=lite?['w1','w2','w3','w4']:['w1','w2','w3','w4','w1','w3'];
 const HK=[],EC=[];const EYES={"w1":[[0.0307,1.5134,0.1355],[-0.0279,1.5134,0.1355]],"w2":[[0.0301,1.4502,0.1325],[-0.0272,1.4502,0.1325]],"w3":[[0.0235,1.3681,0.0993],[-0.0314,1.3681,0.0993]],"w4":[[0.0325,1.6637,0.1406],[-0.0292,1.6637,0.1406]],"bji":[[0.0299,1.5192,0.1294],[-0.0283,1.5192,0.1294]],"bbae":[[0.0217,1.2127,0.1123],[-0.0294,1.2127,0.1123]],"bmoon":[[0.0236,1.4133,0.1052],[-0.0317,1.4133,0.1052]]};
 const wanM={};
-function wan(o){const src=o.material,n=src.name.split('.')[0],k=src.uuid;o.frustumCulled=false;o.castShadow=!touch&&n!='thin'&&n!='eye';o.receiveShadow=true;if(wanM[k]){o.material=wanM[k];return}const flat=n=='skin'||n=='eye';
+function wan(o){const src=o.material,n=src.name.split('.')[0],k=src.uuid;o.frustumCulled=false;o.castShadow=!lite&&n!='thin'&&n!='eye';o.receiveShadow=true;if(wanM[k]){o.material=wanM[k];return}const flat=n=='skin'||n=='eye';
  const m=new T.MeshStandardMaterial({map:src.map,roughness:.85,side:flat?0:2,alphaTest:n=='card'?.42:n=='thin'?.35:n=='eye'?.5:0,vertexColors:!!o.geometry.attributes.color});m.customProgramCacheKey=()=>'wan';
  m.onBeforeCompile=s=>{s.vertexShader='varying vec3 oP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;');s.fragmentShader='varying vec3 oP;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat gy=dot(diffuseColor.rgb,vec3(.3,.5,.2)),q=fbm(oP*7.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(gy)*vec3(1.05,1.,.94)+.03,.62);diffuseColor.rgb*=mix(.22,.72,smoothstep(.3,.62,q));')};o.material=wanM[k]=m}
 const glowG=new T.CircleGeometry(.0075,16),glowM=new T.MeshBasicMaterial({color:0xff6a3a}),irM=new T.MeshBasicMaterial({map:irG});
@@ -790,7 +791,7 @@ function cine(dt){const t=G.cine+=dt,n=G.left;/* 문을 등지고 남긴 사람�
   if(t>4.6)finish('마흔여덟.',`${NP[n.k].p} 안에서 문을 두드렸다. 사람이 두드리는 소리였다.\n\n계단참 거울에 비친 당신의 눈 속에서 손이 움직였다.`,'다시 고르기',retry)}}
 
 let last0=performance.now(),fr=0;
-function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last0)/1000);if(ready)adapt(n-last0);last0=n;if(!ready)return;tick(dt);if(touch){R.shadowMap.autoUpdate=false;if(fr++%3==0)R.shadowMap.needsUpdate=true}R.render(S,cam)}
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last0)/1000);if(ready)adapt(n-last0);last0=n;if(!ready)return;tick(dt);if(lite){R.shadowMap.autoUpdate=false;if(fr++%3==0)R.shadowMap.needsUpdate=true}R.render(S,cam)}
 const RC=new T.Raycaster(),V3=new T.Vector3(),F=new T.Vector3();
 function tick(dt){time+=dt;U.t.value=time;U.w.value=mode=='dead'?.12:M.lit?.085:.05;rim.intensity=0;
  if(mode=='play')play(dt);else if(mode=='cine')cine(dt);
@@ -847,6 +848,9 @@ addEventListener('keydown',e=>{if(mode=='play'||mode=='talk'){if(/^(Arrow|Space|
  if(mode=='talk'&&/^Digit[1-4]$/.test(e.code)){$('talk').children[3].children[+e.code[5]-1]?.click();return}
  if(e.code=='Space'&&G.step==10&&mode=='play'){dash();return}if(e.code=='KeyE'||e.code=='Space'&&e.target.tagName!='BUTTON'){use();return}if(e.code=='KeyF')return torch(!G.on);if(e.code=='KeyR')return reload();if(mode=='view'&&e.key=='Escape')return menu();if(mode=='play')K[e.code]=1});
 addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0});
+/* 손가락을 대면 터치 버튼, 키보드나 마우스를 쓰면 키보드 안내로 그 자리에서 바뀐다 */
+const setInput=v=>{if(touch==v)return;touch=v;K.sx=K.sy=K.srun=0;trig=0;if(v)document.exitPointerLock?.();inputUI();fsUI()};
+addEventListener('pointerdown',e=>setInput(e.pointerType!='mouse'),true);addEventListener('pointermove',e=>{if(e.pointerType=='mouse'&&hyp(e.movementX,e.movementY)>3)setInput(false)},true);addEventListener('keydown',e=>{if(e.code)setInput(false)},true);
 /* 손가락 하나로 걸으면서 다른 손가락으로 누를 수 있게 터치는 pointerdown 으로 받는다 */
 const press=(b,f)=>{let t=0;b.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')return;t=performance.now();e.preventDefault();f()});b.addEventListener('click',()=>{if(performance.now()-t>700)f()})};
 {const f=$('fire');let q=null;f.addEventListener('pointerdown',e=>{e.preventDefault();trig=1;pull();q=[e.clientX,e.clientY];try{f.setPointerCapture(e.pointerId)}catch{}});f.addEventListener('pointermove',e=>{if(q){turn(e.clientX-q[0],e.clientY-q[1],.0055);q=[e.clientX,e.clientY]}});const u=()=>{trig=0;q=null};f.addEventListener('pointerup',u);f.addEventListener('pointercancel',u)}
