@@ -34,9 +34,6 @@
 
 ## 출처
 
-- three.js r170 (MIT)
-- 인물, 머리, 나머지 의상: MakeHuman, MPFB 에셋 (CC0)
-- 의상: Mindfront (CC BY 4.0), punkduck (CC BY 3.0), Elvaerwyn (CC BY), 일부 수정
-- 객귀의 바탕 모델: Adobe Mixamo
+쓴 모델과 글꼴의 만든 사람, 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.
 
 기존 회수 생존 게임(Unity)은 `main` 브랜치에 있습니다.

@@ -20,7 +20,7 @@ button:disabled{opacity:.45;cursor:wait}
 [hidden]{display:none!important}
 .tape{height:12px;width:min(300px,70vw);background:repeating-linear-gradient(135deg,var(--y) 0 14px,#000 14px 28px)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
-small{font-size:14px;color:#b9b29f}
+small{font-size:14px;color:#b9b29f}small a{color:inherit}
 #menu{position:fixed;inset:auto 0 0 0;padding:90px max(6vw,20px) max(5vh,20px);display:grid;gap:13px;justify-items:start;background:linear-gradient(transparent,#000d 45%)}
 #menu h1{font-weight:900;font-size:clamp(48px,11vw,92px);line-height:1;margin:0;color:var(--y)}
 #menu p{margin:0;max-width:34em}
@@ -106,7 +106,7 @@ small{font-size:14px;color:#b9b29f}
   <p>공습경보가 울린 밤, 당신은 지하철 대피소의 반장이다. 명부는 마흔일곱인데 점호를 하면 마흔여덟이 대답한다.</p>
   <div class="row"><button class="main" id="play" disabled>불러오는 중 0%</button><button id="p2" disabled>페이즈 2부터</button><button id="look" disabled>객귀 보기</button></div>
   <div class="diff" role="group" aria-label="난이도"><span>난이도</span><button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button></div><small id="keys"></small><small id="ios" hidden>아이폰에서 전체 화면으로 하려면 사파리 공유 버튼에서 "홈 화면에 추가"를 누르고, 생긴 아이콘으로 여세요.</small>
-  <small>의상 모델: Mindfront (CC BY 4.0), punkduck (CC BY 3.0), Elvaerwyn (CC BY), 일부 수정</small>
+  <small>의상 모델: Mindfront (CC BY 4.0), punkduck (CC BY 4.0, 3.0), Elvaerwyn (CC BY), 일부 수정. <a href="https://github.com/JJonyeok2/K_horror_game/blob/gh-pages/CREDITS.md" target="_blank" rel="noopener">전체 출처</a></small>
 </section>
 <div id="hud" hidden>
   <div id="goal"><b id="clock">05:00</b><span id="obj"></span><small id="sub"></small></div>
@@ -229,7 +229,7 @@ function person(k,root){const g=new T.Group(),B=BALL[k],irs=[];
  for(const x of[B[0],B[1]]){const q=new T.CircleGeometry(.0070,40),p=q.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-(p.getX(i)**2+p.getY(i)**2)*30);q.computeVertexNormals();const m=new T.Mesh(q,new T.MeshLambertMaterial({map:irH}));m.position.set(x,B[2],B[3]+.0007);g.add(m);irs.push(m);const gl=new T.Mesh(new T.CircleGeometry(.0008,16),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75}));gl.position.set(x-.0026,B[2]+.0022,B[3]+.0012);g.add(gl)}
  g.scale.setScalar(NP[k].h);S.add(g);return N[k]={g,k,irs,name:NP[k].n,x:0,z:0,ry:0,away:false}}
 const possess=(k,on)=>N[k].irs.forEach(m=>{m.material.map=on?irG:irH;m.userData.g=on});
-const SZ={"gaekgwi.glb": 2202756, "platform.glb": 329616, "moon.glb": 1863728, "bae.glb": 4395788, "ji.glb": 1738888, "c1.glb": 772776, "c2.glb": 661420, "c3.glb": 623892, "c4.glb": 970548, "c5.glb": 699936, "c6.glb": 727548, "oh.glb": 2776624, "yard.glb": 1582696, "arms.glb": 87672},got={},TOT=Object.values(SZ).reduce((a,b)=>a+b);
+const SZ={"gaekgwi.glb": 2202756, "platform.glb": 329616, "moon.glb": 1863728, "bae.glb": 4395788, "ji.glb": 1738888, "c1.glb": 772776, "c2.glb": 757800, "c3.glb": 623892, "c4.glb": 970548, "c5.glb": 699936, "c6.glb": 727548, "oh.glb": 2776624, "yard.glb": 1582696, "arms.glb": 87672},got={},TOT=Object.values(SZ).reduce((a,b)=>a+b);
 const load=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);const rd=r.body.getReader(),ch=[];let n=0;
  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;got[f]=n;if(!ready)$('play').textContent=`불러오는 중 ${Math.min(99,Math.round(Object.values(got).reduce((a,b)=>a+b)/TOT*100))}%`}
  return new GLTFLoader().parseAsync(await new Blob(ch).arrayBuffer(),'')};
