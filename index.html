@@ -95,7 +95,7 @@ const adapt=ms=>{if(ms>200)return;if(ms>27){slow++;fast=0}else{fast++;slow=Math.
 const size=()=>{const w=innerWidth,h=innerHeight;R.setPixelRatio(PR);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?78:64;cam.updateProjectionMatrix()};
 addEventListener('resize',size);size();
 const fl=new T.SpotLight(0xffeccc,0,45,CFG.cone,.5,1.7);fl.castShadow=true;fl.shadow.mapSize.setScalar(touch?512:1024);fl.shadow.bias=-.0006;fl.shadow.normalBias=.02;fl.shadow.camera.near=.25;S.add(fl,fl.target);
-const hemi=new T.HemisphereLight(0x8fa4c0,0x201a14,.05);S.add(hemi);
+const hemi=new T.HemisphereLight(0x9fb0c8,0x6e5c4a,.05);S.add(hemi);
 const exit=new T.PointLight(0x29ff7a,2.4,7,1.8);exit.position.set(-21.3,2.9,-2.2);S.add(exit);
 const rim=new T.PointLight(0x9fb8ff,0,12,1.6);S.add(rim);
 
@@ -161,29 +161,37 @@ function sheetMesh(t,w,h,x,y,z,bg,fg,px){const c=document.createElement('canvas'
 /* ---------- 모델 ---------- */
 const gk=new T.Group(),spin=new T.Group();gk.add(spin);S.add(gk);gk.visible=false;let ready=false;
 const N={},solids=[],crowd=[];/* 생존자, 벽, 처음에만 있는 사람들 */
-const NP={moon:{n:'문소현',p:'문소현이',h:1.07},bae:{n:'배순자',p:'배순자가',h:1.06},ji:{n:'유지호',p:'유지호가',h:1.06}};
+const NP={moon:{n:'문소현',p:'문소현이',h:1.04},bae:{n:'배순자',p:'배순자가',h:1.06},ji:{n:'유지호',p:'유지호가',h:1.03}};
 /* 눈동자: 사람은 갈색, 잡아먹힌 사람은 홍채 안에 객귀가 들어 있다 */
-const BALL={"moon": [0.0277, -0.0277, 1.3957, 0.1426], "bae": [0.0258, -0.0258, 1.2126, 0.2], "ji": [0.03, -0.03, 1.5123, 0.3161]};/* 왼눈 x, 오른눈 x, 높이, 앞면 */
+const BALL={"moon": [0.0235, -0.0318, 1.4011, 0.1632], "bae": [0.0218, -0.0293, 1.1852, 0.2052], "ji": [0.0304, -0.0278, 1.5189, 0.2305]};/* 왼눈 x, 오른눈 x, 높이, 앞면 */
 const TL=new T.TextureLoader(),tx=f=>{const t=TL.load(f);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t},irH=tx('iris_h.jpg'),irG=tx('iris_g.jpg');
+/* 사람 재질: skin 피부, cloth 옷, card 머리카락 판, strand 머리카락 가닥, thin 눈썹과 속눈썹, eye 눈알 */
+function dress(o,main,chest){const n=o.material.name.split('.')[0],src=o.material,flat=n=='skin'||n=='eye';
+ const m=new T.MeshStandardMaterial({map:src.map,normalMap:src.normalMap,roughness:n=='skin'?.62:n=='card'||n=='strand'?.55:n=='eye'?.25:.88,side:flat?T.FrontSide:T.DoubleSide,alphaTest:n=='card'?.42:n=='thin'?.35:n=='eye'?.5:0,vertexColors:!!o.geometry.attributes.color});
+ if(n=='skin')m.color.set(0xe6d6cc);if(m.map)m.map.anisotropy=4;
+ if(main){m.customProgramCacheKey=()=>'br'+n+chest;m.onBeforeCompile=s=>{s.uniforms.t=U.t;s.vertexShader='uniform float t;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat bq=exp(-pow((position.y-'+chest.toFixed(3)+')*8.,2.));transformed.z+=bq*.007*sin(t*1.5);')}}
+ o.material=m;o.castShadow=main&&n!='thin'&&n!='eye'&&!(touch&&n=='strand');o.receiveShadow=true}
 function person(k,root){const g=new T.Group(),B=BALL[k],irs=[];
- root.traverse(o=>{if(!o.isMesh)return;const n=o.material.name.split('.')[0],strand=n=='strand',thin=n=='hair_b';o.castShadow=!thin&&n!='eye'&&!(touch&&strand);o.receiveShadow=true;
-  const m=new T.MeshStandardMaterial({map:o.material.map,roughness:strand?.5:n=='eye'?.25:.8,side:strand||thin||n=='cloth'?T.DoubleSide:T.FrontSide,alphaTest:thin?.3:n=='eye'?.5:0,vertexColors:!!o.geometry.attributes.color});if(m.map)m.map.anisotropy=4;if(k=='bae'&&n=='cloth')m.color.set(0xd8cfc8);o.material=m});
+ root.traverse(o=>{if(o.isMesh)dress(o,1,B[2]*.76)});
  g.add(root);
  for(const x of[B[0],B[1]]){const q=new T.CircleGeometry(.0070,40),p=q.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-(p.getX(i)**2+p.getY(i)**2)*30);q.computeVertexNormals();const m=new T.Mesh(q,new T.MeshLambertMaterial({map:irH}));m.position.set(x,B[2],B[3]+.0007);g.add(m);irs.push(m);const gl=new T.Mesh(new T.CircleGeometry(.0008,16),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75}));gl.position.set(x-.0026,B[2]+.0022,B[3]+.0012);g.add(gl)}
  g.scale.setScalar(NP[k].h);S.add(g);return N[k]={g,k,irs,name:NP[k].n,x:0,z:0,ry:0,away:false}}
 const possess=(k,on)=>N[k].irs.forEach(m=>{m.material.map=on?irG:irH;m.userData.g=on});
-const SZ={"gaekgwi.glb": 2202756, "platform.glb": 329616, "moon.glb": 4590140, "bae.glb": 5229124, "ji.glb": 4288228, "c1.glb": 651584, "c2.glb": 613012, "c3.glb": 665556},got={},TOT=Object.values(SZ).reduce((a,b)=>a+b);
+const SZ={"gaekgwi.glb": 2202756, "platform.glb": 329616, "moon.glb": 1863728, "bae.glb": 4395788, "ji.glb": 1738888, "c1.glb": 772776, "c2.glb": 661420, "c3.glb": 623892, "c4.glb": 970548, "c5.glb": 699936, "c6.glb": 727548},got={},TOT=Object.values(SZ).reduce((a,b)=>a+b);
 const load=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);const rd=r.body.getReader(),ch=[];let n=0;
  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;got[f]=n;$('play').textContent=`불러오는 중 ${Math.min(99,Math.round(Object.values(got).reduce((a,b)=>a+b)/TOT*100))}%`}
  return new GLTFLoader().parseAsync(await new Blob(ch).arrayBuffer(),'')};
 async function boot(){try{
  await Promise.race([document.fonts.load('900 40px "Noto Sans KR"','민방위대피소'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
- const [a,b,...p]=await Promise.all(['gaekgwi','platform','moon','bae','ji','c1','c2','c3'].map(f=>load(f+'.glb')));
+ const [a,b,...p]=await Promise.all(['gaekgwi','platform','moon','bae','ji','c1','c2','c3','c4','c5','c6'].map(f=>load(f+'.glb')));
  a.scene.traverse(o=>{if(o.isMesh){o.material=ash;o.customDepthMaterial=depth;o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});a.scene.rotation.y=-Math.PI/2;spin.add(a.scene);gk.scale.setScalar(CFG.scale);
  const mats={};b.scene.traverse(o=>{if(o.isMesh){solids.push(o);const n=o.material.name.split('.')[0];o.material=mats[n]??=plat(n);o.castShadow=/Pillar/i.test(o.name);o.receiveShadow=true}});S.add(b.scene);
  ['moon','bae','ji'].forEach((k,i)=>person(k,p[i].scene));
- p.slice(3).forEach(q=>q.scene.traverse(o=>{if(o.isMesh){const h=o.material.name.startsWith('hair');o.material=new T.MeshStandardMaterial({map:o.material.map,roughness:.85,color:0x9a9a9a,side:h?T.DoubleSide:T.FrontSide,alphaTest:h?.35:0})}}));
- [[1,3.7,-4.1,2.6],[0,4.8,-2.6,1.6],[2,5.9,-4,.4],[0,2.7,1.9,2.9],[2,-1,2.1,-.3],[1,4.6,1.4,1.2],[2,7.1,-1.4,1.9],[1,-3.2,2.2,.4]].forEach(([k,x,z,ry])=>{const o=p[3+k].scene.clone();o.position.set(x,0,z);o.rotation.y=ry;o.scale.setScalar(rnd(.88,.98));S.add(o);crowd.push(o)});
+ p.slice(3).forEach(q=>q.scene.traverse(o=>{if(o.isMesh)dress(o,0)}));
+ /* 배경 피난민: [모델, x, z, 방향]. 앉은 자리에는 돗자리가 남는다 */
+ const mat=[0x6b5a3e,0x3d4a5c,0x5a3038,0x55584a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.95}));
+ [[0,3.7,-4.45,.15],[5,4.75,-4.5,-.1],[2,5.9,-4.45,.2],[3,-3.1,-4.5,-.1],[1,.05,-1.72,Math.PI],[4,6.9,-2.7,-1.5],[3,6.1,-1.72,Math.PI+.1],[2,10.7,-4.5,0],[0,11.9,-4.45,.1],[5,-5.95,-1.72,Math.PI],[1,13.2,-4.5,-.2]].forEach(([k,x,z,ry],i)=>{const o=p[3+k].scene.clone();o.position.set(x,0,z);o.rotation.y=ry;o.scale.setScalar(rnd(.97,1.04));S.add(o);crowd.push(o);
+  if(k!=4){const f=Math.cos(ry),q=box(.95,.014,1.05,mat[i%4],x,.007,z+f*.28);q.castShadow=false;q.rotation.y=ry+rnd(-.12,.12)}});
  sheet(['민방위 대피소'],3.2,.8,-12.5,2.5,-4.985,0,'#d9a900','#111',130);sheet(['← 방폭문','배전반 →'],2.2,.8,5,2.4,-4.985,0,'#1b2a24','#d8e6dc',120);sheet(['점호는 불 밑에서'],2,.5,2.6,1.9,-4.985,0,'#d8d2c0','#222',110);
  ready=true;reset();menu();$('play').disabled=$('look').disabled=false;$('play').textContent='시작하기';
 }catch(e){console.error(e);$('play').textContent='불러오지 못했습니다. 새로고침 해 주세요'}}
